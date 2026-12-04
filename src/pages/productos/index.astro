@@ -1,0 +1,10 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductGroups from '../../components/design-d/ProductGroups.astro';
+import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+---
+<BaseLayout title="Productos y piezas — DiegoDebian" description="Catálogo preliminar de productos, piezas por encargo y referencias ilustrativas.">
+  <div class="page-head"><div class="wrap"><h1>Productos y piezas</h1><p class="lead">Catálogo preliminar. Los diagramas son ilustrativos y cada valor se cotiza.</p></div></div>
+  <section class="sec sec-alt catalog-page" aria-label="Catálogo de productos"><div class="wrap"><ProductGroups filters /></div></section>
+  <ClosingCTA title="¿Necesitas una pieza que no está aquí?" />
+</BaseLayout>

@@ -1,0 +1,11 @@
+﻿---
+interface Props { title: string; topic?: string }
+const { title, topic = '' } = Astro.props;
+const quoteHref = `/contacto/${topic ? `?tema=${encodeURIComponent(topic)}` : ''}`;
+---
+<section class="closing" aria-label="Solicitar cotización">
+  <div class="wrap closing-in">
+    <div><h2>{title}</h2><p>Cuéntame el caso y preparo una cotización para que la revises antes de decidir.</p></div>
+    <div class="actions"><a class="btn btn-primary" href={quoteHref}>Pedir cotización</a><button class="btn btn-ghost" type="button" data-whatsapp={topic}>WhatsApp <span aria-hidden="true">→</span></button></div>
+  </div>
+</section>

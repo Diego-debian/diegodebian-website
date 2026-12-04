@@ -1,0 +1,58 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { products } from '../../data/commercial';
+import type { DiagramName } from '../../lib/design-d/diagramas.js';
+import TechnicalDiagram from '../../components/design-d/TechnicalDiagram.astro';
+import ProductCard from '../../components/design-d/ProductCard.astro';
+import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+export function getStaticPaths() { return products.map((product) => ({ params: { id: product.id }, props: { product } })); }
+const { product } = Astro.props as { product: (typeof products)[number] };
+const topic = `producto:${product.id}`;
+const statusClass = product.status === 'available' ? 'tag-ok' : product.status === 'made-to-order' ? 'tag-enc' : 'tag-ref';
+const statusMessage = product.status === 'available' ? 'Disponibilidad confirmada.' : product.status === 'made-to-order' ? 'Se cotiza antes de acordar medidas, material y valor.' : 'Referencia ilustrativa; disponibilidad por confirmar.';
+const colors = [
+  { name: 'Titanio', top: '--titanium-100', side: '--titanium-300' }, { name: 'Grafito', top: '--graphite-600', side: '--graphite-800' },
+  { name: 'Carmesí', top: '--crimson-300', side: '--crimson-700' }, { name: 'Verde', top: '--green-300', side: '--green-600' }, { name: 'Marfil', top: '--white', side: '--ivory-50' },
+];
+---
+<BaseLayout title={`${product.name} — DiegoDebian`} description={`${product.summary} ${product.statusLabel}.`}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Ruta"><a href="/productos/">Productos</a><span aria-current="page">{product.name}</span></nav>
+    <div class="product">
+      <figure class="product-dg"><TechnicalDiagram name={product.diagram as DiagramName} label={`Diagrama ilustrativo de ${product.name}`} /><figcaption>Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.</figcaption></figure>
+      <div>
+        <p><span class={`tag ${statusClass}`}>{product.statusLabel}</span></p><h1>{product.name}</h1><p class="lead">{product.summary}</p><p class="status-note">{statusMessage}</p>
+        {product.tintable && <fieldset class="swatches" data-product-colors>
+          <legend>Color de referencia: <strong data-color-name>Titanio</strong></legend>
+          {colors.map((color, index) => <label style={`--sw:var(${color.top})`}><input type="radio" name="product-color" value={index} checked={index === 0} aria-label={color.name} /><span><span class="sr-only">{color.name}</span></span></label>)}
+          <p>Solo orienta. Los colores disponibles dependen de existencias por confirmar.</p>
+        </fieldset>}
+        <table class="spec"><caption class="sr-only">Datos de la referencia</caption><tbody>
+          <tr><th scope="row">Categoría</th><td>{product.category}</td></tr><tr><th scope="row">Estado</th><td>{product.statusLabel}</td></tr><tr><th scope="row">Material</th><td>{product.material}</td></tr><tr><th scope="row">Valor</th><td>Se cotiza antes de iniciar.</td></tr>
+        </tbody></table>
+        <div class="actions"><a class="btn btn-primary" data-product-quote href={`/contacto/?tema=${encodeURIComponent(topic)}`}>Cotizar esta referencia</a><button class="btn btn-secondary" type="button" data-whatsapp={topic}>Preguntar por WhatsApp</button></div>
+      </div>
+    </div>
+  </div>
+  <section class="sec" aria-labelledby="quote-needs-title"><div class="wrap"><h2 id="quote-needs-title">Datos que ayudan a cotizar</h2><ul class="scope">{product.quoteNeeds.map((item) => <li>{item}</li>)}</ul></div></section>
+  <section class="sec sec-alt" aria-labelledby="related-products-title"><div class="wrap"><h2 id="related-products-title">Otras referencias</h2><ul class="catalog">{products.filter((item) => item.id !== product.id).slice(0, 4).map((item) => <ProductCard product={item} />)}</ul></div></section>
+  <ClosingCTA title="Conversemos sobre esta referencia" topic={topic} />
+</BaseLayout>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-product-colors]').forEach((fieldset) => {
+    const colors = [
+      { name: 'Titanio', top: '--titanium-100', side: '--titanium-300' }, { name: 'Grafito', top: '--graphite-600', side: '--graphite-800' },
+      { name: 'Carmesí', top: '--crimson-300', side: '--crimson-700' }, { name: 'Verde', top: '--green-300', side: '--green-600' }, { name: 'Marfil', top: '--white', side: '--ivory-50' },
+    ];
+    fieldset.querySelectorAll<HTMLInputElement>('input[name="product-color"]').forEach((input) => input.addEventListener('change', () => {
+      const color = colors[Number(input.value)]; if (!color) return;
+      const figure = fieldset.closest('.product')?.querySelector<HTMLElement>('.product-dg');
+      const label = fieldset.querySelector<HTMLElement>('[data-color-name]');
+      if (figure) { figure.style.setProperty('--piece-top', `var(${color.top})`); figure.style.setProperty('--piece-side', `var(${color.side})`); }
+      if (label) label.textContent = color.name;
+      const quote = document.querySelector<HTMLAnchorElement>('[data-product-quote]');
+      const slug = location.pathname.split('/').filter(Boolean).at(-1) || '';
+      if (quote) quote.href = `/contacto/?tema=${encodeURIComponent(`producto:${slug}`)}&detalle=${encodeURIComponent(`Color preferido: ${color.name}.`)}`;
+    }));
+  });
+</script>

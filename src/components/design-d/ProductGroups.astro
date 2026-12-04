@@ -1,0 +1,46 @@
+﻿---
+import { products, type ProductStatus } from '../../data/commercial';
+import ProductCard from './ProductCard.astro';
+interface Props { filters?: boolean; limit?: number }
+const { filters = false, limit } = Astro.props;
+const visibleProducts = limit ? products.slice(0, limit) : products;
+const groups: { status: ProductStatus; title: string; description: string; className: string }[] = [
+  { status: 'available', title: 'Disponibles', description: 'Con existencias confirmadas.', className: 'group-ok' },
+  { status: 'made-to-order', title: 'Por encargo', description: 'Se cotizan antes de acordar medidas, material y valor.', className: 'group-enc' },
+  { status: 'example', title: 'Referencias de ejemplo', description: 'Son ilustrativas; consulta antes de contar con ellas.', className: 'group-ref' },
+];
+const populatedGroups = groups.map((group) => ({ ...group, items: visibleProducts.filter((product) => product.status === group.status) })).filter((group) => group.items.length > 0);
+---
+{filters && <div class="filters" role="group" aria-label="Filtrar productos por estado">
+  <button type="button" data-filter="all" aria-pressed="true">Todo</button>
+  {groups.map((group) => <button type="button" data-filter={group.status} aria-pressed="false">{group.title}</button>)}
+</div>}
+<p class="count" role="status" aria-live="polite" data-product-count>{visibleProducts.length} referencias</p>
+<div class="product-groups" data-product-groups>
+  {populatedGroups.map((group) => <section class={`group ${group.className}`} data-product-group={group.status} aria-labelledby={`group-${group.status}`}>
+    <div class="group-head"><h2 id={`group-${group.status}`}>{group.title}</h2><p>{group.description}</p></div>
+    <ul class="catalog">{group.items.map((product) => <ProductCard product={product} />)}</ul>
+  </section>)}
+</div>
+<p class="empty" data-no-products hidden role="status">No hay referencias en este estado por el momento.</p>
+{filters && <script>
+  document.querySelectorAll<HTMLElement>('[data-product-groups]').forEach((root) => {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-product-group]'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-product-card]'));
+    const count = document.querySelector<HTMLElement>('[data-product-count]');
+    const empty = document.querySelector<HTMLElement>('[data-no-products]');
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const filter = button.dataset.filter || 'all';
+      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      let shown = 0;
+      groups.forEach((group) => {
+        const visible = filter === 'all' || group.dataset.productGroup === filter;
+        group.hidden = !visible;
+        if (visible) shown += cards.filter((card) => card.dataset.status === group.dataset.productGroup).length;
+      });
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'referencia' : 'referencias'}`;
+      if (empty) empty.hidden = shown !== 0;
+    }));
+  });
+</script>}

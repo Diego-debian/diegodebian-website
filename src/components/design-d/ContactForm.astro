@@ -1,0 +1,126 @@
+﻿---
+import { contact, products, services } from '../../data/commercial';
+const topics = [
+  ...services.map((service) => ({ value: `servicio:${service.id}`, label: service.title, group: 'Servicios' })),
+  ...products.map((product) => ({ value: `producto:${product.id}`, label: product.name, group: 'Productos y referencias' })),
+];
+---
+<div class="contact" data-contact-form>
+  <div>
+    <form class="quote-form" data-quote-form novalidate>
+      <div class="error-summary" data-error-summary tabindex="-1" hidden>
+        <h2>Revisa estos datos</h2><ul data-error-list></ul>
+      </div>
+      <div class="field">
+        <label for="quote-topic">Qué necesitas <span class="req">(obligatorio)</span></label>
+        <select id="quote-topic" name="tema" required aria-describedby="quote-topic-error">
+          <option value="">Elige una opción</option>
+          <optgroup label="Servicios">{topics.filter((topic) => topic.group === 'Servicios').map((topic) => <option value={topic.value}>{topic.label}</option>)}</optgroup>
+          <optgroup label="Productos y referencias">{topics.filter((topic) => topic.group !== 'Servicios').map((topic) => <option value={topic.value}>{topic.label}</option>)}</optgroup>
+          <option value="otro">Otra necesidad</option>
+        </select>
+        <p class="field-error" id="quote-topic-error" data-field-error="tema" hidden></p>
+      </div>
+      <div class="field">
+        <label for="quote-detail">Describe el caso <span class="req">(obligatorio)</span></label>
+        <p class="hint" id="quote-detail-hint">Equipo o pieza, modelo, medidas, qué ocurre o qué quieres lograr.</p>
+        <textarea id="quote-detail" name="detalle" rows="5" required aria-describedby="quote-detail-hint quote-detail-error"></textarea>
+        <p class="field-error" id="quote-detail-error" data-field-error="detalle" hidden></p>
+      </div>
+      <div class="field">
+        <label for="quote-name">Tu nombre <span class="req">(obligatorio)</span></label>
+        <input id="quote-name" name="nombre" autocomplete="name" required aria-describedby="quote-name-error" />
+        <p class="field-error" id="quote-name-error" data-field-error="nombre" hidden></p>
+      </div>
+      <button class="btn btn-primary" type="submit">Preparar mensaje</button>
+    </form>
+    <section class="result" data-quote-result tabindex="-1" aria-labelledby="quote-result-title" hidden>
+      <h2 id="quote-result-title">Tu mensaje está listo</h2>
+      <p>Revísalo y elige cómo compartirlo. Todavía no se ha enviado.</p>
+      <pre class="mensaje" data-quote-message></pre>
+      <div class="result-actions">
+        <button class="btn btn-primary" type="button" data-whatsapp data-message="">WhatsApp</button>
+        <a class="btn btn-secondary" data-quote-email href={`mailto:${contact.email}`}>Enviar por correo</a>
+        <button class="btn btn-quiet" type="button" data-copy-quote>Copiar mensaje</button>
+      </div>
+      <p class="copy-status" role="status" aria-live="polite" data-quote-copy-status></p>
+    </section>
+  </div>
+  <aside class="box" aria-label="Canales de contacto">
+    <h2>Canales</h2>
+    <h3>WhatsApp</h3><p><a class="textlink" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{contact.whatsappDisplay}</a></p>
+    <button type="button" class="btn btn-secondary" data-whatsapp="">Consultar por WhatsApp</button>
+    <h3>Correo</h3><p><a class="textlink" href={`mailto:${contact.email}`}>{contact.email}</a></p>
+    <h3>Instagram</h3><p><a class="textlink" href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">{contact.instagramHandle}</a></p>
+  </aside>
+</div>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-quote-form]').forEach((form) => {
+    const root = form.closest<HTMLElement>('[data-contact-form]');
+    const summary = root?.querySelector<HTMLElement>('[data-error-summary]');
+    const errorList = root?.querySelector<HTMLElement>('[data-error-list]');
+    const result = root?.querySelector<HTMLElement>('[data-quote-result]');
+    const messages: Record<string, string> = { tema: 'Elige qué necesitas.', detalle: 'Describe el caso con al menos 10 caracteres.', nombre: 'Escribe tu nombre.' };
+    const check = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const invalid = field.name === 'detalle' ? field.value.trim().length < 10 : !field.value.trim();
+      field.setAttribute('aria-invalid', String(invalid));
+      const error = root?.querySelector<HTMLElement>(`[data-field-error="${field.name}"]`);
+      if (error) { error.textContent = invalid ? (messages[field.name] ?? 'Revisa este dato.') : ''; error.hidden = !invalid; }
+      return invalid;
+    };
+    form.addEventListener('input', (event) => {
+      const field = event.target;
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) {
+        if (field.getAttribute('aria-invalid') === 'true') check(field);
+        if (result) result.hidden = true;
+      }
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fields = [form.elements.namedItem('tema'), form.elements.namedItem('detalle'), form.elements.namedItem('nombre')].filter((field): field is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement => field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement);
+      const invalid = fields.filter(check);
+      if (invalid.length) {
+        if (errorList && summary) {
+          errorList.replaceChildren(...invalid.map((field) => {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = `#${field.id}`;
+            link.textContent = messages[field.name] ?? 'Revisa este dato.';
+            item.append(link);
+            return item;
+          }));
+          summary.hidden = false;
+          summary.focus();
+        }
+        if (result) result.hidden = true;
+        return;
+      }
+      if (summary) summary.hidden = true;
+      const topic = form.elements.namedItem('tema') as HTMLSelectElement;
+      const detail = form.elements.namedItem('detalle') as HTMLTextAreaElement;
+      const name = form.elements.namedItem('nombre') as HTMLInputElement;
+      const topicLabel = topic.selectedOptions[0]?.textContent?.trim() || 'Otra necesidad';
+      const message = `Hola, Diego. Soy ${name.value.trim()}.\nNecesito: ${topicLabel}.\n\n${detail.value.trim()}`;
+      const output = root?.querySelector<HTMLElement>('[data-quote-message]');
+      const mail = root?.querySelector<HTMLAnchorElement>('[data-quote-email]');
+      const whatsapp = root?.querySelector<HTMLButtonElement>('[data-whatsapp][data-message]');
+      if (output) output.textContent = message;
+      if (mail) mail.href = `mailto:diegodebian.online@gmail.com?subject=${encodeURIComponent('Solicitud de cotización')}&body=${encodeURIComponent(message)}`;
+      if (whatsapp) whatsapp.dataset.message = message;
+      if (result) { result.hidden = false; result.focus(); }
+    });
+    root?.querySelector<HTMLButtonElement>('[data-copy-quote]')?.addEventListener('click', async () => {
+      const text = root.querySelector<HTMLElement>('[data-quote-message]')?.textContent || '';
+      const status = root.querySelector<HTMLElement>('[data-quote-copy-status]');
+      try { await navigator.clipboard.writeText(text); if (status) status.textContent = 'Mensaje copiado.'; }
+      catch { if (status) status.textContent = 'No se pudo copiar; selecciona y copia el texto.'; }
+    });
+  });
+  const params = new URLSearchParams(window.location.search);
+  const topicValue = params.get('tema');
+  const detailValue = params.get('detalle');
+  const topic = document.querySelector<HTMLSelectElement>('#quote-topic');
+  const detail = document.querySelector<HTMLTextAreaElement>('#quote-detail');
+  if (topic && topicValue && Array.from(topic.options).some((option) => option.value === topicValue)) topic.value = topicValue;
+  if (detail && detailValue) detail.value = detailValue;
+</script>

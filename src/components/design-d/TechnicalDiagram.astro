@@ -1,0 +1,12 @@
+﻿---
+import { renderDiagram } from '../../lib/design-d/diagramas.js';
+import type { DiagramName, DiagramOptions } from '../../lib/design-d/diagramas.js';
+interface Props { name: DiagramName; label?: string; selectedLayer?: string; class?: string }
+const { name, label, selectedLayer, class: className } = Astro.props;
+const options: DiagramOptions = {
+  ...(label !== undefined ? { label } : {}),
+  ...(selectedLayer !== undefined ? { on: selectedLayer } : {}),
+  ...(className !== undefined ? { cls: className } : {}),
+};
+---
+<div class="diagram-host" set:html={renderDiagram(name, options)}></div>

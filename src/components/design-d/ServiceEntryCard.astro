@@ -1,0 +1,16 @@
+﻿---
+import type { Service } from '../../data/commercial';
+import TechnicalDiagram from './TechnicalDiagram.astro';
+interface Props { service: Service }
+const { service } = Astro.props;
+---
+<li class="line-card">
+  <a href={`/servicios/${service.id}/`} aria-label={`${service.need}: ${service.title}`}>
+    <span class="line-dg"><TechnicalDiagram name={service.diagram} label={`Esquema ilustrativo para ${service.need}`} /></span>
+    <span class="line-txt">
+      <h2>{service.need}</h2>
+      <span>{service.title}</span>
+      <span class="line-action">Ver servicio <span aria-hidden="true">→</span></span>
+    </span>
+  </a>
+</li>

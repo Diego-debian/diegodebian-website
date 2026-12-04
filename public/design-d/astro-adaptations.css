@@ -1,0 +1,20 @@
+﻿/* Ajustes de integración aprobados para Astro; conserva la composición D. */
+:focus-visible { outline-color: var(--focus); }
+.skip { background: var(--graphite-950); color: var(--ivory-50); font-weight: 700; }
+.line-action, .catalog-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--confirm); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.lines a:hover .line-action, .catalog a:hover .catalog-action { color: var(--crimson-700); }
+.lines a:focus-visible, .catalog a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.lines .line-txt { min-height: 7.2em; }
+.catalog-action { margin-top: 4px; }
+.product-groups [hidden], [data-product-card][hidden] { display: none !important; }
+[data-phone-anatomy] [data-layer] { cursor: pointer; }
+[data-phone-anatomy] [data-layer]:focus-visible { outline: none; filter: drop-shadow(0 0 3px var(--focus)); }
+.service-top .diagram-host { max-width: 520px; justify-self: center; }
+.hero-head h1 { max-width: 25ch; }
+.hero-head .lead { max-width: 42ch; }
+.quick .field input { min-width: 0; }
+.neb-page { min-height: 60vh; }
+.nebula-availability { color: var(--on-inverse-soft); font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -1,98 +1,71 @@
----
-import ButtonLink from '../components/ButtonLink.astro';
-import ContactLink from '../components/ContactLink.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ServiceCard from '../components/ServiceCard.astro';
+﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/global.css';
-
-const nebulaFeatures = ['Flutter', 'Dart', 'Android', 'Reproductor de audio', 'Radio online'];
+import { services, nebula, profile } from '../data/commercial';
+import ServiceEntryCard from '../components/design-d/ServiceEntryCard.astro';
+import QuickQuote from '../components/design-d/QuickQuote.astro';
+import ProductGroups from '../components/design-d/ProductGroups.astro';
+import NebulaViewer from '../components/design-d/NebulaViewer.astro';
+import ClosingCTA from '../components/design-d/ClosingCTA.astro';
 ---
-
-<BaseLayout
-  title="DiegoDebian — desarrollo de software y automatización"
-  description="Desarrollo de software, integración de sistemas y automatización de procesos para profesionales y organizaciones."
->
-  <Header slot="header" />
-  <Hero
-    eyebrow="Estudio tecnológico"
-    title="Desarrollo de software y automatización para problemas reales"
-    description="Creo aplicaciones, integraciones y soluciones digitales que convierten ideas en herramientas útiles, eficientes y sostenibles."
-  >
-    <div slot="actions" class="button-row">
-      <ButtonLink href="/contacto/" label="Hablemos de tu proyecto" />
-      <ButtonLink href="/portafolio/" label="Ver portafolio" variant="secondary" />
-    </div>
-  </Hero>
-
-  <section class="section section-muted" aria-label="Servicios">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Servicios"
-        title="Soluciones tecnológicas para impulsar tus ideas"
-        description="Desarrollo software, automatizo procesos e integro tecnologías para ayudarte a resolver problemas reales y alcanzar tus objetivos."
-      />
-      <div class="card-grid">
-        <ServiceCard number="01" title="Desarrollo web y backend" description="Aplicaciones web robustas, escalables y seguras, con arquitecturas modernas y bien implementadas." />
-        <ServiceCard number="02" title="Aplicaciones móviles" description="Apps nativas y multiplataforma con enfoque en rendimiento, experiencia de usuario y valor real." />
-        <ServiceCard number="03" title="Automatización de procesos" description="Soluciones que ahorran tiempo, reducen errores y mejoran la productividad de tu negocio." />
-        <ServiceCard number="04" title="Integración de APIs e IA" description="Conexión con servicios externos, procesamiento de datos e integración de inteligencia artificial." />
-        <ServiceCard number="05" title="Optimización y mantenimiento" description="Mejora de rendimiento, refactorización y soporte continuo para que tu software siga funcionando." />
+<BaseLayout title="DiegoDebian — taller tecnológico" description="Reparación, diseño e impresión 3D, soluciones digitales y formación técnica.">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>Reparación, fabricación 3D, software y formación técnica</h1>
+        <p class="lead">Un desarrollador con formación en Física y Educación. Empieza por lo que necesitas.</p>
       </div>
-      <div class="catalog-link"><ButtonLink href="/servicios/" label="Ver catálogo completo de servicios" variant="text" /></div>
+      <ul class="lines" aria-label="Elige qué necesitas">
+        {services.map((service) => <ServiceEntryCard service={service} />)}
+      </ul>
     </div>
   </section>
 
-  <section class="section" aria-label="Portafolio destacado">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Portafolio destacado"
-        title="Proyectos que generan impacto"
-        description="Una muestra de mi trabajo y del tipo de soluciones que puedo desarrollar."
-      />
-      <ProjectCard
-        label="NEBULA / SYNC"
-        title="Nebula Sync"
-        description="Aplicación Android desarrollada con Flutter y Dart para la reproducción de archivos MP3 y emisoras de radio por Internet."
-        technology="Flutter y Dart"
-        features={nebulaFeatures}
-        href="https://play.google.com/store/apps/details?id=com.diegodebian.nebulasync"
-      />
+  <QuickQuote />
+
+  <section class="sec" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">Cómo se trabaja</h2>
+      <ol class="steps steps-3">
+        <li><h3>Describes el caso</h3><p>Equipo, pieza, proceso o tema, con fotos o medidas si ayudan.</p></li>
+        <li><h3>Recibes una cotización</h3><p>El alcance y el valor se revisan antes de empezar.</p></li>
+        <li><h3>Apruebas y se hace</h3><p>El trabajo comienza cuando confirmas la propuesta.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="section section-muted" aria-label="Sobre mí">
-    <div class="container about-grid">
-      <div class="about-copy">
-        <p class="eyebrow">Sobre mí</p>
-        <h2>En la intersección entre software, análisis, Física y Educación.</h2>
-        <p>Soy Diego Debian, un desarrollador de software con formación en Física y Educación. Me interesa construir herramientas que no solo funcionen, sino que también aporten valor real en la vida de las personas.</p>
-      </div>
-      <div class="about-aside">
-        <p class="eyebrow">Una forma de trabajar</p>
-        <ul class="about-points">
-          <li><strong>Desarrollo de software</strong><span>Transformo ideas en aplicaciones funcionales y bien diseñadas.</span></li>
-          <li><strong>Pensamiento analítico</strong><span>Aplico un enfoque lógico y riguroso a cada problema.</span></li>
-          <li><strong>Física y Educación</strong><span>Explico soluciones y observo cómo las personas usan una herramienta.</span></li>
-        </ul>
-      </div>
+  <section class="sec sec-alt" aria-labelledby="catalog-title">
+    <div class="wrap">
+      <h2 id="catalog-title">Productos y piezas</h2>
+      <p class="intro">Las fichas distinguen encargos de referencias ilustrativas. No se publican existencias ni precios sin confirmar.</p>
+      <ProductGroups />
+      <a class="btn btn-secondary" href="/productos/">Abrir el catálogo <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section class="section" aria-label="Contacto">
-    <div class="container contact-panel contact-band">
+  <section class="neb" aria-labelledby="home-nebula-title">
+    <div class="wrap neb-in">
       <div>
-        <p class="eyebrow">Contacto</p>
-        <h2>¿Tienes un proyecto en mente?</h2>
-        <p>Hablemos. Me interesa conocer tu idea y ver cómo podemos convertirla en una solución real.</p>
+        <img class="neb-logo" src="/images/nebula-d/nebula-logo.jpg" width="72" height="72" alt="" loading="lazy" decoding="async" />
+        <h2 id="home-nebula-title">Nebula, software propio</h2>
+        <p class="lead">{nebula.summary}</p>
+        <p>Es un producto independiente de los servicios del taller.</p>
+        <a class="btn btn-ghost" href="/nebula/">Conocer Nebula <span aria-hidden="true">→</span></a>
       </div>
-      <ContactLink label="Escríbeme a" detail="diegodebian.online@gmail.com" href="mailto:diegodebian.online@gmail.com" />
+      <NebulaViewer />
     </div>
   </section>
 
-  <Footer slot="footer" />
+  <section class="sec" aria-labelledby="profile-home-title">
+    <div class="wrap who">
+      <div>
+        <h2 id="profile-home-title">Quién hace el trabajo</h2>
+        <p class="statement">{profile.summary}</p>
+        <p>{profile.statement}</p>
+        <a class="btn btn-secondary" href="/perfil/">Ver perfil profesional <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="pending"><h3>Trayectoria</h3><p>Los detalles de instituciones, cargos y periodos se publicarán cuando estén confirmados.</p></div>
+    </div>
+  </section>
+
+  <ClosingCTA title="Cuéntame qué hay que resolver" />
 </BaseLayout>

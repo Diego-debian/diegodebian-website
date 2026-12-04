@@ -1,0 +1,42 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { services, type ServiceId } from '../../data/commercial';
+import type { DiagramName } from '../../lib/design-d/diagramas.js';
+import TechnicalDiagram from '../../components/design-d/TechnicalDiagram.astro';
+import PhoneAnatomy from '../../components/design-d/PhoneAnatomy.astro';
+import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { id: service.id }, props: { service } }));
+}
+const { service } = Astro.props as { service: (typeof services)[number] };
+const topic = `servicio:${service.id as ServiceId}`;
+---
+<BaseLayout title={`${service.title} — DiegoDebian`} description={service.summary}>
+  <div class="page-head service-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Ruta"><a href="/servicios/">Servicios</a><span aria-current="page">{service.title}</span></nav>
+      <div class="service-top">
+        <div>
+          <h1>{service.need}</h1>
+          <p class="lead">{service.lead}</p>
+          <p>{service.summary}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href={`/contacto/?tema=${encodeURIComponent(topic)}`}>Cotizar este servicio</a>
+            <button class="btn btn-secondary" type="button" data-whatsapp={topic}>Preguntar por WhatsApp</button>
+          </div>
+        </div>
+        {service.id === 'reparacion' ? <p class="service-note">La ilustración interactiva del dispositivo está más abajo.</p> : <figure class="service-dg"><TechnicalDiagram name={service.diagram as DiagramName} label={`Esquema ilustrativo: ${service.title}`} /><figcaption>Esquema ilustrativo.</figcaption></figure>}
+      </div>
+    </div>
+  </div>
+  {service.id === 'reparacion' && <section class="sec" aria-labelledby="anatomy-title"><div class="wrap"><h2 id="anatomy-title">Partes de un dispositivo</h2><PhoneAnatomy /></div></section>}
+  <section class="sec" aria-label="Alcance del servicio">
+    <div class="wrap cols">
+      <div><h2>Lo que se puede revisar</h2><ul class="scope">{service.includes.map((item) => <li>{item}</li>)}</ul></div>
+      <div class="box"><h2>Qué conviene tener a mano</h2><ul>{service.prepare.map((item) => <li>{item}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class="sec sec-alt" aria-labelledby="process-title"><div class="wrap"><h2 id="process-title">Proceso</h2><ol class={`steps steps-${service.steps.length}`}>{service.steps.map((step) => <li><h3>{step.title}</h3><p>{step.description}</p></li>)}</ol></div></section>
+  <section class="sec" aria-label="Herramientas y límites"><div class="wrap cols"><div><h2>Herramientas y materiales</h2><ul class="equipment">{service.tools.map((tool) => <li>{tool}</li>)}</ul></div><div class="limit"><h2>Límite del servicio</h2><p>{service.limit}</p></div></div></section>
+  <ClosingCTA title="Solicita una cotización para tu caso" topic={topic} />
+</BaseLayout>

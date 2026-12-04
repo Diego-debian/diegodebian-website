@@ -1,0 +1,48 @@
+﻿---
+import TechnicalDiagram from './TechnicalDiagram.astro';
+const parts = [
+  { id: 'pantalla', name: 'Pantalla', detail: 'Cristal o panel roto, líneas o táctil sin respuesta.' },
+  { id: 'bateria', name: 'Batería', detail: 'Descarga rápida, apagados o inflamación. Se mide antes de reemplazar.' },
+  { id: 'placa', name: 'Placa', detail: 'Fallas de encendido, carga o señal. Requieren inspección.' },
+  { id: 'tapa', name: 'Tapa', detail: 'Tapa o carcasa deteriorada, cámara cubierta o botones trabados.' },
+];
+---
+<div class="anatomy" data-phone-anatomy>
+  <div class="anatomy-dg"><TechnicalDiagram name="telefono" label="Despiece ilustrativo de un teléfono: pantalla, batería, placa y tapa" selectedLayer="pantalla" /></div>
+  <div class="anatomy-side">
+    <div class="parts" role="group" aria-label="Seleccionar parte del dispositivo">
+      {parts.map((part, index) => <button type="button" data-part={part.id} aria-pressed={index === 0}>{part.name}</button>)}
+    </div>
+    <div class="part-note" aria-live="polite"><h3>Pantalla</h3><p>Cristal o panel roto, líneas o táctil sin respuesta.</p></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-phone-anatomy]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-part]'));
+    const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-layer]'));
+    const note = root.querySelector<HTMLElement>('.part-note');
+    const details: Record<string, string> = {
+      pantalla: 'Cristal o panel roto, líneas o táctil sin respuesta.',
+      bateria: 'Descarga rápida, apagados o inflamación. Se mide antes de reemplazar.',
+      placa: 'Fallas de encendido, carga o señal. Requieren inspección.',
+      tapa: 'Tapa o carcasa deteriorada, cámara cubierta o botones trabados.',
+    };
+    const selectPart = (id: string) => {
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.part === id)));
+      layers.forEach((layer) => {
+        const active = layer.dataset.layer === id;
+        layer.classList.toggle('on', active);
+        layer.setAttribute('aria-pressed', String(active));
+      });
+      const selected = buttons.find((button) => button.dataset.part === id);
+      if (note && selected) note.innerHTML = `<h3>${selected.textContent}</h3><p>${details[id]}</p>`;
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => selectPart(button.dataset.part || '')));
+    layers.forEach((layer) => {
+      layer.addEventListener('click', () => selectPart(layer.dataset.layer || ''));
+      layer.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectPart(layer.dataset.layer || ''); }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,21 @@
+﻿---
+const path = Astro.url.pathname;
+const links = [
+  { href: '/servicios/', label: 'Servicios', active: path.startsWith('/servicios/') },
+  { href: '/productos/', label: 'Productos', active: path.startsWith('/productos/') },
+  { href: '/nebula/', label: 'Nebula', active: path.startsWith('/nebula/') },
+  { href: '/perfil/', label: 'Perfil', active: path.startsWith('/perfil/') || path.startsWith('/sobre-mi/') },
+];
+const contactActive = path.startsWith('/contacto/');
+---
+<header class="head">
+  <div class="wrap head-in">
+    <a class="brand" href="/" aria-label="DiegoDebian, inicio">
+      <img class="logo" src="/brand/logo-horizontal-claro.png" alt="" width="600" height="130" />
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      {links.map((link) => <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>)}
+    </nav>
+    <a class="btn btn-primary head-cta" href="/contacto/" aria-current={contactActive ? 'page' : undefined}>Cotizar</a>
+  </div>
+</header>

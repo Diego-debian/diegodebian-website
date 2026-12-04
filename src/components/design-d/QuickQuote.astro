@@ -1,0 +1,23 @@
+﻿---
+import { services } from '../../data/commercial';
+---
+<section class="quick" aria-labelledby="quick-quote-title">
+  <div class="wrap">
+    <h2 id="quick-quote-title">Cotización rápida</h2>
+    <form data-quick-quote>
+      <div class="field"><label for="quick-topic">Línea</label><select id="quick-topic" name="tema">{services.map((service) => <option value={`servicio:${service.id}`}>{service.title}</option>)}<option value="otro">Otra necesidad</option></select></div>
+      <div class="field"><label for="quick-detail">Qué ocurre o qué quieres lograr <span class="req">(opcional)</span></label><input id="quick-detail" name="detalle" maxlength="160" autocomplete="off" /></div>
+      <button type="submit" class="btn btn-primary">Continuar</button>
+    </form>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-quick-quote]').forEach((form) => form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const query = new URLSearchParams({ tema: String(fields.get('tema') || '') });
+    const detail = String(fields.get('detalle') || '').trim();
+    if (detail) query.set('detalle', detail);
+    window.location.href = `/contacto/?${query.toString()}`;
+  }));
+</script>

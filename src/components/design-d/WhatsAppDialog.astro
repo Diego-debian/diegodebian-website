@@ -1,0 +1,57 @@
+﻿---
+import { contact } from '../../data/commercial';
+---
+<dialog class="wa-dialog" id="wa-dialog" aria-labelledby="wa-title">
+  <h2 id="wa-title">Revisa tu mensaje</h2>
+  <p>Todavía no se ha enviado nada. Al abrir WhatsApp podrás editarlo antes de enviarlo a {contact.whatsappDisplay}.</p>
+  <pre class="mensaje" data-wa-message></pre>
+  <div class="wa-actions">
+    <a class="btn btn-primary" data-wa-link data-wa-base={contact.whatsappUrl} href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+    <button type="button" class="btn btn-secondary" data-copy-message>Copiar mensaje</button>
+    <a class="btn btn-secondary" data-wa-email href={`mailto:${contact.email}`}>Enviar por correo</a>
+    <button type="button" class="btn btn-quiet" data-close-dialog>Cerrar</button>
+  </div>
+  <p class="copy-status" role="status" aria-live="polite"></p>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#wa-dialog');
+  const labels: Record<string, string> = {
+    'servicio:reparacion': 'reparación y mantenimiento',
+    'servicio:impresion-3d': 'diseño e impresión 3D',
+    'servicio:software': 'software y soluciones digitales',
+    'servicio:formacion': 'clases y formación',
+    'producto:carcasa': 'carcasa para celular',
+    'producto:soporte-celular': 'soporte de escritorio para celular',
+    'producto:repuesto': 'pieza de reemplazo a medida',
+    'producto:caja-electronica': 'caja para ESP32 con pantalla',
+    'producto:llavero': 'llavero con nombre',
+    'producto:resina': 'objetos en resina con molde',
+  };
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const trigger = target.closest<HTMLElement>('[data-whatsapp]');
+    if (trigger && dialog) {
+      event.preventDefault();
+      const topic = trigger.dataset.whatsapp || '';
+      const name = labels[topic] || 'un servicio o producto';
+      const message = trigger.dataset.message || `Hola, Diego. Quiero información sobre ${name}.`;
+      const output = dialog.querySelector<HTMLElement>('[data-wa-message]');
+      const mail = dialog.querySelector<HTMLAnchorElement>('[data-wa-email]');
+      const status = dialog.querySelector<HTMLElement>('.copy-status');
+      if (output) output.textContent = message;
+      const link = dialog.querySelector<HTMLAnchorElement>('[data-wa-link]');
+      if (link) link.href = `${link.dataset.waBase}?text=${encodeURIComponent(message)}`;
+      if (mail) mail.href = `mailto:diegodebian.online@gmail.com?subject=${encodeURIComponent('Solicitud de información')}&body=${encodeURIComponent(message)}`;
+      if (status) status.textContent = '';
+      dialog.showModal();
+    }
+    if (target.closest('[data-close-dialog]')) dialog?.close();
+    if (target.closest('[data-copy-message]') && dialog) {
+      const message = dialog.querySelector<HTMLElement>('[data-wa-message]')?.textContent || '';
+      const status = dialog.querySelector<HTMLElement>('.copy-status');
+      navigator.clipboard?.writeText(message).then(() => { if (status) status.textContent = 'Mensaje copiado.'; }, () => { if (status) status.textContent = 'No se pudo copiar; selecciona y copia el texto.'; });
+    }
+  });
+</script>
+

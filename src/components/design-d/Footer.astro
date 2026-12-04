@@ -1,0 +1,35 @@
+﻿---
+import { businessMode, contact, services } from '../../data/commercial';
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="/" aria-label="DiegoDebian, inicio">
+          <img class="logo" src="/brand/logo-horizontal-claro.png" alt="" width="600" height="130" />
+          <span class="brand-desc">Taller tecnológico</span>
+        </a>
+        <p>{businessMode}</p>
+      </div>
+      <nav aria-label="Líneas de servicio">
+        <h2>Servicios</h2>
+        <ul>{services.map((service) => <li><a href={`/servicios/${service.id}/`}>{service.title}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Páginas">
+        <h2>Sitio</h2>
+        <ul>
+          <li><a href="/">Inicio</a></li><li><a href="/productos/">Productos</a></li>
+          <li><a href="/nebula/">Nebula</a></li><li><a href="/perfil/">Perfil</a></li><li><a href="/contacto/">Contacto</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.whatsappDisplay}</a></li>
+          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {contact.instagramHandle}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

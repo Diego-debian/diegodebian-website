@@ -1,0 +1,15 @@
+﻿---
+import type { Product } from '../../data/commercial';
+import TechnicalDiagram from './TechnicalDiagram.astro';
+interface Props { product: Product }
+const { product } = Astro.props;
+const statusClass = product.status === 'available' ? 'tag-ok' : product.status === 'made-to-order' ? 'tag-enc' : 'tag-ref';
+---
+<li data-product-card data-status={product.status} data-category={product.category}>
+  <a href={`/productos/${product.id}/`} aria-label={`${product.name}. ${product.statusLabel}. Ver ficha`}>
+    <span class="plate"><TechnicalDiagram name={product.diagram as any} label={`Diagrama ilustrativo de ${product.name}`} /></span>
+    <span class="cat-name">{product.name}</span>
+    <span class={`tag ${statusClass}`}>{product.statusLabel}</span>
+    <span class="catalog-action">Ver ficha <span aria-hidden="true">→</span></span>
+  </a>
+</li>

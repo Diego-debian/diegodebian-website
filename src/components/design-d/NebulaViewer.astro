@@ -1,0 +1,32 @@
+﻿---
+import { nebula } from '../../data/commercial';
+const first = nebula.screenshots[0]!;
+---
+<div class="viewer" data-nebula-viewer>
+  <div class="screens" role="group" aria-label="Capturas de Nebula">
+    {nebula.screenshots.map((screen, index) => <button type="button" data-screen={index} aria-pressed={index === 0}>{screen.title}</button>)}
+  </div>
+  <figure>
+    <img class="screen-img" src={first.src} width="540" height="1065" alt={first.alt} loading="lazy" decoding="async" />
+    <figcaption aria-live="polite">{first.caption}</figcaption>
+  </figure>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-nebula-viewer]').forEach((viewer) => {
+    const screens = [
+      { src: '/images/nebula-d/nebula-inicio.jpg', title: 'Inicio', alt: 'Pantalla de inicio de Nebula con acceso a música y radio.', caption: 'Inicio de Nebula.' },
+      { src: '/images/nebula-d/nebula-sintonia.jpg', title: 'Sintonía', alt: 'Sintonizador de Nebula Radio.', caption: 'Sintonía de emisoras.' },
+      { src: '/images/nebula-d/nebula-ajustes.jpg', title: 'Ajustes', alt: 'Pantalla de ajustes de Nebula.', caption: 'Ajustes de la aplicación.' },
+    ];
+    const image = viewer.querySelector<HTMLImageElement>('.screen-img');
+    const caption = viewer.querySelector<HTMLElement>('figcaption');
+    viewer.querySelectorAll<HTMLButtonElement>('[data-screen]').forEach((button) => button.addEventListener('click', () => {
+      const screen = screens[Number(button.dataset.screen)];
+      if (!screen || !image || !caption) return;
+      viewer.querySelectorAll('[data-screen]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      image.src = screen.src;
+      image.alt = screen.alt;
+      caption.textContent = screen.caption;
+    }));
+  });
+</script>

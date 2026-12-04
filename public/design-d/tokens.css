@@ -1,0 +1,61 @@
+/* D "Banco de precisión": primitivos, semánticos y de componente. */
+@font-face { font-family: 'Archivo D'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url('fonts/archivo-latin-standard-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans D'; font-weight: 200 900; font-display: swap; src: url('fonts/source-sans-3-latin-wght-normal.woff2') format('woff2'); }
+
+:root {
+  /* primitivos */
+  --graphite-950: #101820;
+  --graphite-800: #1D2933;
+  --graphite-600: #475560;
+  --steel-500: #647580;
+  --titanium-300: #B7C3CB;
+  --titanium-100: #DCE3E7;
+  --ivory-50: #F5F4EF;
+  --white: #FFFFFF;
+  --crimson-500: #E90045; /* carmesí oficial Cósmica v1.1 */
+  --crimson-700: #B42A42;
+  --crimson-800: #8F1F33;
+  --crimson-300: #F2788A;
+  --green-600: #157D70;
+  --green-700: #10695E;
+  --green-300: #63C7B6;
+
+  /* semánticos */
+  --bg: var(--ivory-50);
+  --surface: var(--white);
+  --surface-alt: var(--titanium-100);
+  --inverse: var(--graphite-950);
+  --inverse-alt: var(--graphite-800);
+  --on-inverse: var(--ivory-50);
+  --on-inverse-soft: var(--titanium-300);
+  --text: var(--graphite-950);
+  --text-soft: var(--graphite-600);
+  --line: var(--titanium-300);
+  --action: var(--crimson-500);
+  --action-hover: var(--crimson-700);
+  --on-action: var(--white);
+  --accent: var(--crimson-500);
+  --measure: var(--green-600);
+  --confirm: var(--green-700);
+  --error: var(--crimson-700);
+  --focus: var(--green-600);
+
+  /* contenedor compartido para contenido y formularios */
+  --container-max: 1240px;
+  --container-gutter: clamp(16px, 3.5vw, 40px);
+
+  --display: 'Archivo D', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Source Sans D', 'Segoe UI', system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --radius: 4px;
+
+  /* componentes */
+  --btn-primary-bg: var(--action);
+  --btn-primary-fg: var(--on-action);
+  --field-border: var(--steel-500);
+  --draw-line: var(--graphite-950);
+  --draw-top: var(--white);
+  --draw-left: var(--titanium-100);
+  --draw-right: var(--titanium-300);
+}

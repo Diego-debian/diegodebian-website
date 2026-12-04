@@ -1,0 +1,19 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { nebula } from '../../data/commercial';
+import NebulaViewer from '../../components/design-d/NebulaViewer.astro';
+import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+---
+<BaseLayout title="Nebula — DiegoDebian" description="Nebula, aplicación Android para reproducir archivos MP3 y emisoras de radio por Internet.">
+  <section class="neb neb-page" aria-labelledby="nebula-title"><div class="wrap neb-in">
+    <div><img class="neb-logo" src="/images/nebula-d/nebula-logo.jpg" width="96" height="96" alt="Icono de Nebula" /><h1 id="nebula-title">Nebula</h1><p class="lead">{nebula.summary}</p>
+      <a class="btn btn-primary" href={nebula.playUrl} target="_blank" rel="noopener noreferrer">Ver en Google Play <span aria-hidden="true">↗</span></a>
+      <p class="small nebula-availability">Nebula Sync está disponible en Google Play. Consulta la ficha para ver detalles y requisitos.</p>
+    </div><NebulaViewer />
+  </div></section>
+  <section class="sec" aria-label="Funciones de Nebula"><div class="wrap cols">
+    <div><h2>Qué hace</h2><ul class="scope"><li>Reproduce archivos MP3.</li><li>Sintoniza emisoras de radio por Internet.</li><li>Filtra emisoras por región y género.</li><li>Permite ocultar audios de mensajería.</li></ul></div>
+    <div class="box"><h2>Ficha técnica</h2><ul><li>Plataforma: Android.</li><li>Desarrollo: Flutter y Dart.</li></ul></div>
+  </div></section>
+  <ClosingCTA title="¿Necesitas una aplicación para tu proyecto?" topic="servicio:software" />
+</BaseLayout>

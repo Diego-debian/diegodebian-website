@@ -1,0 +1,15 @@
+﻿---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/commercial';
+import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+---
+<BaseLayout title="Perfil profesional — DiegoDebian" description="Perfil profesional de DiegoDebian, desarrollador de software con formación en Física y Educación.">
+  <div class="page-head"><div class="wrap"><h1>Perfil profesional</h1><p class="lead">{profile.summary}</p></div></div>
+  <section class="sec"><div class="wrap"><p class="statement">{profile.statement}</p></div></section>
+  <section class="sec sec-alt"><div class="wrap cols cols-even">
+    <div><h2>Formación</h2><p class="pending">{profile.education}</p></div>
+    <div><h2>Experiencia</h2><p class="pending">{profile.experience}</p></div>
+  </div></section>
+  <section class="sec"><div class="wrap"><h2>Libros y publicaciones</h2><p class="pending">{profile.publications}</p></div></section>
+  <ClosingCTA title="Conversemos sobre tu caso" />
+</BaseLayout>

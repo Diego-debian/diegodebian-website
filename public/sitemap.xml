@@ -1,8 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://diegodebian.online/</loc></url>
   <url><loc>https://diegodebian.online/servicios/</loc></url>
-  <url><loc>https://diegodebian.online/portafolio/</loc></url>
-  <url><loc>https://diegodebian.online/sobre-mi/</loc></url>
+  <url><loc>https://diegodebian.online/servicios/reparacion/</loc></url>
+  <url><loc>https://diegodebian.online/servicios/impresion-3d/</loc></url>
+  <url><loc>https://diegodebian.online/servicios/software/</loc></url>
+  <url><loc>https://diegodebian.online/servicios/formacion/</loc></url>
+  <url><loc>https://diegodebian.online/productos/</loc></url>
+  <url><loc>https://diegodebian.online/productos/carcasa/</loc></url>
+  <url><loc>https://diegodebian.online/productos/soporte-celular/</loc></url>
+  <url><loc>https://diegodebian.online/productos/repuesto/</loc></url>
+  <url><loc>https://diegodebian.online/productos/caja-electronica/</loc></url>
+  <url><loc>https://diegodebian.online/productos/llavero/</loc></url>
+  <url><loc>https://diegodebian.online/productos/resina/</loc></url>
+  <url><loc>https://diegodebian.online/nebula/</loc></url>
+  <url><loc>https://diegodebian.online/perfil/</loc></url>
   <url><loc>https://diegodebian.online/contacto/</loc></url>
 </urlset>
