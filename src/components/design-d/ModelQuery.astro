@@ -1,0 +1,77 @@
+---
+import { contact } from '../../data/commercial';
+interface Props {
+  needs: { value: string; label: string }[];
+  /** Añade un campo opcional para describir la falla. */
+  askProblem?: boolean;
+}
+const { needs, askProblem = false } = Astro.props;
+---
+<form class="model-query" data-model-query novalidate>
+  <div class="field">
+    <label for="mq-need">Qué buscas</label>
+    <select id="mq-need" name="necesidad">{needs.map((need) => <option value={need.value}>{need.label}</option>)}</select>
+  </div>
+  <div class="field">
+    <label for="mq-brand">Marca <span class="req">(obligatorio)</span></label>
+    <input id="mq-brand" name="marca" maxlength="40" autocomplete="off" required aria-describedby="mq-brand-error" />
+    <p class="field-error" id="mq-brand-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="mq-model">Modelo <span class="req">(obligatorio)</span></label>
+    <input id="mq-model" name="modelo" maxlength="60" autocomplete="off" required aria-describedby="mq-model-error" />
+    <p class="field-error" id="mq-model-error" hidden></p>
+  </div>
+  <div class="field">
+    <label for="mq-ref">Referencia <span class="req">(opcional)</span></label>
+    <input id="mq-ref" name="referencia" maxlength="40" autocomplete="off" aria-describedby="mq-ref-hint" />
+  </div>
+  {askProblem && <div class="field model-query-wide">
+    <label for="mq-problem">Qué le pasa <span class="req">(opcional)</span></label>
+    <input id="mq-problem" name="falla" maxlength="160" autocomplete="off" />
+  </div>}
+  <p class="hint model-query-wide" id="mq-ref-hint">La referencia suele estar en los ajustes o en la caja. No envíes IMEI, número de serie ni contraseñas.</p>
+  <div class="model-query-wide">
+    <button type="submit" class="btn btn-primary" disabled>Consultar por WhatsApp</button>
+    <button type="button" data-whatsapp="" data-message="" data-model-query-trigger hidden></button>
+  </div>
+  <noscript class="model-query-wide"><p>Escribe marca, modelo y referencia por <a class="textlink" href={contact.whatsappUrl}>WhatsApp {contact.whatsappDisplay}</a>.</p></noscript>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-model-query]').forEach((form) => {
+    const need = form.querySelector<HTMLSelectElement>('#mq-need')!;
+    const brand = form.querySelector<HTMLInputElement>('#mq-brand')!;
+    const model = form.querySelector<HTMLInputElement>('#mq-model')!;
+    const reference = form.querySelector<HTMLInputElement>('#mq-ref')!;
+    const problem = form.querySelector<HTMLInputElement>('#mq-problem');
+    const trigger = form.querySelector<HTMLButtonElement>('[data-model-query-trigger]')!;
+    const check = (field: HTMLInputElement) => {
+      const invalid = !field.value.trim();
+      field.setAttribute('aria-invalid', String(invalid));
+      const error = form.querySelector<HTMLElement>(`#${field.id}-error`);
+      if (error) {
+        error.textContent = invalid ? (field === brand ? 'Escribe la marca.' : 'Escribe el modelo.') : '';
+        error.hidden = !invalid;
+      }
+      return invalid;
+    };
+    [brand, model].forEach((field) => field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') check(field); }));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const invalid = [brand, model].filter(check);
+      if (invalid.length) { invalid[0]?.focus(); return; }
+      const lines = [
+        `Hola, Diego. Quiero consultar: ${need.selectedOptions[0]?.textContent?.trim()}.`,
+        `Marca: ${brand.value.trim()}`,
+        `Modelo: ${model.value.trim()}`,
+      ];
+      if (reference.value.trim()) lines.push(`Referencia: ${reference.value.trim()}`);
+      if (problem?.value.trim()) lines.push(`Qué le pasa: ${problem.value.trim()}`);
+      trigger.dataset.message = lines.join('\n');
+      trigger.click();
+    });
+    // Los enlaces de la página que llevan a la consulta dejan elegida la opción.
+    document.querySelectorAll<HTMLElement>('[data-need]').forEach((link) => link.addEventListener('click', () => { need.value = link.dataset.need || need.value; }));
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = false;
+  });
+</script>

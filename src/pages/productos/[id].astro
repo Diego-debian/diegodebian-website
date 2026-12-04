@@ -22,6 +22,7 @@ const colors = [
       <figure class="product-dg"><TechnicalDiagram name={product.diagram as DiagramName} label={`Diagrama ilustrativo de ${product.name}`} /><figcaption>Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.</figcaption></figure>
       <div>
         <p><span class={`tag ${statusClass}`}>{product.statusLabel}</span></p><h1>{product.name}</h1><p class="lead">{product.summary}</p><p class="status-note">{statusMessage}</p>
+        {product.id === 'carcasa' && <p><a class="textlink" href="/productos/#accesorios">¿Buscas una funda comercial? Ver accesorios</a></p>}
         {product.tintable && <fieldset class="swatches" data-product-colors>
           <legend>Color de referencia: <strong data-color-name>Titanio</strong></legend>
           {colors.map((color, index) => <label style={`--sw:var(${color.top})`}><input type="radio" name="product-color" value={index} checked={index === 0} aria-label={color.name} /><span><span class="sr-only">{color.name}</span></span></label>)}

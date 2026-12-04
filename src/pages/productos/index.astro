@@ -2,9 +2,82 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGroups from '../../components/design-d/ProductGroups.astro';
 import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+import ModelQuery from '../../components/design-d/ModelQuery.astro';
+import StaticDiagram from '../../components/design-d/StaticDiagram.astro';
+import { deliveryTerms } from '../../data/commercial';
+import { accessories, accessoriesTitle, accessoriesImageNote } from '../../data/accessories';
+import { catalogSections } from '../../data/catalog';
+
+const unsure = 'orientacion';
+const needs = [
+  ...accessories.map((item) => ({ value: item.id, label: item.name })),
+  { value: unsure, label: 'No sé cuál me sirve' },
+];
 ---
-<BaseLayout title="Productos y piezas — DiegoDebian" description="Catálogo preliminar de productos, piezas por encargo y referencias ilustrativas.">
-  <div class="page-head"><div class="wrap"><h1>Productos y piezas</h1><p class="lead">Catálogo preliminar. Los diagramas son ilustrativos y cada valor se cotiza.</p></div></div>
-  <section class="sec sec-alt catalog-page" aria-label="Catálogo de productos"><div class="wrap"><ProductGroups filters /></div></section>
+<BaseLayout title="Accesorios para celular y piezas en 3D — DiegoDebian" description="Fundas, protectores de pantalla y piezas diseñadas e impresas a tu medida. Consulta para tu modelo.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Productos para tu celular y piezas a tu medida</h1>
+      <p class="lead">Elige lo que necesitas, cuéntanos tu modelo y revisa la respuesta antes de decidir.</p>
+      <nav class="catalog-nav" aria-label="Categorías">
+        {catalogSections.map((section) => <a class="btn btn-secondary" href={`#${section.id}`}>{section.title} <span aria-hidden="true">↓</span></a>)}
+      </nav>
+    </div>
+  </div>
+
+  <section class="sec sec-tight anchor" id="accesorios" aria-labelledby="accessories-title">
+    <div class="wrap">
+      <h2 id="accessories-title">{accessoriesTitle}</h2>
+      <p class="intro">Protege y personaliza tu teléfono. Confirmamos la disponibilidad para tu modelo.</p>
+      <ul class="shop">
+        {accessories.map((item) => (
+          <li id={item.id}>
+            <figure>
+              {item.image
+                ? <img src={`/images/accesorios/${item.image.slug}-400.webp`} srcset={`/images/accesorios/${item.image.slug}-400.webp 400w, /images/accesorios/${item.image.slug}-800.webp 800w`} sizes="(min-width: 880px) 380px, 50vw" width="800" height="800" alt={item.image.alt} loading="lazy" decoding="async" />
+                : <span class="shop-diagram" style={`--piece-top:var(${item.tint!.top});--piece-side:var(${item.tint!.side})`}><StaticDiagram name={item.diagram!} label={`Diagrama ilustrativo: ${item.name}`} /></span>}
+            </figure>
+            <div class="shop-text">
+              <h3>{item.name}</h3>
+              <p>{item.summary}</p>
+              <a class="btn btn-secondary" href="#consulta" data-need={item.id} aria-label={`Consultar: ${item.name}`}>Consultar</a>
+            </div>
+          </li>
+        ))}
+        <li class="shop-help">
+          <div class="shop-text">
+            <h3>¿No sabes cuál te sirve?</h3>
+            <p>Dinos la marca y el modelo y te orientamos.</p>
+            <a class="btn btn-primary" href="#consulta" data-need={unsure}>Preguntar</a>
+          </div>
+        </li>
+      </ul>
+      <p class="image-note">{accessoriesImageNote}</p>
+    </div>
+  </section>
+
+  <section class="sec sec-alt sec-tight anchor" id="consulta" aria-labelledby="query-title">
+    <div class="wrap cols">
+      <div>
+        <h2 id="query-title">Consulta para tu modelo</h2>
+        <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
+        <ModelQuery needs={needs} />
+      </div>
+      <div class="box query-aside">
+        <h3>Entrega y envíos</h3>
+        <p>{deliveryTerms}</p>
+        <h3>¿La pantalla ya está rota?</h3>
+        <p><a class="textlink" href="/servicios/reparacion/#repuestos">Cotiza el repuesto en Reparación <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-tight catalog-page anchor" id="fabricacion-3d" aria-labelledby="print-title">
+    <div class="wrap">
+      <h2 id="print-title">Diseño y fabricación 3D</h2>
+      <p class="intro">Piezas que se diseñan y fabrican por encargo. Cada valor se cotiza y los diagramas son ilustrativos.</p>
+      <ProductGroups filters headingLevel={3} />
+    </div>
+  </section>
   <ClosingCTA title="¿Necesitas una pieza que no está aquí?" />
 </BaseLayout>

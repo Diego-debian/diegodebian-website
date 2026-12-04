@@ -132,6 +132,14 @@ export function renderDiagram(name, opts = {}) {
       s.box(84, 48, 2, 3, 26, 7, 'piece');
       s.dim([84, 0, 0], [84, 164, 0], [24, 0, 0]); s.dim([0, 164, 0], [84, 164, 0], [0, 22, 0]);
     },
+    /* Teléfono y, encima, la lámina de vidrio que lo protege. */
+    protector(s) {
+      s.prism(s.round(0, 0, 84, 164, 16), 0, 10);
+      s.flat(s.round(6, 8, 72, 148, 10), 10, 'glass');
+      s.line([[30, 14, 10], [54, 14, 10]]);
+      [[3, 14], [81, 14], [81, 150], [3, 150]].forEach((p) => s.line([[p[0], p[1], 10], [p[0], p[1], 56]], 'hidden'));
+      s.prism(s.round(3, 3, 78, 158, 13), 56, 3, 'piece');
+    },
     /* Base con labio y un teléfono delgado apoyado. */
     soporte(s) {
       s.box(0, 0, 0, 96, 92, 12, 'piece');

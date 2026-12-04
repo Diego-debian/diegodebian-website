@@ -43,6 +43,7 @@ export const services: Service[] = [
       { title: "Se revisa el equipo", description: "Inspección y pruebas para ubicar el origen del problema." },
       { title: "Recibes la cotización", description: "Conoces el trabajo y su valor antes de autorizar una intervención." },
       { title: "Se repara y se prueba", description: "El trabajo empieza con tu aprobación y se comprueba al terminar." },
+      { title: "Se coordina la entrega", description: "Acordamos por mensaje cómo recibes el equipo." },
     ],
   },
   {
@@ -92,10 +93,32 @@ export const services: Service[] = [
   },
 ];
 
-export const productCategories = ["Accesorios", "Piezas a medida", "Fabricación propia"] as const;
+export interface RepairCategory {
+  id: string;
+  title: string;
+  need: string;
+  /** Frase comercial de la tarjeta. */
+  pitch: string;
+  items: string[];
+  prepare: string;
+  /** false: pendiente de aprobación del propietario; no se muestra en la web. */
+  published: boolean;
+}
+
+export const repairCategories: RepairCategory[] = [
+  { id: "celulares", title: "Celulares", need: "Mi celular está fallando", pitch: "Pantalla, carga, encendido o cambio de componentes.", items: ["Pantallas y cambios de componentes", "Fallas de encendido, carga o conexión"], prepare: "Marca, modelo, referencia y qué ocurre. Avisa si hubo golpe o humedad.", published: true },
+  { id: "computadores", title: "Computadores", need: "Mi computador necesita revisión", pitch: "Mantenimiento físico y de software, fallas de encendido o conexión.", items: ["Mantenimiento físico y de software", "Fallas de encendido, carga o conexión"], prepare: "Marca, modelo, sistema operativo y la falla. Haz copia de tus datos si es posible.", published: true },
+  { id: "electronica", title: "Electrónica", need: "Una placa o circuito no funciona", pitch: "Soldadura y revisión. Primero se diagnostica si tiene arreglo.", items: ["Soldadura y revisión de placas electrónicas", "Diagnóstico antes de saber si hay reparación posible"], prepare: "Qué equipo es, para qué se usa, la falla y fotos.", published: true },
+  { id: "consolas", title: "Consolas Xbox y PlayStation", need: "Mi consola falla", pitch: "Pendiente de aprobación.", items: [], prepare: "Consola, modelo exacto y qué ocurre.", published: false },
+  { id: "controles", title: "Controles de videojuegos", need: "Mi control falla", pitch: "Pendiente de aprobación.", items: [], prepare: "Marca, modelo y qué control falla.", published: false },
+];
+
+export const deliveryTerms = "Domicilios en Bogotá y envíos nacionales sujetos a coordinación y cotización. El transporte no está incluido.";
+
+export const productCategories =["Accesorios", "Piezas a medida", "Fabricación propia"] as const;
 
 export const products: Product[] = [
-  { id: "carcasa", name: "Carcasa para celular", category: "Accesorios", status: "example", statusLabel: "Referencia de ejemplo", summary: "Carcasas según el modelo de tu teléfono.", material: "Por confirmar según referencia", quoteNeeds: ["Marca y modelo exacto", "Color preferido"], diagram: "carcasa", tintable: true },
+  { id: "carcasa", name: "Carcasa impresa en 3D", category: "Piezas a medida", status: "example", statusLabel: "Referencia de ejemplo", summary: "Carcasa diseñada y fabricada por encargo para tu modelo. Es distinta de las fundas comerciales.", material: "Por confirmar según referencia", quoteNeeds: ["Marca y modelo exacto", "Color preferido"], diagram: "carcasa", tintable: true },
   { id: "soporte-celular", name: "Soporte de escritorio para celular", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Base impresa según el tamaño del equipo y la inclinación que prefieras.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo del teléfono", "Si lo usas con carcasa", "Color preferido"], diagram: "soporte", tintable: true },
   { id: "repuesto", name: "Pieza de reemplazo a medida", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Perillas, clips, tapas y uniones modeladas a partir de una referencia.", material: "PLA, si el uso lo permite", quoteNeeds: ["Foto con regla", "Dónde va instalada", "Si recibe calor o fuerza"], diagram: "repuesto" },
   { id: "caja-electronica", name: "Caja para ESP32 con pantalla", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Caja ajustada a la placa, pantalla OLED y puntos de conexión del proyecto.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo de la placa", "Medida de la pantalla", "Salidas de cables"], diagram: "caja", tintable: true },
@@ -130,4 +153,4 @@ export const profile = {
   publications: "Libros y publicaciones: información por confirmar antes de publicar referencias.",
 };
 
-export const businessMode = "La modalidad de atención, recepción y entrega se acuerda por mensaje. No hay un local abierto al público confirmado.";
+export const businessMode = `Atención coordinada por mensaje. ${deliveryTerms}`;

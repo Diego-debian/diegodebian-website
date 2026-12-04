@@ -1,0 +1,9 @@
+---
+// Diagrama técnico como ilustración fija: sin las capas pulsables del despiece.
+import { renderDiagram } from '../../lib/design-d/diagramas.js';
+import type { DiagramName } from '../../lib/design-d/diagramas.js';
+interface Props { name: DiagramName; label?: string; highlight?: string }
+const { name, label, highlight } = Astro.props;
+const svg = renderDiagram(name, { ...(label ? { label } : {}), ...(highlight ? { on: highlight } : {}) }).replace(/ role="button" tabindex="0" aria-pressed="[^"]*" aria-label="[^"]*"/g, '');
+---
+<div class="diagram-host" set:html={svg}></div>

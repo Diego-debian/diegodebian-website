@@ -1,8 +1,9 @@
 ﻿---
 import { products, type ProductStatus } from '../../data/commercial';
 import ProductCard from './ProductCard.astro';
-interface Props { filters?: boolean; limit?: number }
-const { filters = false, limit } = Astro.props;
+interface Props { filters?: boolean; limit?: number; headingLevel?: 2 | 3 }
+const { filters = false, limit, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const visibleProducts = limit ? products.slice(0, limit) : products;
 const groups: { status: ProductStatus; title: string; description: string; className: string }[] = [
   { status: 'available', title: 'Disponibles', description: 'Con existencias confirmadas.', className: 'group-ok' },
@@ -13,12 +14,12 @@ const populatedGroups = groups.map((group) => ({ ...group, items: visibleProduct
 ---
 {filters && <div class="filters" role="group" aria-label="Filtrar productos por estado">
   <button type="button" data-filter="all" aria-pressed="true">Todo</button>
-  {groups.map((group) => <button type="button" data-filter={group.status} aria-pressed="false">{group.title}</button>)}
+  {populatedGroups.map((group) => <button type="button" data-filter={group.status} aria-pressed="false">{group.title}</button>)}
 </div>}
 <p class="count" role="status" aria-live="polite" data-product-count>{visibleProducts.length} referencias</p>
 <div class="product-groups" data-product-groups>
   {populatedGroups.map((group) => <section class={`group ${group.className}`} data-product-group={group.status} aria-labelledby={`group-${group.status}`}>
-    <div class="group-head"><h2 id={`group-${group.status}`}>{group.title}</h2><p>{group.description}</p></div>
+    <div class="group-head"><Heading id={`group-${group.status}`}>{group.title}</Heading><p>{group.description}</p></div>
     <ul class="catalog">{group.items.map((product) => <ProductCard product={product} />)}</ul>
   </section>)}
 </div>
