@@ -12,17 +12,17 @@ import { businessMode, contact, services } from '../../data/commercial';
         <p>{businessMode}</p>
       </div>
       <nav aria-label="Líneas de servicio">
-        <h2>Servicios</h2>
-        <ul>{services.map((service) => <li><a href={`/servicios/${service.id}/`}>{service.title}</a></li>)}</ul>
+        <h2><span class="foot-title">Servicios</span><button class="foot-toggle" type="button" aria-expanded="false" aria-controls="foot-servicios">Servicios</button></h2>
+        <ul id="foot-servicios">{services.map((service) => <li><a href={`/servicios/${service.id}/`}>{service.title}</a></li>)}</ul>
       </nav>
       <nav aria-label="Páginas">
-        <h2>Sitio</h2>
-        <ul>
+        <h2><span class="foot-title">Sitio</span><button class="foot-toggle" type="button" aria-expanded="false" aria-controls="foot-sitio">Sitio</button></h2>
+        <ul id="foot-sitio">
           <li><a href="/">Inicio</a></li><li><a href="/productos/">Productos</a></li>
           <li><a href="/nebula/">Nebula</a></li><li><a href="/perfil/">Perfil</a></li><li><a href="/contacto/">Contacto</a></li>
         </ul>
       </nav>
-      <div>
+      <div class="foot-contact">
         <h2>Contacto</h2>
         <ul>
           <li><a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.whatsappDisplay}</a></li>
@@ -33,3 +33,14 @@ import { businessMode, contact, services } from '../../data/commercial';
     </div>
   </div>
 </footer>
+<script>
+  // En móvil se pliegan las listas secundarias; sin JavaScript quedan abiertas.
+  const foot = document.querySelector('.foot');
+  foot?.querySelectorAll('.foot-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = button.closest('nav')?.classList.toggle('is-open') ?? false;
+      button.setAttribute('aria-expanded', String(open));
+    });
+  });
+  foot?.classList.add('foot--js');
+</script>

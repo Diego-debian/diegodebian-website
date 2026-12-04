@@ -286,6 +286,21 @@ dialog::backdrop { background: rgba(16, 24, 32, .72); }
 .foot-grid { display: grid; gap: var(--s5); }
 @media (min-width: 640px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .foot-grid { grid-template-columns: 1.4fr 1.1fr .7fr 1.2fr; } }
+.foot-toggle { display: none; }
+/* footer compacto: solo móvil */
+@media (max-width: 639px) {
+  .foot { padding: var(--s5) 0 var(--s4); }
+  .foot-grid { gap: 0; }
+  .foot-grid p { margin: var(--s2) 0 var(--s3); font-size: .95rem; }
+  .foot h2 { margin: 0; }
+  .foot-contact { border-top: 1px solid var(--line); padding-top: var(--s3); }
+  .foot--js .foot-title { display: none; }
+  .foot--js .foot-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .foot--js .foot-toggle::after { content: "+"; content: "+" / ""; font-size: 1.4rem; color: var(--confirm); }
+  .foot--js .foot-toggle[aria-expanded="true"]::after { content: "−"; content: "−" / ""; }
+  .foot--js nav:not(.is-open) ul { display: none; }
+  .foot--js nav.is-open ul { padding-bottom: var(--s2); }
+}
 .proto { border-top: 1px solid var(--line); margin: var(--s5) 0 0; padding-top: var(--s4); font-size: 1rem; }
 
 /* pantallas muy estrechas: las cuatro líneas siguen visibles al abrir */
