@@ -1,0 +1,64 @@
+/* Tokens DiegoDebian para aplicaciones. Primitivos y tipografías tomados de la web en producción
+   (public/design-d/tokens.css, sistema "Banco de precisión"). Cian y violeta: solo en el visor. */
+@font-face { font-family: 'Archivo D'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url('../assets/fonts/archivo-latin-standard-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans D'; font-weight: 200 900; font-display: swap; src: url('../assets/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --graphite-950: #101820; --graphite-800: #1D2933; --graphite-700: #2B3946; --graphite-600: #475560;
+  --steel-500: #647580; --titanium-300: #B7C3CB; --titanium-100: #DCE3E7;
+  --ivory-50: #F5F4EF; --white: #FFFFFF;
+  --crimson-500: #E90045; --crimson-700: #B42A42; --crimson-800: #8F1F33; --crimson-300: #F2788A;
+  --green-700: #10695E; --green-300: #63C7B6;
+  --cyan-500: #00C8E0; --violet-500: #A020C0;
+
+  --bg: var(--ivory-50);
+  --surface: var(--white);
+  --surface-alt: var(--titanium-100);
+  --text: var(--graphite-950);
+  --text-soft: var(--graphite-600);
+  --line: var(--titanium-300);
+  --field-border: var(--steel-500);
+  --action: var(--crimson-500);
+  --action-hover: var(--crimson-700);
+  --on-action: var(--white);
+  --accent-text: var(--crimson-700);
+  --confirm: var(--green-700);
+  --focus: #157D70;
+
+  --ok-bg: #E4F1EE; --ok-fg: #0C564C;
+  --warn-bg: #FFF1D6; --warn-fg: #6F4400;
+  --err-bg: #FBE4E9; --err-fg: #8F1F33;
+
+  /* visor */
+  --stage: #E4E8EA; --stage-grid: #C3CDD3; --stage-grid-major: #9FAEB8;
+  --stage-measure: #10695E; --stage-edge: #475560;
+  --layer-change: var(--violet-500);
+
+  --display: 'Archivo D', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Source Sans D', 'Segoe UI', system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --radius: 4px;
+  --control: 44px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--graphite-950);
+  --surface: var(--graphite-800);
+  --surface-alt: var(--graphite-700);
+  --text: var(--ivory-50);
+  --text-soft: var(--titanium-300);
+  --line: var(--graphite-600);
+  --field-border: #7C8D99;
+  --accent-text: var(--crimson-300);
+  --confirm: var(--green-300);
+  --focus: var(--cyan-500);
+
+  --ok-bg: #12332F; --ok-fg: #9FE0D4;
+  --warn-bg: #3A2C0E; --warn-fg: #FFD98A;
+  --err-bg: #401722; --err-fg: #FFB8C4;
+
+  --stage: #33414E; --stage-grid: #465766; --stage-grid-major: #647580;
+  --stage-measure: var(--cyan-500); --stage-edge: #B7C3CB;
+}

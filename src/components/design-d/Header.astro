@@ -3,6 +3,7 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/servicios/', label: 'Servicios', active: path.startsWith('/servicios/') },
   { href: '/productos/', label: 'Productos', active: path.startsWith('/productos/') },
+  { href: '/herramientas/', label: 'Herramientas', active: path.startsWith('/herramientas/') },
   { href: '/nebula/', label: 'Nebula', active: path.startsWith('/nebula/') },
   { href: '/perfil/', label: 'Perfil', active: path.startsWith('/perfil/') || path.startsWith('/sobre-mi/') },
 ];

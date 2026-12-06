@@ -32,6 +32,11 @@ const colors = [
           <tr><th scope="row">Categoría</th><td>{product.category}</td></tr><tr><th scope="row">Estado</th><td>{product.statusLabel}</td></tr><tr><th scope="row">Material</th><td>{product.material}</td></tr><tr><th scope="row">Valor</th><td>Se cotiza antes de iniciar.</td></tr>
         </tbody></table>
         <div class="actions"><a class="btn btn-primary" data-product-quote href={`/contacto/?tema=${encodeURIComponent(topic)}`}>Cotizar esta referencia</a><button class="btn btn-secondary" type="button" data-whatsapp={topic}>Preguntar por WhatsApp</button></div>
+        {product.id === 'llavero' && <aside class="keychain-tool-callout" aria-label="Diseñador de llaveros">
+          <p><strong>Personaliza el diseño en el navegador</strong></p>
+          <p>La versión beta permite diseñar y descargar STL o 3MF gratis. La fabricación se cotiza por separado.</p>
+          <a class="btn btn-secondary" href="/herramientas/keychain-studio/">Diseñar y descargar gratis</a>
+        </aside>}
       </div>
     </div>
   </div>
@@ -57,3 +62,8 @@ const colors = [
     }));
   });
 </script>
+<style>
+  .keychain-tool-callout { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); }
+  .keychain-tool-callout p { margin: 0 0 .75rem; }
+  .keychain-tool-callout p + p { color: var(--text-soft); }
+</style>

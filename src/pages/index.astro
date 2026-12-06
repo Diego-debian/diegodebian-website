@@ -22,6 +22,20 @@ import ClosingCTA from '../components/design-d/ClosingCTA.astro';
 
   <QuickQuote />
 
+  <section class="sec sec-alt home-tool" aria-labelledby="home-tool-title">
+    <div class="wrap home-tool-grid">
+      <a class="home-tool-preview" href="/herramientas/keychain-studio/" aria-label="Abrir Keychain Studio Beta">
+        <img src="/herramientas/keychain-studio/previews/keychain-diegodebian.png" width="1080" height="660" alt="Render 3D de un llavero DIEGODEBIAN diseñado en Keychain Studio" loading="lazy" decoding="async" />
+      </a>
+      <div>
+        <p class="eyebrow">Herramienta gratuita · Beta</p>
+        <h2 id="home-tool-title">Diseña un llavero con tu nombre</h2>
+        <p>Personaliza el texto, la forma y los colores en 3D. Descarga STL o 3MF y solicita fabricación por cotización si no tienes impresora.</p>
+        <a class="btn btn-primary" href="/herramientas/keychain-studio/">Abrir Keychain Studio <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" aria-labelledby="how-title">
     <div class="wrap">
       <h2 id="how-title">Cómo se trabaja</h2>
@@ -69,3 +83,13 @@ import ClosingCTA from '../components/design-d/ClosingCTA.astro';
 
   <ClosingCTA title="Cuéntame qué hay que resolver" />
 </BaseLayout>
+
+<style>
+  .home-tool-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .home-tool-preview { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .home-tool-preview img { display: block; width: 100%; height: auto; }
+  .home-tool .eyebrow { color: var(--crimson-700); font-size: .82rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .home-tool h2 { max-width: 16ch; }
+  .home-tool p:not(.eyebrow) { max-width: 56ch; color: var(--text-soft); }
+  @media (max-width: 700px) { .home-tool-grid { grid-template-columns: 1fr; } }
+</style>

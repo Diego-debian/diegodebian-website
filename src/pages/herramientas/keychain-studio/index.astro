@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&detalle=${encodeURIComponent('Quiero solicitar una cotización de fabricación personalizada de un llavero.')}`;
+---
+<BaseLayout title="Diseña tu llavero personalizado — DiegoDebian" description="Personaliza en 3D un llavero con tu nombre, elige forma y colores, y descarga STL o 3MF gratis.">
+  <main class="keychain-page">
+    <section class="keychain-hero" aria-labelledby="keychain-title">
+      <div class="keychain-hero-inner">
+        <div class="keychain-copy">
+          <p class="keychain-kicker"><span aria-hidden="true"></span> Keychain Studio · versión beta</p>
+          <h1 id="keychain-title">Tu nombre.<br><em>Tu estilo.</em><br>Tu llavero.</h1>
+          <p class="keychain-lead">Diseña en 3D, elige tus colores y convierte tus ideas en objetos reales.</p>
+          <a class="keychain-primary" href="/herramientas/keychain-studio/editor/">Abrir diseñador <span aria-hidden="true">↗</span></a>
+          <p class="keychain-free">Gratis <b>·</b> Sin registro <b>·</b> Descarga STL y 3MF</p>
+          <a class="keychain-quiet" href="#como-funciona">Conoce el proceso <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="keychain-showcase" aria-label="Vistas 3D generadas en Keychain Studio">
+          <figure class="keychain-render keychain-render-main">
+            <img src="/herramientas/keychain-studio/previews/keychain-diegodebian.png" alt="Visualización 3D de un llavero DIEGODEBIAN con base grafito y texto carmesí" width="1080" height="660" fetchpriority="high">
+            <figcaption>Vista 3D · diseño personalizable</figcaption>
+          </figure>
+          <figure class="keychain-render keychain-render-small keychain-render-sofia">
+            <img src="/herramientas/keychain-studio/previews/keychain-sofia.png" alt="Visualización 3D de un llavero SOFÍA violeta y marfil" width="1080" height="660" loading="lazy">
+            <figcaption>SOFÍA · forma ovalada</figcaption>
+          </figure>
+          <figure class="keychain-render keychain-render-small keychain-render-ad5x">
+            <img src="/herramientas/keychain-studio/previews/keychain-ad5x.png" alt="Visualización 3D de una etiqueta AD5X grafito y cian" width="1080" height="660" loading="lazy">
+            <figcaption>AD5X · forma etiqueta</figcaption>
+          </figure>
+          <p class="keychain-render-note">Renderizados del diseñador; no son fotografías de productos fabricados.</p>
+        </div>
+      </div>
+      <a class="keychain-scroll" href="#como-funciona" aria-label="Desplazarse a cómo funciona">⌄</a>
+    </section>
+
+    <section class="keychain-process" id="como-funciona" aria-labelledby="process-title">
+      <div class="keychain-section-head">
+        <p class="eyebrow">De la idea al archivo</p>
+        <h2 id="process-title">Un diseño, a tu manera.</h2>
+      </div>
+      <ol class="keychain-steps">
+        <li><span>01</span><div><h3>Personaliza</h3><p>Escribe un nombre y ajusta el tamaño desde el diseñador.</p></div></li>
+        <li><span>02</span><div><h3>Elige forma y color</h3><p>Prueba las formas disponibles y combina los colores de base y texto.</p></div></li>
+        <li><span>03</span><div><h3>Descarga o cotiza</h3><p>Guarda los archivos para tu laminador o solicita fabricación personalizada.</p></div></li>
+      </ol>
+      <a class="keychain-secondary" href="/herramientas/keychain-studio/editor/">Empezar mi diseño <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="keychain-made" aria-labelledby="made-title">
+      <div class="keychain-made-mark" aria-hidden="true"><span>DD</span><i></i></div>
+      <div>
+        <p class="eyebrow">¿No tienes impresora 3D?</p>
+        <h2 id="made-title">También puedes pedirlo hecho.</h2>
+        <p>Cuéntanos cómo quieres tu llavero y solicita una cotización. Materiales, disponibilidad y condiciones se confirman al responder; no mostramos un precio ni inventario sin verificar.</p>
+      </div>
+      <a class="keychain-primary keychain-primary-light" href={quoteHref}>Solicitar fabricación <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="keychain-help" aria-labelledby="help-title">
+      <div class="keychain-help-heading">
+        <p class="eyebrow">Antes de descargar</p>
+        <h2 id="help-title">Ayuda sobre los archivos</h2>
+      </div>
+      <details>
+        <summary>¿Qué formato debo elegir?</summary>
+        <div class="keychain-help-copy">
+          <p><strong>3MF Flash Studio / Orca</strong> conserva Base y Texto como partes, con colores y asignaciones lógicas de filamento. <strong>3MF universal</strong> conserva colores de visualización. <strong>STL</strong> guarda geometría, pero no color; el ZIP separa base y texto para asignarlos en el laminador.</p>
+          <p>Los colores del diseño no identifican los canales físicos de tu impresora. Revisa los filamentos y las preferencias de impresión al importar. Algunos laminadores pueden mostrar advertencias de compatibilidad del proyecto.</p>
+        </div>
+      </details>
+      <details>
+        <summary>¿Los colores indican qué filamento físico cargar?</summary>
+        <div class="keychain-help-copy">
+          <p>No necesariamente. El archivo conserva colores de visualización y asignaciones lógicas; comprueba qué filamentos corresponden en tu laminador antes de fabricar.</p>
+        </div>
+      </details>
+      <p class="keychain-slicer-note">Algunas versiones de Flash Studio pueden advertir que el proyecto 3MF es de una versión anterior y cargar solo geometría. Antes de laminar, revisa Base, Texto, sus colores y las asignaciones de filamento.</p>
+      <p class="keychain-beta-note">Keychain Studio está en beta. La vista 3D no garantiza resistencia, acabado físico ni compatibilidad universal con todas las impresoras.</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .keychain-page { --ks-graphite: #101820; --ks-ivory: #F5F4EF; --ks-red: #E90045; --ks-cyan: #00C8E0; --ks-violet: #A020C0; color: var(--ks-graphite); }
+  .keychain-hero { position: relative; isolation: isolate; overflow: hidden; min-height: min(690px, calc(100svh - 76px)); background: radial-gradient(ellipse at 78% 40%, rgba(0,200,224,.13), transparent 34%), radial-gradient(ellipse at 90% 92%, rgba(160,32,192,.13), transparent 26%), linear-gradient(118deg, #101820 0%, #172431 62%, #101820 100%); color: var(--ks-ivory); }
+  .keychain-hero::before { position: absolute; z-index: -1; inset: 0; content: ""; opacity: .16; background-image: linear-gradient(rgba(245,244,239,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(245,244,239,.08) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(90deg, transparent 12%, #000 100%); }
+  .keychain-hero-inner { width: min(1320px, 100%); min-height: inherit; margin-inline: auto; padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem); display: grid; grid-template-columns: minmax(300px, .82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(2rem, 5vw, 5.5rem); }
+  .keychain-copy { max-width: 540px; }
+  .keychain-kicker, .eyebrow { display: flex; align-items: center; gap: .65rem; margin: 0 0 1.1rem; color: #6eeeff; font: 700 .82rem/1.4 var(--font-display, 'Archivo D', sans-serif); letter-spacing: .12em; text-transform: uppercase; }
+  .keychain-kicker span { width: 8px; height: 8px; border-radius: 50%; background: var(--ks-red); box-shadow: 0 0 16px rgba(233,0,69,.7); }
+  .keychain-copy h1 { max-width: 600px; margin: 0; color: var(--ks-ivory); font-size: clamp(2.7rem, 5.3vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
+  .keychain-copy h1 em { color: var(--ks-cyan); font-style: normal; }
+  .keychain-lead { max-width: 470px; margin: 1.4rem 0 1.6rem; color: #d3dde2; font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.45; }
+  .keychain-primary, .keychain-secondary { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 1.5rem; padding: .8rem 1.25rem; border-radius: 4px; background: var(--ks-red); color: #fff; font-weight: 700; text-decoration: none; transition: transform .18s ease, background .18s ease; }
+  .keychain-primary:hover, .keychain-secondary:hover { transform: translateY(-2px); background: #bf0038; }
+  .keychain-primary:focus-visible, .keychain-secondary:focus-visible { outline: 3px solid var(--ks-cyan); outline-offset: 3px; }
+  .keychain-free { margin: 1rem 0 0; color: #c1ced5; font-size: .94rem; }
+  .keychain-free b { padding-inline: .35rem; color: var(--ks-cyan); }
+  .keychain-quiet { display: inline-flex; gap: .5rem; align-items: center; margin-top: 1.1rem; color: var(--ks-ivory); font-weight: 600; text-underline-offset: .25em; }
+  .keychain-showcase { position: relative; min-height: clamp(340px, 38vw, 490px); }
+  .keychain-render { position: absolute; margin: 0; overflow: hidden; border: 1px solid rgba(0,200,224,.35); border-radius: 8px; background: #33414e; box-shadow: 0 24px 64px rgba(0,0,0,.32); }
+  .keychain-render img { display: block; width: 100%; height: 100%; object-fit: contain; background: #e4e8ea; }
+  .keychain-render figcaption { position: absolute; right: .7rem; bottom: .7rem; left: .7rem; width: fit-content; padding: .35rem .6rem; border-radius: 3px; background: rgba(16,24,32,.82); color: #fff; font-size: .78rem; }
+  .keychain-render-main { inset: 4% 11% 8% 8%; transform: rotate(-2deg); border-color: rgba(0,200,224,.62); }
+  .keychain-render-small { width: 38%; height: 34%; }
+  .keychain-render-sofia { right: 0; top: 0; transform: rotate(3deg); }
+  .keychain-render-ad5x { left: 0; bottom: 0; transform: rotate(2deg); }
+  .keychain-render-note { position: absolute; right: 0; bottom: -1.45rem; margin: 0; color: #aebbc4; font-size: .78rem; }
+  .keychain-scroll { position: absolute; bottom: .6rem; left: 50%; width: 38px; height: 38px; display: grid; place-items: center; transform: translateX(-50%); border: 1px solid rgba(245,244,239,.32); border-radius: 50%; color: var(--ks-cyan); text-decoration: none; font-size: 1.5rem; }
+  .keychain-process { padding: clamp(3rem, 7vw, 6rem) max(1.25rem, calc((100% - 1180px)/2)); background: var(--ks-ivory); }
+  .keychain-section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+  .keychain-section-head .eyebrow, .keychain-help .eyebrow, .keychain-made .eyebrow { margin-bottom: .6rem; color: #B42A42; }
+  .keychain-section-head h2, .keychain-made h2, .keychain-help h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.035em; }
+  .keychain-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; margin: 2.2rem 0 1.8rem; padding: 0; list-style: none; }
+  .keychain-steps li { min-height: 150px; display: flex; gap: 1rem; padding: 1.2rem; border-top: 2px solid #c8d1d6; background: #fff; }
+  .keychain-steps li > span { color: var(--ks-red); font: 700 1.1rem/1 var(--font-display, 'Archivo D', sans-serif); }
+  .keychain-steps h3 { margin: 0 0 .5rem; font-size: 1.2rem; }
+  .keychain-steps p { max-width: 34ch; margin: 0; color: #475560; }
+  .keychain-secondary { min-height: 44px; padding-block: .6rem; }
+  .keychain-made { display: grid; grid-template-columns: 92px minmax(0,1fr) auto; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(2.2rem, 5vw, 4rem) max(1.25rem, calc((100% - 1180px)/2)); background: #e2e8eb; }
+  .keychain-made p:not(.eyebrow) { max-width: 70ch; margin-top: .7rem; color: #475560; }
+  .keychain-made-mark { position: relative; width: 76px; height: 76px; display: grid; place-items: center; border: 1px solid #aab7bf; border-radius: 50%; color: var(--ks-graphite); font: 700 1.25rem var(--font-display, 'Archivo D', sans-serif); }
+  .keychain-made-mark i { position: absolute; right: -4px; bottom: 7px; width: 17px; height: 17px; border: 4px solid #e2e8eb; border-radius: 50%; background: var(--ks-cyan); }
+  .keychain-primary-light { white-space: nowrap; }
+  .keychain-help { display: grid; grid-template-columns: minmax(220px,.6fr) minmax(0,1fr); column-gap: clamp(2rem, 8vw, 8rem); row-gap: .75rem; padding: clamp(3rem, 6vw, 5rem) max(1.25rem, calc((100% - 1180px)/2)); background: #fff; }
+  .keychain-help-heading { grid-row: span 3; }
+  .keychain-help details { border-bottom: 1px solid #d5dde1; }
+  .keychain-help summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; font-weight: 700; list-style: none; }
+  .keychain-help summary::-webkit-details-marker { display: none; }
+  .keychain-help summary::after { content: "+"; color: var(--ks-red); font-size: 1.35rem; }
+  .keychain-help details[open] summary::after { content: "−"; }
+  .keychain-help-copy { max-width: 76ch; padding: 0 0 1rem; color: #475560; }
+  .keychain-help-copy p + p { margin-top: .7rem; }
+  .keychain-beta-note { grid-column: 2; margin: .6rem 0 0; color: #647580; font-size: .9rem; }
+  @media (max-width: 850px) {
+    .keychain-hero { min-height: auto; }
+    .keychain-hero-inner { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 3rem; padding-bottom: 3rem; }
+    .keychain-copy { max-width: 680px; }
+    .keychain-copy h1 { max-width: 650px; font-size: clamp(2.8rem, 9vw, 4.5rem); }
+    .keychain-showcase { width: min(100%, 640px); min-height: clamp(290px, 70vw, 430px); margin-inline: auto; }
+    .keychain-scroll { display: none; }
+  }
+  @media (max-width: 600px) {
+    .keychain-hero-inner { padding-inline: 1rem; padding-top: 2.5rem; }
+    .keychain-copy h1 { font-size: clamp(2.45rem, 12vw, 3.8rem); }
+    .keychain-lead { margin-block: 1rem 1.25rem; }
+    .keychain-primary { width: 100%; }
+    .keychain-showcase { min-height: clamp(250px, 78vw, 330px); }
+    .keychain-render-main { inset: 7% 8% 8% 8%; }
+    .keychain-render-small { width: 42%; height: 32%; }
+    .keychain-render figcaption { max-width: calc(100% - 1.4rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .68rem; }
+    .keychain-render-note { right: .1rem; bottom: -1.1rem; font-size: .68rem; }
+    .keychain-process { padding: 3rem 1rem; }
+    .keychain-section-head { display: block; }
+    .keychain-steps { grid-template-columns: 1fr; gap: .65rem; margin-block: 1.4rem; }
+    .keychain-steps li { min-height: 0; padding: 1rem; }
+    .keychain-made { grid-template-columns: 52px minmax(0,1fr); padding: 2rem 1rem; gap: 1rem; }
+    .keychain-made-mark { width: 48px; height: 48px; font-size: .9rem; }
+    .keychain-made-mark i { width: 13px; height: 13px; border-width: 3px; }
+    .keychain-made h2 { font-size: 1.65rem; }
+    .keychain-primary-light { grid-column: 1 / -1; }
+    .keychain-help { grid-template-columns: 1fr; padding: 3rem 1rem; }
+    .keychain-help-heading, .keychain-beta-note { grid-row: auto; grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .keychain-primary, .keychain-secondary { transition: none; } }
+</style>

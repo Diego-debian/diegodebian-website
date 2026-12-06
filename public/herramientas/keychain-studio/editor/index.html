@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keychain Studio (Beta) — DiegoDebian</title>
+  <meta name="description" content="Beta de Keychain Studio para personalizar llaveros y descargar archivos STL y 3MF.">
+  <link rel="icon" type="image/png" href="assets/favicon-64.png">
+  <link rel="stylesheet" href="css/dd-tokens.css">
+  <link rel="stylesheet" href="css/dd-app.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body data-mode="simple">
+  <a class="dd-skip" href="#controles">Saltar a los controles</a>
+
+  <header class="dd-head">
+    <div class="dd-brand">
+      <a class="dd-home" href="/" aria-label="Ir al inicio de DiegoDebian">
+        <img class="dd-logo dd-logo-light" src="assets/logo-horizontal-claro.png" alt="" width="600" height="163">
+        <img class="dd-logo dd-logo-dark" src="assets/logo-horizontal-oscuro.png" alt="" width="600" height="163">
+        <img class="dd-mark dd-mark-light" src="assets/isotipo-grafito.png" alt="" width="256" height="256">
+        <img class="dd-mark dd-mark-dark" src="assets/isotipo-marfil.png" alt="" width="256" height="256">
+      </a>
+      <div class="dd-product">
+        <h1>Keychain Studio</h1>
+        <span>Beta</span>
+      </div>
+    </div>
+    <a class="dd-back" href="/herramientas/keychain-studio/">← Página del llavero</a>
+    <div class="dd-head-tools">
+      <div class="dd-seg" role="group" aria-label="Modo de uso" id="mode-switch">
+        <button type="button" data-mode="simple" aria-pressed="true">Sencillo</button>
+        <button type="button" data-mode="advanced" aria-pressed="false">Avanzado</button>
+      </div>
+      <button type="button" class="dd-icon-btn" id="btn-theme" aria-label="Tema oscuro" aria-pressed="false">
+        <svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="dd-icon-btn" id="btn-project" aria-label="Proyecto: guardar, abrir y restablecer" aria-haspopup="dialog">
+        <svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <section class="stage" aria-label="Vista del modelo">
+      <div class="stage-canvas" id="viewport" role="img" aria-label="Vista tridimensional del llavero"></div>
+      <div class="stage-labels" id="viewport-labels" aria-hidden="true"></div>
+
+      <div class="stage-top">
+        <div class="dd-seg" role="group" aria-label="Vista de cámara" id="view-switch">
+          <button type="button" data-view="perspective" aria-pressed="true">3D</button>
+          <button type="button" data-view="top" aria-pressed="false">Arriba</button>
+          <button type="button" data-view="front" aria-pressed="false">Frente</button>
+          <button type="button" data-view="iso" aria-pressed="false">Iso</button>
+        </div>
+        <div class="stage-toggles" role="group" aria-label="Ayudas del visor">
+          <button type="button" class="chip" id="btn-dims" aria-pressed="true">Cotas</button>
+          <button type="button" class="chip" id="btn-frame" aria-label="Encuadrar el modelo completo">Ajustar</button>
+          <button type="button" class="chip adv" id="btn-bed" aria-pressed="true">Cama</button>
+          <button type="button" class="chip adv" id="btn-wire" aria-pressed="false">Malla</button>
+        </div>
+      </div>
+
+      <div class="stage-state" id="stage-state" role="status" hidden></div>
+
+      <div class="stage-foot">
+        <span id="status" class="dd-status" data-level="busy" role="status">Preparando…</span>
+        <span class="stage-size" id="size-readout"></span>
+      </div>
+    </section>
+
+    <ul class="dd-msgs notices" id="notices" aria-live="polite" aria-label="Avisos sobre tu llavero"></ul>
+
+    <section class="controls" id="controles" aria-label="Controles del llavero" tabindex="-1">
+      <div class="dd-tabs" role="tablist" aria-label="Grupos de controles" id="tablist">
+        <button type="button" role="tab" id="t-text" aria-controls="p-text" aria-selected="true">Texto</button>
+        <button type="button" role="tab" id="t-shape" aria-controls="p-shape" aria-selected="false" tabindex="-1">Forma</button>
+        <button type="button" role="tab" id="t-hole" aria-controls="p-hole" aria-selected="false" tabindex="-1" class="adv">Agujero</button>
+        <button type="button" role="tab" id="t-material" aria-controls="p-material" aria-selected="false" tabindex="-1">Color y material</button>
+        <button type="button" role="tab" id="t-review" aria-controls="p-review" aria-selected="false" tabindex="-1" hidden>Revisión</button>
+      </div>
+
+      <div class="panels">
+        <div class="dd-panel" role="tabpanel" id="p-text" aria-labelledby="t-text">
+          <div class="dd-field">
+            <div class="dd-row"><label class="dd-label" for="f-text">Tu texto</label><span class="dd-help" id="text-count"></span></div>
+            <input class="dd-input dd-input-lg" id="f-text" type="text" autocomplete="off" spellcheck="false" aria-describedby="text-help">
+            <p class="dd-help" id="text-help">Un nombre, apodo o código. Una sola línea.</p>
+          </div>
+
+          <div class="dd-field">
+            <div class="dd-row"><label class="dd-label" for="f-fontId">Tipografía</label><span class="dd-help" id="font-state" role="status"></span></div>
+            <select class="dd-select" id="f-fontId"></select>
+            <p class="dd-help adv">
+              <label class="filelink">Fuentes propias no disponibles en esta beta<input type="file" id="f-customfont" accept=".ttf,.otf" class="dd-sr" disabled></label>
+              Puedes elegir entre las seis tipografías incluidas.
+            </p>
+          </div>
+
+          <div data-num="textSize" data-label="Tamaño de las letras" data-unit="mm"></div>
+          <div class="adv group-adv">
+            <div data-num="textHeight" data-label="Altura del relieve" data-unit="mm"></div>
+            <div data-num="letterSpacing" data-label="Espacio entre letras" data-unit="mm"></div>
+            <div class="dd-two">
+              <div data-num="textOffsetX" data-label="Mover en X" data-unit="mm"></div>
+              <div data-num="textOffsetY" data-label="Mover en Y" data-unit="mm"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dd-panel" role="tabpanel" id="p-shape" aria-labelledby="t-shape" hidden>
+          <fieldset class="dd-group">
+            <legend>Forma</legend>
+            <div class="dd-choices" id="f-shape">
+              <label class="dd-choice"><input type="radio" name="shape" value="rounded"><svg viewBox="0 0 52 24" aria-hidden="true"><rect x="2" y="2" width="48" height="20" rx="6"/><circle cx="11" cy="12" r="3"/></svg>Redondeada</label>
+              <label class="dd-choice"><input type="radio" name="shape" value="rectangular"><svg viewBox="0 0 52 24" aria-hidden="true"><rect x="2" y="2" width="48" height="20"/><circle cx="11" cy="12" r="3"/></svg>Rectangular</label>
+              <label class="dd-choice"><input type="radio" name="shape" value="oval"><svg viewBox="0 0 52 24" aria-hidden="true"><ellipse cx="26" cy="12" rx="24" ry="10"/><circle cx="12" cy="12" r="3"/></svg>Ovalada</label>
+              <label class="dd-choice"><input type="radio" name="shape" value="tag"><svg viewBox="0 0 52 24" aria-hidden="true"><path d="M12 2h34a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H12L2 16V8z"/><circle cx="13" cy="12" r="3"/></svg>Etiqueta</label>
+            </div>
+          </fieldset>
+
+          <p class="size-box" id="size-box"></p>
+
+          <label class="dd-check">
+            <input type="checkbox" id="f-autoSize">
+            <span>Ajustar el tamaño al texto<small>La base crece o se reduce según las letras y los márgenes.</small></span>
+          </label>
+
+          <div class="adv group-adv">
+            <div data-num="width" data-label="Ancho (X)" data-unit="mm" data-help="Al cambiarlo se desactiva el ajuste al texto."></div>
+            <div data-num="height" data-label="Alto (Y)" data-unit="mm"></div>
+            <div data-num="baseThickness" data-label="Espesor de la base (Z)" data-unit="mm"></div>
+            <div data-num="cornerRadius" data-label="Radio de esquinas" data-unit="mm" data-help="Solo aplica a las formas redondeada y etiqueta."></div>
+            <div class="dd-two">
+              <div data-num="marginX" data-label="Margen X" data-unit="mm"></div>
+              <div data-num="marginY" data-label="Margen Y" data-unit="mm"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dd-panel" role="tabpanel" id="p-hole" aria-labelledby="t-hole" hidden>
+          <fieldset class="dd-group">
+            <legend>Posición del agujero pasante</legend>
+            <div class="dd-choices" id="f-holePosition">
+              <label class="dd-choice"><input type="radio" name="holePosition" value="left">Izquierda</label>
+              <label class="dd-choice"><input type="radio" name="holePosition" value="right">Derecha</label>
+              <label class="dd-choice"><input type="radio" name="holePosition" value="top">Arriba</label>
+              <label class="dd-choice"><input type="radio" name="holePosition" value="none">Sin agujero</label>
+            </div>
+          </fieldset>
+          <div data-num="holeDiameter" data-label="Diámetro" data-unit="mm" data-help="Referencia del prototipo: 4,2 a 5,5 mm para argolla de 25 mm."></div>
+          <div data-num="holeEdgeMargin" data-label="Pared hasta el borde" data-unit="mm"></div>
+          <div class="dd-two">
+            <div data-num="holeOffsetX" data-label="Mover en X" data-unit="mm"></div>
+            <div data-num="holeOffsetY" data-label="Mover en Y" data-unit="mm"></div>
+          </div>
+        </div>
+
+        <div class="dd-panel" role="tabpanel" id="p-material" aria-labelledby="t-material" hidden>
+          <fieldset class="dd-group">
+            <legend>Color de la base</legend>
+            <div class="dd-swatches" data-swatches="baseColor"></div>
+            <label class="dd-color-custom"><input type="color" id="f-baseColor"><span>Otro color <span id="v-baseColor"></span></span></label>
+          </fieldset>
+          <fieldset class="dd-group">
+            <legend>Color del texto</legend>
+            <div class="dd-swatches" data-swatches="textColor"></div>
+            <label class="dd-color-custom"><input type="color" id="f-textColor"><span>Otro color <span id="v-textColor"></span></span></label>
+          </fieldset>
+          <p class="dd-help">Los colores en pantalla son orientativos. Comprueba su correspondencia con los filamentos del laminador antes de fabricar.</p>
+
+          <div class="dd-field">
+            <label class="dd-label" for="f-material">Material</label>
+            <select class="dd-select" id="f-material"><option value="PLA">PLA</option><option value="PETG">PETG</option></select>
+          </div>
+          <div class="dd-field adv">
+            <label class="dd-label" for="f-nozzle">Boquilla</label>
+            <select class="dd-select" id="f-nozzle">
+              <option value="0.4">0,4 mm (estándar)</option>
+              <option value="0.25">0,25 mm (detalle fino)</option>
+              <option value="0.6">0,6 mm (rápida)</option>
+            </select>
+          </div>
+          <p class="dd-help adv" id="printer-note"></p>
+        </div>
+
+        <div class="dd-panel review-slot" role="tabpanel" id="p-review" aria-labelledby="t-review" hidden></div>
+      </div>
+    </section>
+
+    <aside class="inspector adv" id="inspector" aria-label="Revisión y fabricación">
+      <div class="dd-panel">
+        <section class="dd-group" aria-labelledby="h-checks">
+          <h2 id="h-checks">Validación geométrica</h2>
+          <ul class="dd-msgs" id="checks"></ul>
+        </section>
+        <section class="dd-group" aria-labelledby="h-data">
+          <h2 id="h-data">Datos del modelo</h2>
+          <dl class="dd-defs" id="telemetry"></dl>
+          <div class="layers" id="layers"></div>
+        </section>
+        <section class="dd-group" aria-labelledby="h-export">
+          <h2 id="h-export">Exportación individual</h2>
+          <div class="dd-two">
+            <button type="button" class="dd-btn dd-btn-secondary" data-export="base">Solo base</button>
+            <button type="button" class="dd-btn dd-btn-secondary" data-export="text">Solo texto</button>
+          </div>
+          <button type="button" class="dd-btn dd-btn-secondary" data-export="stl-zip">STL multicolor (ZIP)</button>
+          <p class="dd-help" id="last-export" role="status"></p>
+        </section>
+        <section class="dd-group" aria-labelledby="h-tools">
+          <h2 id="h-tools">Herramientas</h2>
+          <div class="dd-field">
+            <label for="f-preset">Cargar un ejemplo</label>
+            <select class="dd-select" id="f-preset"><option value="">Elegir ejemplo…</option></select>
+          </div>
+          <button type="button" class="dd-btn dd-btn-secondary" id="btn-suite">Verificar los 5 ejemplos</button>
+        </section>
+      </div>
+    </aside>
+
+    <div class="actionbar" role="group" aria-label="Acciones principales">
+      <button type="button" class="dd-btn dd-btn-secondary" id="btn-download" aria-haspopup="dialog" disabled>Exportar modelo</button>
+      <button type="button" class="dd-btn dd-btn-primary" id="btn-quote" aria-haspopup="dialog" disabled>Solicitar fabricación</button>
+    </div>
+  </main>
+
+    <dialog class="dd-dialog" id="dlg-export" aria-labelledby="h-dlg-export">
+    <div class="dd-dialog-head"><h2 id="h-dlg-export">Exportar modelo</h2><button type="button" class="dd-icon-btn" data-close aria-label="Cerrar"><svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dd-dialog-body">
+      <fieldset class="dd-group">
+        <legend class="dd-sr">Tipo de archivo</legend>
+        <label class="dd-check"><input type="radio" name="exportMode" value="flashstudio"><span>3MF multicolor — Flash Studio / Orca<small>Colores 3MF y slots lógicos Base/Texto, sin perfil de impresión. Verifica filamentos y partes al importar.</small></span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="multicolor" checked><span>3MF universal<small>Componentes y colores conforme al núcleo 3MF, sin perfil de laminado.</small></span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="single"><span>STL de una sola pieza<small>Un STL generado con la unión booleana real de base y texto.</small></span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="stl-zip"><span>STL multicolor por componentes (ZIP)<small>Dos STL alineados: base y texto.</small></span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="base"><span>STL solamente de la base</span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="text"><span>STL solamente del texto</span></label>
+        <label class="dd-check"><input type="radio" name="exportMode" value="json"><span>Guardar diseño (JSON)<small>Guarda los parámetros para recuperarlos después.</small></span></label>
+      </fieldset>
+        <div class="dd-msg" data-level="info"><div>Los colores del modelo se conservan en el archivo 3MF. Verifica su correspondencia con los filamentos físicos de tu impresora antes de fabricar.</div></div>
+      <div id="export-warning"></div>
+      <div class="dd-actions"><button type="button" class="dd-btn dd-btn-primary" id="btn-export-go">Descargar</button><button type="button" class="dd-btn dd-btn-quiet" data-close>Cancelar</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="dd-dialog" id="dlg-quote" aria-labelledby="h-dlg-quote">
+    <div class="dd-dialog-head"><h2 id="h-dlg-quote">Solicitar fabricación</h2><button type="button" class="dd-icon-btn" data-close aria-label="Cerrar"><svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dd-dialog-body">
+      <div class="dd-field">
+        <label class="dd-label" for="q-qty">Cantidad</label>
+        <input class="dd-input" id="q-qty" type="number" inputmode="numeric" min="1" step="1" value="1">
+      </div>
+      <div class="dd-field">
+        <label class="dd-label" for="q-text">Mensaje (puedes editarlo)</label>
+        <textarea class="dd-textarea" id="q-text" rows="11"></textarea>
+        <button type="button" class="dd-btn dd-btn-quiet" id="q-reset" hidden>Volver a generar el mensaje</button>
+      </div>
+      <div class="dd-msg" data-level="info"><div><strong>Todavía no se ha enviado nada.</strong>WhatsApp se abre con este texto y tú decides si lo envías. El enlace no adjunta archivos: si quieres compartir el STL o el diseño, descárgalos y adjúntalos en el chat.</div></div>
+      <div class="dd-actions">
+        <a class="dd-btn dd-btn-primary" id="q-open" target="_blank" rel="noopener noreferrer" href="https://wa.me/573112449753">Abrir WhatsApp</a>
+        <button type="button" class="dd-btn dd-btn-secondary" id="q-save">Guardar diseño (JSON)</button>
+      </div>
+      <p class="dd-help">Se enviará a DiegoDebian, +57 311 2449753.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dd-dialog" id="dlg-project" aria-labelledby="h-dlg-project">
+    <div class="dd-dialog-head"><h2 id="h-dlg-project">Proyecto</h2><button type="button" class="dd-icon-btn" data-close aria-label="Cerrar"><svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dd-dialog-body">
+      <button type="button" class="dd-btn dd-btn-secondary" id="btn-save">Guardar diseño (JSON)</button>
+      <label class="dd-btn dd-btn-secondary filebtn">Abrir un diseño guardado<input type="file" id="f-load" accept=".json,application/json" class="dd-sr"></label>
+      <button type="button" class="dd-btn dd-btn-secondary" id="btn-reset">Restablecer valores iniciales</button>
+      <div class="about">
+        <h3>Estado del prototipo</h3>
+        <p>Beta: todavía no es un producto terminado. El diseño y el motor geométrico se procesan localmente en tu navegador; esta aplicación no carga librerías desde una CDN.</p>
+        <h3>Licencias</h3>
+        <p>Three.js y OpenType.js (MIT), Manifold (Apache-2.0), fuentes Droid (Apache-2.0), Helvetiker, Optimer y Gentilis (licencia de fuente MAGENTA incluida), Archivo y Source Sans 3 (SIL OFL 1.1).</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dd-dialog dd-dialog-wide" id="dlg-suite" aria-labelledby="h-dlg-suite">
+    <div class="dd-dialog-head"><h2 id="h-dlg-suite">Verificación de los 5 ejemplos</h2><button type="button" class="dd-icon-btn" data-close aria-label="Cerrar"><svg class="dd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dd-dialog-body">
+      <p id="suite-summary" role="status"></p>
+      <div class="dd-scroll-x" tabindex="0" role="region" aria-label="Resultados">
+        <table class="dd-table">
+          <thead><tr><th>Ejemplo</th><th>Forma y material</th><th>Medidas (mm)</th><th>Triángulos</th><th>Resultado</th><th>STL</th><th>Acciones</th></tr></thead>
+          <tbody id="suite-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="dd-toasts" id="dd-toasts" aria-live="polite"></div>
+  <noscript><p class="noscript">Keychain Studio necesita JavaScript.</p></noscript>
+
+  <!-- Mismas versiones que el original. -->
+  <script src="vendor/three/build/three.min.js"></script>
+  <script src="vendor/three/examples/js/controls/OrbitControls.js"></script>
+  <script src="vendor/opentype.js/dist/opentype.min.js"></script>
+  <script src="js/engine-original.js"></script>
+  <script src="js/dd-ui.js"></script>
+  <script src="js/viewport.js"></script>
+  <script type="module" src="js/bootstrap.mjs"></script>
+</body>
+</html>

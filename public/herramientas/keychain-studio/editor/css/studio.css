@@ -1,0 +1,155 @@
+/* Disposición propia de Keychain Studio. Móvil primero: el modelo queda a la vista mientras se ajusta. */
+body[data-mode="simple"] .adv { display: none !important; }
+.group-adv { display: grid; gap: var(--s5); }
+
+.studio { display: flex; flex-direction: column; padding-bottom: 76px; }
+
+.stage { position: sticky; top: 0; z-index: 20; height: clamp(250px, 42dvh, 400px); background: var(--stage); border-bottom: 1px solid var(--line); overflow: hidden; flex: none; }
+.stage-canvas { position: absolute; inset: 0; cursor: grab; }
+.stage-canvas:active { cursor: grabbing; }
+.stage-canvas canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.stage-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cota { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 2px; background: var(--surface); color: var(--text); border: 1px solid var(--stage-measure); font: 700 .8rem var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage-top { position: absolute; top: var(--s2); left: var(--s2); right: var(--s2); display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); flex-wrap: wrap; pointer-events: none; }
+.stage-top > * { pointer-events: auto; }
+.stage-top .dd-seg button { min-height: 40px; padding: 0 10px; font-size: .9rem; }
+.stage-toggles { display: flex; gap: var(--s1); }
+.chip { min-height: 42px; padding: 0 12px; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--surface); font-weight: 600; font-size: .9rem; }
+.chip[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--stage-measure); }
+.stage-foot { position: absolute; left: var(--s2); right: var(--s2); bottom: var(--s2); display: flex; justify-content: space-between; align-items: center; gap: var(--s2); flex-wrap: wrap; pointer-events: none; }
+.stage-size { padding: 4px 8px; border-radius: var(--radius); background: var(--surface); font-family: var(--display); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.stage-size:empty { display: none; }
+.stage-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s3); padding: var(--s5); text-align: center; background: var(--stage); }
+.stage-state.is-loading { background: transparent; pointer-events: none; }
+.stage-state.is-loading span:last-child { padding: 4px 10px; border-radius: var(--radius); background: var(--surface); }
+.stage[data-stale="true"] .stage-canvas { opacity: .35; }
+
+.notices { margin: 0; padding: 0 var(--s4); }
+.notices:not(:empty) { padding-top: var(--s3); }
+
+.controls { background: var(--surface); min-width: 0; }
+.controls:focus { outline: none; }
+.dd-panel { scroll-margin-top: 55dvh; }
+.panels :is(input, select, button, label) { scroll-margin-top: calc(42dvh + 24px); scroll-margin-bottom: 96px; }
+.inspector { background: var(--surface); min-width: 0; }
+.review-slot { padding: 0; }
+.review-slot .inspector { display: block; }
+.size-box { padding: var(--s3); border-left: 4px solid var(--stage-measure); background: var(--bg); font-size: 1rem; }
+.size-box b { display: block; font-family: var(--display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.filelink { display: flex; width: fit-content; align-items: center; min-height: var(--control); color: var(--confirm); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.filelink:focus-within, .filebtn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Corte de capas: base, relieve y altura del cambio de color */
+.layers { display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.layers div { display: flex; align-items: center; gap: var(--s2); padding: 6px var(--s3); }
+.layers i { width: 18px; height: 18px; flex: none; border: 1px solid var(--field-border); border-radius: 2px; }
+.layers .swap { border-block: 3px solid var(--layer-change); font-weight: 700; }
+
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--s2); padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+
+.filebtn { cursor: pointer; }
+.about { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); font-size: .95rem; }
+.about h3 { font-size: 1rem; }
+.noscript { padding: var(--s5); }
+
+@media (max-width: 559px) {
+  .dd-head { gap: var(--s2); padding-inline: var(--s2); }
+  .dd-brand { gap: var(--s2); }
+  .dd-product { padding-left: var(--s2); }
+  .dd-product h1 { font-size: .9rem; white-space: normal; }
+  .dd-tabs button { font-size: .875rem; }
+  .dd-product span { display: none; }
+  .dd-head-tools { gap: var(--s1); }
+  .dd-seg button { padding: 0 8px; font-size: .9rem; }
+  #btn-theme { display: none; }
+}
+@media (max-width: 379px) {
+  .dd-product { display: none; }
+}
+@media (max-width: 479px) {
+  .stage-top .dd-seg button { padding: 0 6px; font-size: .85rem; }
+  .chip { padding: 0 8px; font-size: .85rem; }
+  .stage-foot .dd-status, .stage-size { font-size: .85rem; }
+}
+
+/* Pantallas bajas (móvil apaisado): el visor deja de fijarse para no tapar los controles. */
+@media (max-height: 560px) and (max-width: 899px) {
+  .stage { position: relative; height: 70dvh; }
+  .panels :is(input, select, button, label) { scroll-margin-top: 16px; }
+}
+
+@media (min-width: 560px) and (max-width: 899px) {
+  .panels > .dd-panel:not(.review-slot) { max-width: 640px; margin-inline: auto; }
+  .actionbar { display: flex; justify-content: flex-end; }
+}
+
+/* Escritorio: paneles a los lados, visor al centro */
+@media (min-width: 900px) and (min-height: 561px) {
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .dd-head { flex: none; }
+  .studio { flex: 1; min-height: 0; display: grid; padding-bottom: 0;
+    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'controls stage' 'controls notices' 'controls actions'; }
+  .stage { grid-area: stage; position: relative; height: auto; border: 0; }
+  .notices { grid-area: notices; max-height: 32dvh; overflow: auto; background: var(--surface); }
+  .notices:not(:empty) { padding-block: var(--s3); }
+  .controls { grid-area: controls; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .panels { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .panels :is(input, select, button, label) { scroll-margin: 16px; }
+  .actionbar { grid-area: actions; position: static; display: flex; justify-content: flex-end; padding: var(--s3) var(--s4); }
+  .actionbar .dd-btn { min-width: 200px; }
+  .inspector { grid-area: inspector; overflow-y: auto; border-left: 1px solid var(--line); }
+  body[data-mode="advanced"] .studio {
+    grid-template-columns: 290px minmax(0, 1fr) 270px;
+    grid-template-areas: 'controls stage inspector' 'controls notices inspector' 'controls actions inspector'; }
+  body[data-mode="advanced"] .actionbar .dd-btn { min-width: 0; flex: 1; }
+}
+@media (min-width: 900px) and (max-width: 1279px) {
+  .controls .dd-tabs button { font-size: .875rem; }
+}
+@media (min-width: 1280px) and (min-height: 561px) {
+  body[data-mode="advanced"] .studio { grid-template-columns: 360px minmax(0, 1fr) 340px; }
+}
+
+/* Editor independiente: navegación compacta y espacio útil completo. */
+.dd-home { display: block; flex: none; border-radius: var(--radius); }
+.dd-home:focus-visible, .dd-back:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dd-back { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font-size: .9rem; font-weight: 650; text-decoration: none; }
+.dd-back:hover { background: var(--surface-alt); }
+.studio { width: 100%; min-width: 0; }
+.stage, .controls, .inspector { min-width: 0; }
+
+@media (max-width: 559px) {
+  .dd-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'brand back' 'tools tools'; gap: 6px 8px; padding: 7px 10px; }
+  .dd-brand { grid-area: brand; gap: 8px; }
+  .dd-home .dd-logo { display: none !important; }
+  .dd-home .dd-mark-light { display: block !important; width: 34px; height: 34px; }
+  .dd-home .dd-mark-dark { display: none !important; width: 34px; height: 34px; }
+  :root[data-theme="dark"] .dd-home .dd-mark-light { display: none !important; }
+  :root[data-theme="dark"] .dd-home .dd-mark-dark { display: block !important; }
+  .dd-product { display: block; min-width: 0; padding-left: 8px; }
+  .dd-product h1 { font-size: .88rem; white-space: nowrap; }
+  .dd-product span { display: none; }
+  .dd-back { grid-area: back; min-height: 38px; padding-inline: 8px; font-size: .78rem; }
+  .dd-head-tools { grid-area: tools; width: 100%; justify-content: flex-end; margin: 0; gap: 6px; }
+  #btn-theme { display: grid !important; }
+  .dd-head-tools .dd-seg button { min-width: 76px; }
+  .stage { height: clamp(236px, 42dvh, 400px); }
+  .studio { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .actionbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 379px) {
+  .dd-product { display: block; }
+  .dd-product h1 { font-size: .82rem; }
+  .dd-back { font-size: .74rem; }
+  .stage-top { left: 6px; right: 6px; gap: 5px; }
+  .stage-top .dd-seg button { padding-inline: 5px; }
+  .chip { padding-inline: 6px; }
+}
+
+@media (max-height: 560px) and (max-width: 899px) {
+  .stage { height: 68dvh; min-height: 210px; }
+  .studio { padding-bottom: 76px; }
+}
