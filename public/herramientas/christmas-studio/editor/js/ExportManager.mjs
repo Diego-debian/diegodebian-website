@@ -1,3 +1,4 @@
+
 const encoder = new TextEncoder();
 
 const CRC_TABLE = (() => {
@@ -108,23 +109,26 @@ function modelXml({ parts, title, compatibility = false }) {
     `</resources><build><item objectid="${parentId}" transform="${buildTransform}"/></build></model>`;
 }
 
-function package3MF(model, extraEntries = []) {
+function package3MF(model, extraEntries = [], thumbnailPNG = null) {
   const hasProjectSettings = extraEntries.some((entry) => entry.name === 'Metadata/project_settings.config');
   const configTypes = extraEntries.length
     ? `<Default Extension="config" ContentType="application/xml"/>${hasProjectSettings ? '<Override PartName="/Metadata/project_settings.config" ContentType="application/json"/>' : ''}`
     : '';
-  const contentTypes = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>${configTypes}</Types>`;
-  const rels = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
+  const pngType = thumbnailPNG ? '<Default Extension="png" ContentType="image/png"/>' : '';
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>${configTypes}${pngType}</Types>`;
+  const thumbnailRel = thumbnailPNG ? '<Relationship Target="/Metadata/thumbnail.png" Id="rel-thumbnail-1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>' : '';
+  const rels = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>${thumbnailRel}</Relationships>`;
   return zipStore([
     { name: '[Content_Types].xml', data: contentTypes },
     { name: '_rels/.rels', data: rels },
     { name: '3D/3dmodel.model', data: model },
+    ...(thumbnailPNG ? [{ name: 'Metadata/thumbnail.png', data: thumbnailPNG }] : []),
     ...extraEntries,
   ]);
 }
 
 export function build3MF(options) {
-  return package3MF(modelXml(options));
+  return package3MF(modelXml(options), [], options.thumbnailPNG ?? null);
 }
 
 /**
@@ -132,7 +136,7 @@ export function build3MF(options) {
  * The producer remains truthfully identified as DD Keychain Studio. BambuStudio:3mfVersion
  * identifies the compatible project-format revision, not the application that authored it.
  */
-export function buildFlashStudio3MF({ parts, title }) {
+export function buildFlashStudio3MF({ parts, title, thumbnailPNG = null }) {
   const color = (value) => {
     if (!/^#[0-9a-f]{6}$/i.test(value)) throw new TypeError('Color sRGB inválido.');
     return value.toUpperCase();
@@ -146,7 +150,7 @@ export function buildFlashStudio3MF({ parts, title }) {
   const model = modelXml({ parts, title, compatibility: true });
   return package3MF(model, [
     { name: 'Metadata/model_settings.config', data: modelSettings },
-  ]);
+  ], thumbnailPNG);
 }
 
 function modelSettingsXml({ title, parts }, filamentColors) {
@@ -208,11 +212,14 @@ export function parseProjectJSON(text, validate) {
   if(payload.custom?.instances!==undefined){const allowed=['id','type','x','y','scale','rotation','flipX','flipY','group'],items=payload.custom.instances;if(!Array.isArray(items)||items.length>24||items.some(i=>!i||Object.getPrototypeOf(i)!==Object.prototype||Object.keys(i).some(k=>!allowed.includes(k))||allowed.some(k=>!Object.hasOwn(i,k))||typeof i.id!=='string'||i.id.length>64||!['Reno','Árbol','Copo de nieve','Estrella','Campana','Muñeco de nieve','Regalo','Huella de mascota'].includes(i.type)||![i.x,i.y,i.scale,i.rotation].every(Number.isFinite)||i.scale<.4||i.scale>2||typeof i.flipX!=='boolean'||typeof i.flipY!=='boolean'||!['deco1','deco2'].includes(i.group))||new Set(items.map(i=>i.id)).size!==items.length)throw new TypeError('Instancias de motivos JSON inválidas.');}  return structuredClone(payload.custom?{...payload.config,custom:payload.custom}:payload.config);
 }
 
-export function createExports(result, state) {
+function exportParts(result, state) {
   const labels={base:'Base',text:'Texto',deco1:'Decoración 1',deco2:'Decoración 2'};
-  const parts=['base','text','deco1','deco2'].filter(id=>result.solids[id]).map((id,index)=>({
+  return ['base','text','deco1','deco2'].filter(id=>result.solids[id]).map((id,index)=>({
     id, name:labels[id], objectId:index+1, positions:result.positions[id], color:state.colors[id],
   }));
+}
+
+function createExportsFromParts(result, state, parts, thumbnailPNG = null) {
   const slug=String(state.name||state.templateId).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,36).toLowerCase()||'navidad';
   const files=parts.map(part=>({name:`${part.id}.stl`,bytes:result.exportSTL(part.id)}));
   const filesWithManifest=[...files,{name:'materiales.json',bytes:new TextEncoder().encode(JSON.stringify({units:'mm',orientation:'Z-up',parts:parts.map(p=>({id:p.id,name:p.name,colorSrgb:p.color,slot:[...new Set(parts.map(q=>q.color.toUpperCase()))].indexOf(p.color.toUpperCase())+1}))},null,2))}];
@@ -221,8 +228,22 @@ export function createExports(result, state) {
     singleSTL:{filename:`christmas-${slug}.stl`,mime:'model/stl',bytes:result.exportSTL('single')},
     partsZip:{filename:`christmas-${slug}-componentes.zip`,mime:'application/zip',bytes:buildZip(files)},
     multicolorZip:{filename:`christmas-${slug}-multicolor.zip`,mime:'application/zip',bytes:buildZip(filesWithManifest)},
-    universal3MF:{filename:`christmas-${slug}-universal.3mf`,mime:'model/3mf',bytes:build3MF({parts,title:`Christmas Studio - ${state.name||state.templateId}`})},
-    neutral3MF:{filename:`christmas-${slug}-flash-neutral.3mf`,mime:'model/3mf',bytes:buildFlashStudio3MF({parts,title:`Christmas Studio - ${state.name||state.templateId}`})},
+    universal3MF:{filename:`christmas-${slug}-universal.3mf`,mime:'model/3mf',bytes:build3MF({parts,thumbnailPNG,title:`Christmas Studio - ${state.name||state.templateId}`})},
+    neutral3MF:{filename:`christmas-${slug}-flash-neutral.3mf`,mime:'model/3mf',bytes:buildFlashStudio3MF({parts,thumbnailPNG,title:`Christmas Studio - ${state.name||state.templateId}`})},
     json:{filename:`christmas-${slug}.json`,mime:'application/json',bytes:new TextEncoder().encode(buildProjectJSON(state))},
   });
+}
+
+
+export function createExports(result, state) {
+  return createExportsFromParts(result, state, exportParts(result, state));
+}
+
+export function createExportsWithThumbnail(result, state, pngBytes) {
+  const started = performance.now();
+  const parts = exportParts(result, state);
+  if (!(pngBytes instanceof Uint8Array) || pngBytes.length < 100) throw new TypeError('La miniatura PNG no es válida.');
+  const packageStarted = performance.now();
+  const files = createExportsFromParts(result, state, parts, pngBytes);
+  return { files, packageTimeMs: performance.now() - packageStarted, totalTimeMs: performance.now() - started, thumbnailBytes: pngBytes.length };
 }

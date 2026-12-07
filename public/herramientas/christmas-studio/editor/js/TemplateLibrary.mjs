@@ -488,7 +488,7 @@ const TemplateLibrary = (() => {
         name: 'Estrella',
         category: 'clasica',
         defaultAspect: 1.0,
-        defaultTextOffset: { x: 0, y: -0.02 },
+        defaultTextOffset: { x: 0, y: 0.005 },
         defaultHoleNorm: { x: 0, y: 0.36 },
         buildShapes(w, h) {
           const rOuter = Math.min(w, h) * 0.50;

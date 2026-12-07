@@ -1,11 +1,10 @@
-import * as THREE from '../vendor/three/build/three.module.js';
 import { AppConfig } from './AppConfig.mjs';
 import TemplateLibrary from './TemplateLibrary.mjs';
-import { createGeometryEngine } from './GeometryEngine.mjs';
-import { validateBuild } from './MeshValidator.mjs';
-import { createExports, buildProjectJSON } from './ExportManager.mjs';
+import { buildProjectJSON } from './ExportManager.mjs';
 import { Viewport3D } from './Viewport3D.mjs';
 import { createVilla, shapePath } from './VillaTemplate.mjs';
+import { createPreview2D } from './Preview2D.mjs';
+import { renderModelThumbnail } from './ThumbnailRenderer.mjs';
 
 const $ = id => document.getElementById(id);
 const PALETTES = [
@@ -28,7 +27,71 @@ const FEATURED = [
 const CLASSIC_IDS = ['tree','reindeer','snowman','star','bauble','dog_paw'];
 const CLASSIC_NAMES = { tree:'Árbol de Navidad', reindeer:'Reno', snowman:'Muñeco de nieve', star:'Estrella', bauble:'Esfera navideña', dog_paw:'Huella de mascota' };
 const SIZE_MAP = { small:[70,80.5], medium:[80,92], large:[90,103.5] };
-let engine, buildResult, state = null, timer, stale = true, colorEditOpen = false;
+let geometryWorker, state = null, timer, stale = true, colorEditOpen = false, viewportReady = false;
+let geometryRevision = 0, readyRevision = 0, workerBusy = false, exportSequence = 0, exportPending = null;
+let workerInitTimeMs = null, geometryBuildRequests = 0, geometryBuildCompletions = 0;
+// Fabricar cuando el usuario deja de editar; la vista previa va por un Worker aparte.
+const FABRICATION_IDLE_MS = 1200;
+let previewWorker = null, preview2d = null, previewInFlight = false, previewQueued = false, viewMode = 'front', meshRevision = 0;
+const previewStats = window.__previewStats = { times: [], lastRevision: 0 };
+
+function ensurePreviewWorker(){
+  if(previewWorker)return previewWorker;
+  previewWorker=new Worker(new URL('./PreviewWorker.mjs',import.meta.url),{type:'module'});
+  previewWorker.addEventListener('message',({data})=>{
+    previewInFlight=false;
+    if(previewQueued){previewQueued=false;requestPreview();}
+    if(!state)return;
+    const current=data.requestId===geometryRevision;
+    if(data.type==='preview-error'){
+      if(!current)return;
+      preview2d.setOutdated(true);setStatus('fail',`No se puede fabricar: ${data.message}`);
+      window.__productStudio={state:currentState(),validation:'FAIL',error:data.message,exportReady:false,revision:data.requestId,geometryBuildRequests,geometryBuildCompletions,workerInitTimeMs};
+      return;
+    }
+    // Un resultado intermedio es más reciente que lo mostrado: se dibuja aunque ya haya otro en cola.
+    if(data.requestId<previewStats.lastRevision)return;
+    preview2d.draw(data);preview2d.setColors(state.colors);preview2d.setOutdated(false);
+    previewStats.lastRevision=data.requestId;previewStats.times.push(data.timeMs);
+    if(data.meshes&&readyRevision!==data.requestId){Viewport3D.update({meshes:data.meshes},currentState());meshRevision=data.requestId;}
+    markStaleMesh();
+    if(!current)return;
+    const w=data.bounds.max[0]-data.bounds.min[0],h=data.bounds.max[1]-data.bounds.min[1];
+    $('preview-size').textContent=`${w.toFixed(1)} × ${h.toFixed(1)} × ${data.heightMm.toFixed(1)} mm`;
+    $('preview-caption-title').textContent=`${$('selected-name').textContent} · ${$('name').value.trim()||'Sin nombre'}`;
+    $('text-fit').textContent=data.textEffectiveSizeMm?`Nombre ajustado a ${data.textEffectiveSizeMm.toFixed(1)} mm; año y mensaje quedan dentro de la zona disponible.`:'Texto pendiente de personalizar.';
+    if(readyRevision===geometryRevision)return;
+    setStatus('working','Vista previa al día · validando el modelo de fabricación…');
+    scheduleFabrication();
+  });
+  previewWorker.addEventListener('error',event=>{
+    console.error('Preview worker error',event.message);
+    previewWorker?.terminate();previewWorker=null;previewInFlight=false;previewQueued=false;
+    if(state)scheduleFabrication(); // sin vista rápida, la fabricación sigue funcionando
+  });
+  previewWorker.postMessage({type:'init'});
+  return previewWorker;
+}
+// Como máximo una vista previa en curso y una pendiente: siempre con el estado más reciente.
+function requestPreview(){
+  if(!state)return;
+  if(previewInFlight){previewQueued=true;return;}
+  let input;
+  try{input=currentState();AppConfig.validateState(input);}catch(error){setStatus('fail',`No se puede exportar: ${error.message}`);return;}
+  previewInFlight=true;
+  ensurePreviewWorker().postMessage({type:'preview',requestId:geometryRevision,input,meshes:viewMode==='3d'&&readyRevision!==geometryRevision});
+}
+// La malla 3D solo se ve nítida si corresponde a los parámetros actuales.
+function markStaleMesh(){
+  previewStats.meshRevision=meshRevision;
+  const canvas=$('viewport').querySelector('canvas');
+  if(canvas)canvas.style.opacity=state&&meshRevision!==geometryRevision?'.35':'1';
+}
+function setView(mode){
+  viewMode=mode==='front'?'front':'3d';
+  Viewport3D.setViewMode(viewMode);preview2d?.setVisible(viewMode==='front');
+  if(viewMode==='3d'&&state&&meshRevision!==geometryRevision&&readyRevision!==geometryRevision)requestPreview();
+}
 
 function message(text){const el=$('toast');el.textContent=text;el.classList.add('visible');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('visible'),2600);}
 function setStatus(status,text){const el=$('validation');el.dataset.state=status;el.lastElementChild.textContent=text;}
@@ -72,27 +135,99 @@ function renderPalettes(){
     const title=document.createElement('span');title.textContent=label;
     const input=document.createElement('input');input.type='color';input.id=`color-${key}`;input.setAttribute('aria-label',`Color ${label}`);
     const samples=document.createElement('div');samples.className='swatch-row';
-    for(const [sampleName,hex] of SAMPLE_COLORS){const swatch=document.createElement('button');swatch.type='button';swatch.title=`${sampleName} ${hex}`;swatch.setAttribute('aria-label',`${sampleName} para ${label}`);swatch.style.backgroundColor=hex;swatch.addEventListener('click',()=>{input.value=hex;state.colors[key]=hex;selectPalette(null);queueBuild();});samples.append(swatch);}
+    for(const [sampleName,hex] of SAMPLE_COLORS){const swatch=document.createElement('button');swatch.type='button';swatch.title=`${sampleName} ${hex}`;swatch.setAttribute('aria-label',`${sampleName} para ${label}`);swatch.style.backgroundColor=hex;swatch.addEventListener('click',()=>{input.value=hex;state.colors[key]=hex;selectPalette(null);applyCurrentColors();});samples.append(swatch);}
     row.append(title,input,samples);groups.append(row);
   }
   $('edit-colors').addEventListener('click',()=>{colorEditOpen=!colorEditOpen;groups.hidden=!colorEditOpen;$('edit-colors').textContent=colorEditOpen?'Ocultar colores':'Editar colores';});
 }
-function applyPalette(palette){GROUPS.forEach(([key],i)=>{state.colors[key]=palette.colors[i];const input=$(`color-${key}`);if(input)input.value=palette.colors[i];});selectPalette(palette.id);queueBuild();}
+function applyPalette(palette){GROUPS.forEach(([key],i)=>{state.colors[key]=palette.colors[i];const input=$(`color-${key}`);if(input)input.value=palette.colors[i];});selectPalette(palette.id);applyCurrentColors();}
 function selectPalette(id){document.querySelectorAll('.palette-choice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.palette===id?'true':'false'));}
-function scaledShape(shape,sx,sy){
-  const extracted=shape.extractPoints(64),out=new THREE.Shape();
-  for(const [index,p] of extracted.shape.entries()){const x=p.x*sx,y=p.y*sy;if(index===0)out.moveTo(x,y);else out.lineTo(x,y);}out.closePath();
-  for(const loop of extracted.holes){const hole=new THREE.Path();for(const [index,p] of loop.entries()){const x=p.x*sx,y=p.y*sy;if(index===0)hole.moveTo(x,y);else hole.lineTo(x,y);}hole.closePath();out.holes.push(hole);}
-  return out;
-}
-function villaAtSize(width,height){
-  const {raw}=createVilla(80,92,state.name||'diegodebian',null,8.5),sx=width/80,sy=height/92;
-  return {...raw,base:scaledShape(raw.base,sx,sy),baseRail:raw.baseRail.map(s=>scaledShape(s,sx,sy)),deco1:raw.deco1.map(s=>scaledShape(s,sx,sy)),deco2:raw.deco2.map(s=>scaledShape(s,sx,sy)),centralBand:raw.centralBand?scaledShape(raw.centralBand,sx,sy):null};
-}
 function currentState(){
   const [width,height]=SIZE_MAP[$('size').value];
   const isVilla=state.templateId==='villa';
   return { ...AppConfig.defaults, templateId:state.templateId, name:$('name').value.trim(),year:$('year').value.trim(),message:$('message').value.trim(),width,height,thickness:Number($('thickness').value),reliefHeight:1.2,holeEnabled:isVilla?false:$('hole-enabled').checked,holeDiameter:Number($('hole-diameter').value),holePosition:$('hole-position').value,fontId:$('font').value,textSize:Number($('text-size').value),textPositionMm:Number($('text-position').value),colors:{...state.colors} };
+}
+function geometryKey(input){const {colors,...geometry}=input;return JSON.stringify(geometry);}
+function exportButtons(enabled){for(const id of ['export-3mf','export-stl','export-zip','export-json'])$(id).disabled=!enabled;}
+function ensureGeometryWorker(){
+  if(geometryWorker)return geometryWorker;
+  const worker=new Worker(new URL('./GeometryWorker.mjs',import.meta.url),{type:'module'});
+  geometryWorker=worker;
+  worker.addEventListener('message',({data})=>{
+    if(worker!==geometryWorker)return;
+    if(data.type==='ready'){workerInitTimeMs=data.initTimeMs;if(window.__productStudio)window.__productStudio.workerInitTimeMs=workerInitTimeMs;return;}
+    if(data.type==='worker-error'){
+      workerBusy=false;stale=true;exportButtons(false);setStatus('fail',`No fue posible iniciar el motor geométrico: ${data.message}`);return;
+    }
+    if(data.type==='built'){
+      if(data.requestId!==geometryRevision)return;
+      workerBusy=false;
+      const latest=currentState();
+      if(geometryKey(latest)!==geometryKey(data.input)){queueBuild();return;}
+      Viewport3D.update({meshes:data.meshes},latest);meshRevision=data.requestId;markStaleMesh();
+      readyRevision=data.requestId;stale=false;state={...state,templateId:latest.templateId,colors:latest.colors};
+      geometryBuildCompletions++;
+      const [w,h,z]=data.meta.dimensionsMm;
+      $('preview-size').textContent=`${w.toFixed(1)} × ${h.toFixed(1)} × ${z.toFixed(1)} mm`;
+      $('parts-count').textContent=`${Object.keys(data.meta.components).length} grupos de color`;
+      $('preview-caption-title').textContent=`${$('selected-name').textContent} · ${latest.name||'Sin nombre'}`;
+      const textSize=data.meta.textEffectiveSizeMm;
+      $('text-fit').textContent=textSize?`Nombre ajustado a ${textSize.toFixed(1)} mm; año y mensaje quedan dentro de la zona disponible.`:'Texto pendiente de personalizar.';
+      setStatus('pass','Diseño validado y listo para exportar.');exportButtons(true);
+      window.__productStudio={state:structuredClone(latest),meta:data.meta,validation:'PASS',exportReady:true,buildTimeMs:data.buildTimeMs,revision:data.requestId,geometryBuildRequests,geometryBuildCompletions,workerInitTimeMs};
+      requestAnimationFrame(()=>{if(window.__productStudio?.revision===data.requestId)window.__productStudio.viewport=Viewport3D.stats();});
+      return;
+    }
+    if(data.type==='build-error'){
+      if(data.requestId!==geometryRevision)return;
+      workerBusy=false;stale=true;exportButtons(false);setStatus('fail',`No se puede exportar: ${data.message}`);
+      window.__productStudio={state:currentState(),validation:'FAIL',error:data.message,exportReady:false,buildTimeMs:data.buildTimeMs,revision:data.requestId,geometryBuildRequests,geometryBuildCompletions,workerInitTimeMs};
+      return;
+    }
+    if(data.type==='thumbnail-request'){
+      if(!exportPending||data.exportId!==exportPending.id||data.requestId!==readyRevision||stale){
+        worker.postMessage({type:'thumbnail-result',requestId:data.requestId,exportId:data.exportId,kind:data.kind,input:data.input,thumbnailError:'La geometría ya no corresponde al diseño actual.'});
+        return;
+      }
+      const thumbnailStarted=performance.now();
+      renderModelThumbnail(data.parts,data.boundsMm).then(({pngBytes,renderTimeMs})=>{
+        if(worker!==geometryWorker||!exportPending||data.exportId!==exportPending.id)return;
+        worker.postMessage({type:'thumbnail-result',requestId:data.requestId,exportId:data.exportId,kind:data.kind,input:data.input,pngBytes,thumbnailTimeMs:renderTimeMs},[pngBytes.buffer]);
+      }).catch(error=>{
+        if(worker!==geometryWorker||!exportPending||data.exportId!==exportPending.id)return;
+        worker.postMessage({type:'thumbnail-result',requestId:data.requestId,exportId:data.exportId,kind:data.kind,input:data.input,thumbnailError:error?.message||String(error)});
+      });
+      return;
+    }
+    if(data.type==='exported'||data.type==='export-error'){
+      if(!exportPending||data.exportId!==exportPending.id)return;
+      workerBusy=false;
+      if(data.type==='export-error'){
+        exportPending=null;exportButtons(!stale&&readyRevision===geometryRevision);setStatus('fail',`No se pudo exportar: ${data.message}`);return;
+      }
+      const pending=exportPending,latest=currentState();
+      if(stale||data.requestId!==readyRevision){exportPending=null;exportButtons(false);return;}
+      if(JSON.stringify(latest)!==pending.stateKey){exportPending=null;requestExport(pending.kind);return;}
+      exportPending=null;download(new Blob([data.bytes],{type:data.mime}),data.filename);exportButtons(true);message(data.thumbnailWarning||'Archivo creado en tu equipo.');
+    }
+  });
+  worker.addEventListener('error',event=>{
+    if(worker!==geometryWorker)return;
+    workerBusy=false;stale=true;exportButtons(false);setStatus('fail','El cálculo geométrico se interrumpió. Vuelve a elegir o modificar una opción.');
+    console.error('Geometry worker error',event.message);
+  });
+  worker.postMessage({type:'init'});
+  return worker;
+}
+function stopBusyWorker(){
+  if(!workerBusy||!geometryWorker)return;
+  const worker=geometryWorker;geometryWorker=null;workerBusy=false;exportPending=null;exportButtons(false);worker.terminate();
+}
+function applyCurrentColors(){
+  if(!state)return;
+  const colors={...state.colors};Viewport3D.setColors(colors);preview2d?.setColors(colors);
+  if(window.__productStudio?.state)window.__productStudio.state.colors=colors;
+  if(exportPending)exportPending.stateKey='';
 }
 function updateHoleControl(){
   const villa=state.templateId==='villa';$('hole-enabled').disabled=villa;$('hole-enabled').checked=true;
@@ -105,53 +240,65 @@ function openTemplate(id){
   const featured=FEATURED.find(item=>item.id===id),name=featured?.name||CLASSIC_NAMES[id]||TemplateLibrary.getById(id).name;
   state={templateId:id,colors:{...AppConfig.defaults.colors}};
   colorEditOpen=false;$('custom-colors').hidden=true;$('edit-colors').textContent='Editar colores';
+  previewStats.lastRevision=geometryRevision+1;
   $('selected-name').textContent=name;$('template-chip').textContent=name;$('catalog-page').hidden=true;$('custom-page').hidden=false;
+  if(!viewportReady)viewportReady=Viewport3D.init($('viewport'));
+  preview2d??=createPreview2D($('viewport'));preview2d.clear();preview2d.setVisible(viewMode==='front');Viewport3D.update(null,{colors:state.colors});
+  ensureGeometryWorker();ensurePreviewWorker();
   $('name').value='diegodebian';$('year').value='';$('message').value='';$('size').value='medium';$('thickness').value='3.2';$('hole-enabled').checked=true;$('hole-diameter').value='3.5';$('font').value='droid_serif_bold';$('text-size').value='7.5';$('text-position').value='0';updateHoleControl();
   for(const input of $('custom-colors').querySelectorAll('input[type=color]'))input.value=state.colors[input.id.replace('color-','')];
   applyPalette(PALETTES[0]);selectPalette('classic');$('preview-caption-title').textContent=`${name} · diegodebian`;queueBuild();window.scrollTo({top:0,behavior:'smooth'});
 }
-function backToCatalog(){$('custom-page').hidden=true;$('catalog-page').hidden=false;buildResult?.release();buildResult=null;stale=true;Viewport3D.update(null,{colors:AppConfig.defaults.colors});window.scrollTo({top:0,behavior:'smooth'});}
+function backToCatalog(){clearTimeout(timer);geometryRevision++;stale=true;readyRevision=0;if(workerBusy)stopBusyWorker();else geometryWorker?.postMessage({type:'release'});$('custom-page').hidden=true;$('catalog-page').hidden=false;state=null;exportButtons(false);Viewport3D.update(null,{colors:AppConfig.defaults.colors});window.scrollTo({top:0,behavior:'smooth'});}
 function queueBuild(){
-  stale=true;for(const id of ['export-3mf','export-stl','export-zip','export-json'])$(id).disabled=true;
-  setStatus('working','Actualizando la vista del diseño…');clearTimeout(timer);timer=setTimeout(buildModel,100);
+  if(!state)return;
+  geometryRevision++;readyRevision=0;stale=true;
+  if(workerBusy)stopBusyWorker();
+  exportButtons(false);setStatus('working','Actualizando la vista previa…');
+  clearTimeout(timer);
+  window.__productStudio={validation:'WORKING',exportReady:false,revision:geometryRevision,geometryBuildRequests,geometryBuildCompletions,workerInitTimeMs};
+  markStaleMesh();requestPreview();
 }
-function buildModel(){
-  let next;
-  try{
-    const input=currentState();AppConfig.validateState(input);
-    const shapes=input.templateId==='villa'?villaAtSize(input.width,input.height):null;
-    next=shapes?engine.buildParametric(input,shapes):engine.build(input);
-    const validation=validateBuild(next,input,{topology:['villa','forest_band','winter_crown'].includes(input.templateId)});
-    if(validation.status!=='PASS')throw new Error(validation.checks.filter(x=>x.status==='FAIL').map(x=>x.name+(x.detail?`: ${x.detail}`:'')).join('; ')||'La geometría no superó la validación.');
-    Viewport3D.update(next,input);
-    const old=buildResult;buildResult=next;old?.release();state={...state,templateId:input.templateId,colors:input.colors};stale=false;
-    const [w,h,z]=next.meta.dimensionsMm;$('preview-size').textContent=`${w.toFixed(1)} × ${h.toFixed(1)} × ${z.toFixed(1)} mm`;
-    $('parts-count').textContent=`${Object.keys(next.solids).length} grupos de color`;$('preview-caption-title').textContent=`${$('selected-name').textContent} · ${input.name||'Sin nombre'}`;
-    const textSize=next.meta.textEffectiveSizeMm;$('text-fit').textContent=textSize?`Nombre ajustado a ${textSize.toFixed(1)} mm; año y mensaje quedan dentro de la zona disponible.`:'Texto pendiente de personalizar.';
-    setStatus('pass','Diseño validado y listo para exportar.');for(const id of ['export-3mf','export-stl','export-zip','export-json'])$(id).disabled=false;
-    $('loading')?.remove();window.__productStudio={state:structuredClone(input),meta:next.meta,validation:'PASS',exportReady:true};
-  }catch(error){next?.release();buildResult=null;stale=true;setStatus('fail',`No se puede exportar: ${error.message}`);window.__productStudio={state:currentState(),validation:'FAIL',error:error.message,exportReady:false};}
+function scheduleFabrication(){
+  const revision=geometryRevision;clearTimeout(timer);
+  timer=setTimeout(()=>{
+    if(!state||revision!==geometryRevision||readyRevision===revision||workerBusy)return;
+    try{
+      const input=currentState();AppConfig.validateState(input);const worker=ensureGeometryWorker();
+      workerBusy=true;geometryBuildRequests++;window.__productStudio={state:structuredClone(input),validation:'WORKING',exportReady:false,revision,geometryBuildRequests,geometryBuildCompletions,workerInitTimeMs};
+      setStatus('working','Vista previa al día · validando el modelo de fabricación…');
+      worker.postMessage({type:'build',requestId:revision,input});
+    }catch(error){workerBusy=false;stale=true;setStatus('fail',`No se puede exportar: ${error.message}`);window.__productStudio={state:currentState(),validation:'FAIL',error:error.message,exportReady:false,revision};}
+  },FABRICATION_IDLE_MS);
+}
+function requestExport(kind){
+  if(stale||!geometryWorker||readyRevision!==geometryRevision){message('Espera a que termine la validación.');return;}
+  if(workerBusy){message('Espera a que termine la tarea actual.');return;}
+  const input=currentState();
+  if(window.__productStudio?.validation!=='PASS'||geometryKey(input)!==geometryKey(window.__productStudio.state)){queueBuild();message('El diseño se está actualizando.');return;}
+  const id=++exportSequence;exportPending={id,kind,stateKey:JSON.stringify(input)};workerBusy=true;exportButtons(false);
+  geometryWorker.postMessage({type:'export',requestId:readyRevision,exportId:id,kind,input});
 }
 function exportFile(kind){
-  if(stale||!buildResult){message('Espera a que termine la validación.');return;}
-  try{
-    const input=currentState(),exports=createExports(buildResult,input),item=kind==='json'?{bytes:new TextEncoder().encode(buildProjectJSON(input)),mime:'application/json',filename:`christmas-${input.name||input.templateId}.json`}:exports[kind];
-    download(new Blob([item.bytes],{type:item.mime}),item.filename);message('Archivo creado en tu equipo.');
-  }catch(error){setStatus('fail',`No se pudo exportar: ${error.message}`);}
+  if(stale||readyRevision!==geometryRevision){message('Espera a que termine la validación.');return;}
+  const input=currentState();
+  if(kind==='json'){
+    try{const bytes=new TextEncoder().encode(buildProjectJSON(input));download(new Blob([bytes],{type:'application/json'}),`christmas-${input.name||input.templateId}.json`);message('Archivo creado en tu equipo.');}
+    catch(error){setStatus('fail',`No se pudo exportar: ${error.message}`);}return;
+  }
+  requestExport(kind);
 }
 function bind(){
   $('back-catalog').addEventListener('click',backToCatalog);
   for(const id of ['name','year','message','thickness'])$(id).addEventListener('input',queueBuild);
   for(const id of ['size','hole-enabled','hole-diameter','hole-position','font','text-size','text-position'])$(id).addEventListener('change',queueBuild);
-  $('custom-colors').addEventListener('input',event=>{const input=event.target.closest('input[type=color]');if(!input)return;state.colors[input.id.replace('color-','')]=input.value.toUpperCase();selectPalette(null);queueBuild();});
-  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});Viewport3D.setViewMode(button.dataset.view);}));
+  $('custom-colors').addEventListener('input',event=>{const input=event.target.closest('input[type=color]');if(!input||!state)return;state.colors[input.id.replace('color-','')]=input.value.toUpperCase();selectPalette(null);applyCurrentColors();});
+  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});setView(button.dataset.view);}));
   $('theme-toggle').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';Viewport3D.setTheme();});
   $('export-3mf').addEventListener('click',()=>exportFile('neutral3MF'));$('export-stl').addEventListener('click',()=>exportFile('singleSTL'));$('export-zip').addEventListener('click',()=>exportFile('multicolorZip'));$('export-json').addEventListener('click',()=>exportFile('json'));
 }
 async function start(){
-  renderCatalog();renderPalettes();Viewport3D.init($('viewport'));bind();
-  try{engine=await createGeometryEngine();$('loading')?.remove();setStatus('pass','Elige una plantilla para empezar.');window.__productStudio={page:'catalog',templates:FEATURED.map(x=>x.id),classicTemplates:CLASSIC_IDS,ready:true};}
-  catch(error){$('loading').textContent='No fue posible iniciar el motor geométrico local.';setStatus('fail',error.message);console.error(error);}
+  renderCatalog();renderPalettes();bind();ensurePreviewWorker();ensureGeometryWorker();$('loading')?.remove();setStatus('pass','Elige una plantilla para empezar.');window.__productStudio={page:'catalog',templates:FEATURED.map(x=>x.id),classicTemplates:CLASSIC_IDS,ready:true};
 }
 start();
-window.addEventListener('pagehide',()=>{buildResult?.release();Viewport3D.dispose();},{once:true});
+window.addEventListener('pagehide',()=>{clearTimeout(timer);geometryWorker?.terminate();geometryWorker=null;workerBusy=false;previewWorker?.terminate();previewWorker=null;previewInFlight=false;Viewport3D.dispose();},{once:true});

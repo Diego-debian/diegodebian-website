@@ -94,7 +94,34 @@ export async function createGeometryEngine() {
     return new Uint8Array(buffer);
   }
 
-  function build(input, shapeOverride = null) {
+  // Volumen compartido por dos sólidos de material, sin booleana 3D cuando la geometría ya lo determina.
+  function overlapVolumeOf(a, b, solids, profiles, reliefHeight) {
+    const A=solids[a].boundingBox(), B=solids[b].boundingBox();
+    // El volumen común nunca supera el de la intersección de las cajas envolventes (base y relieve solo se tocan en una cara).
+    const bound=[0,1,2].reduce((v,i)=>v*Math.max(0,Math.min(A.max[i],B.max[i])-Math.max(A.min[i],B.min[i])),1);
+    if(bound<=EPS_VOLUME) return {volume:0,method:'aabb'};
+    // Dos relieves son prismas con la misma altura: volumen = área común de sus perfiles × altura.
+    if(a!=='base'&&b!=='base') { const common=profiles[a].intersect(profiles[b]); const volume=Math.abs(common.area())*reliefHeight; common.delete(); return {volume,method:'prism'}; }
+    const intersection=solids[a].intersect(solids[b]);
+    if(intersection.status()!=='NoError') {intersection.delete();throw new Error(`Falló intersección de validación ${a}/${b}.`);}
+    const volume=Math.abs(intersection.volume()); intersection.delete();
+    return {volume,method:'boolean'};
+  }
+
+  function circleAt(radius, position) {
+    const circle=CrossSection.circle(radius,96), moved=circle.translate(position);
+    circle.delete();
+    return moved;
+  }
+
+  function extrudeMaterial(id, profile, params) {
+    if(id==='base') return profile.extrude(params.thickness);
+    const flat=profile.extrude(params.reliefHeight), raised=flat.translate([0,0,params.thickness]);
+    flat.delete();
+    return raised;
+  }
+
+  function build(input, shapeOverride = null, options = {}) {
     const params={...AppConfig.defaults,...input,colors:{...AppConfig.defaults.colors,...input.colors}};
     AppConfig.validateState(params);
     const tpl=TemplateLibrary.getById(params.templateId);
@@ -112,8 +139,17 @@ export async function createGeometryEngine() {
       const textLines=[{kind:'name',text:params.name},{kind:'year',text:params.year},{kind:'message',text:params.message}];
       let textBuilt=null,effectiveTextSize=params.textSize??7.5;
       const textOptions={width:rawShapes.customComposition?params.width*.92:params.width,height:rawShapes.customComposition?params.height*.34:params.height,fontId:params.fontId,offsetY:(rawShapes.defaultTextOffset||tpl.defaultTextOffset).y*params.height+(params.textPositionMm||0),letterSpacing:params.letterSpacing??0.15};
-      if(rawShapes.customComposition){let failure=null;for(;effectiveTextSize>=4;effectiveTextSize=Math.round((effectiveTextSize-.25)*100)/100){try{const candidate=fonts.buildMessage(textLines,{...textOptions,textSize:effectiveTextSize});if(centralBandRaw&&candidate.profile&&outsideArea(candidate.profile,centralBandRaw)>EPS_AREA){candidate.profile.delete();throw new RangeError('El texto rebasa la franja a este tamaño.');}textBuilt=candidate;failure=null;break;}catch(error){failure=error;}}if(!textBuilt)throw new RangeError('El texto no cabe en la franja central ni a 4 mm: '+(failure?.message||'reduce el mensaje'));}
-      else textBuilt=fonts.buildMessage(textLines,{...textOptions,textSize:effectiveTextSize});
+      let fitFailure=null;
+      for(;effectiveTextSize>=4;effectiveTextSize=Math.round((effectiveTextSize-.25)*100)/100){
+        let candidate=null;
+        try{
+          candidate=fonts.buildMessage(textLines,{...textOptions,textSize:effectiveTextSize});
+          if(candidate.profile&&outsideArea(candidate.profile,base2d)>EPS_AREA)throw new RangeError('El texto rebasa el contorno exterior.');
+          if(rawShapes.customComposition&&centralBandRaw&&candidate.profile&&outsideArea(candidate.profile,centralBandRaw)>EPS_AREA)throw new RangeError('El texto rebasa la franja central.');
+          textBuilt=candidate;fitFailure=null;break;
+        }catch(error){candidate?.profile?.delete();fitFailure=error;}
+      }
+      if(!textBuilt)throw new RangeError(`El texto no cabe respetando la zona disponible ni a 4 mm: ${fitFailure?.message||'reduce el nombre o elimina una línea.'}`);
       textRaw=textBuilt.profile;
       if(rawShapes.customComposition&&textRaw&&centralBandRaw&&outsideArea(textRaw,centralBandRaw)>EPS_AREA)throw new RangeError('El texto queda fuera de la franja central; reduce el nombre o elimina año o mensaje.');
 
@@ -126,8 +162,8 @@ export async function createGeometryEngine() {
         const selectedHole=rawShapes.safeHolePositions?.[params.holePosition];
         const [nx,ny]=[(rawShapes.defaultHoleNorm||tpl.defaultHoleNorm).x,(rawShapes.defaultHoleNorm||tpl.defaultHoleNorm).y];
         holePosition=selectedHole||[nx*params.width,ny*params.height];
-        hole=CrossSection.circle(params.holeDiameter/2,96).translate(holePosition);
-        holeClearance=CrossSection.circle(params.holeDiameter/2+0.35,96).translate(holePosition);
+        hole=circleAt(params.holeDiameter/2,holePosition);
+        holeClearance=circleAt(params.holeDiameter/2+0.35,holePosition);
         const holeOutside=outsideArea(holeClearance,base2d);
         holeClearance.delete(); holeClearance=null;
         if(holeOutside>EPS_AREA) throw new RangeError('El agujero no conserva 0,35 mm de pared dentro del contorno.');
@@ -148,9 +184,23 @@ export async function createGeometryEngine() {
       if(rawShapes.customComposition&&textClipped&&deco2Raw){const collision=textClipped.intersect(deco2Raw);const area=collision.area();collision.delete();if(area>EPS_AREA){textClipped.delete();throw new RangeError('Un motivo invade el texto; mueve el motivo o cambia su escala.');}}
       profiles.text=textClipped ? (rawShapes.customComposition?subtractHole(textClipped):subtractHole(subtract(subtract(textClipped,profiles.deco1),profiles.deco2))) : null;
 
+      // Vista previa: los mismos perfiles que se fabrican, sin booleanas 3D ni validación de ensamble.
+      if(options.preview){
+        const groups={}, meshPositions={};
+        const lo=[Infinity,Infinity], hi=[-Infinity,-Infinity];
+        for(const [id,profile] of Object.entries(profiles)){
+          if(!profile || !(profile.area()>EPS_AREA)) continue;
+          groups[id]=profile.toPolygons();
+          for(const loop of groups[id]) for(const p of loop) for(let axis=0;axis<2;axis++){lo[axis]=Math.min(lo[axis],p[axis]);hi[axis]=Math.max(hi[axis],p[axis]);}
+          if(options.meshes){const solid=extrudeMaterial(id,profile,params);meshPositions[id]=positions(solid);solid.delete();}
+        }
+        for(const profile of new Set([...Object.values(profiles),base2d,deco1Raw,deco2Raw,textRaw,centralBandRaw,hole])) profile?.delete();
+        return {groups,positions:options.meshes?meshPositions:null,bounds:{min:lo,max:hi},heightMm:params.thickness+params.reliefHeight,textEffectiveSizeMm:textBuilt.lines.length?Math.min(...textBuilt.lines.map(line=>line.sizeMm)):null};
+      }
+
       for(const [id,profile] of Object.entries(profiles)){
         if(!profile || !(profile.area()>EPS_AREA)) continue;
-        const solid=id==='base'?profile.extrude(params.thickness):profile.extrude(params.reliefHeight).translate([0,0,params.thickness]);
+        const solid=extrudeMaterial(id,profile,params);
         if(solid.status()!=='NoError'||!(solid.volume()>0)) {solid.delete();throw new Error(`Manifold rechazó el sólido ${id}.`);}
         // Manifold may emit zero-area seam triangles at coincident relief edges.
         // Its own simplify pass removes those without rebuilding or concatenating meshes.
@@ -161,10 +211,8 @@ export async function createGeometryEngine() {
       const overlaps=[];
       const keys=Object.keys(solids);
       for(let i=0;i<keys.length;i++) for(let j=i+1;j<keys.length;j++){
-        const intersection=solids[keys[i]].intersect(solids[keys[j]]);
-        if(intersection.status()!=='NoError') {intersection.delete();throw new Error(`Falló intersección de validación ${keys[i]}/${keys[j]}.`);}
-        const overlapVolume=Math.abs(intersection.volume()); intersection.delete();
-        overlaps.push({a:keys[i],b:keys[j],volumeMm3:overlapVolume});
+        const {volume:overlapVolume,method}=overlapVolumeOf(keys[i],keys[j],solids,profiles,params.reliefHeight);
+        overlaps.push({a:keys[i],b:keys[j],volumeMm3:overlapVolume,method});
         if(overlapVolume>EPS_VOLUME) throw new Error(`Solapamiento volumétrico entre ${keys[i]} y ${keys[j]}.`);
       }
       single=solids.base.clone();
@@ -192,5 +240,5 @@ export async function createGeometryEngine() {
     }
   }
 
-  return Object.freeze({ build, buildParametric(input, shapes) { return build(input, shapes); }, fonts, writeSTL:stl });
+  return Object.freeze({ build, buildParametric(input, shapes) { return build(input, shapes); }, preview(input, shapes, meshes) { return build(input, shapes, { preview: true, meshes }); }, fonts, writeSTL:stl });
 }

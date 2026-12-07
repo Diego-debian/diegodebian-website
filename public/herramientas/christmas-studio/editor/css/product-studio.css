@@ -98,3 +98,13 @@ html[data-theme="dark"] .classic-card{background-color:#202d37!important}
 html[data-theme="dark"] #classic-grid .classic-card{background:#202d37!important;color:#f5f4ef!important}
 #classic-grid button.classic-card{background-color:var(--season-card)!important;color:var(--season-card-text)!important}
 html[data-theme="dark"] #classic-grid button.classic-card{color:#101820!important}
+/* HOTFIX-01: más profundidad para las tarjetas claras, sin tocar el tema oscuro. */
+html[data-theme="light"] .product-card{background:#fffefa;border-color:#d4cfc4;box-shadow:0 2px 5px #28352b0b,0 9px 20px #28352b12}
+html[data-theme="light"] .product-card:hover{transform:translateY(-2px);border-color:#c6a55a;box-shadow:0 5px 10px #28352b12,0 16px 30px #28352b1c}
+html[data-theme="light"] .product-art{background:#e4dfd4}
+html[data-theme="light"] .product-action{color:#70431f}
+@media(prefers-reduced-motion:reduce){.product-card,.product-action{transition:none!important}.product-card:hover{transform:none!important}}
+
+/* DD-CS-CLAUDE-PERF-02: vista frontal SVG sobre el visor */
+#preview-2d{position:absolute;inset:0;width:100%;height:100%;background:var(--stage);transition:opacity .15s}
+#preview-2d path{stroke:#111820;stroke-opacity:.24;stroke-width:1;vector-effect:non-scaling-stroke}

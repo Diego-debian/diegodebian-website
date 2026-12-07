@@ -1,6 +1,9 @@
 import { FontLoader } from '../vendor/three/build/three.module.js';
 import { AppConfig } from './AppConfig.mjs';
 
+// 8 tramos por curva: desviación máxima 0,0077 mm a 12 mm de letra (antes 32, unos 72.000 triángulos por texto).
+const TEXT_CURVE_DIVISIONS = 8;
+
 const FONT_FILES = Object.freeze({
   droid_sans_bold: '../assets/fonts-json/droid_sans_bold.typeface.json',
   droid_serif_bold: '../assets/fonts-json/droid_serif_bold.typeface.json',
@@ -36,7 +39,7 @@ export async function createFontManager(CrossSection) {
     for (const char of chars) {
       const shapes = font.generateShapes(char, size);
       for (const shape of shapes) {
-        const extracted = shape.extractPoints(32);
+        const extracted = shape.extractPoints(TEXT_CURVE_DIVISIONS);
         for (const loop of [extracted.shape, ...extracted.holes]) contours.push(loop.map(point => [point.x + cursor, point.y]));
       }
       cursor += font.data.glyphs[char].ha * scale + letterSpacing;
