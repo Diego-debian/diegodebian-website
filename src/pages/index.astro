@@ -32,6 +32,7 @@ import ClosingCTA from '../components/design-d/ClosingCTA.astro';
         <h2 id="home-tool-title">Diseña un llavero con tu nombre</h2>
         <p>Personaliza el texto, la forma y los colores en 3D. Descarga STL o 3MF y solicita fabricación por cotización si no tienes impresora.</p>
         <a class="btn btn-primary" href="/herramientas/keychain-studio/">Abrir Keychain Studio <span aria-hidden="true">→</span></a>
+        <p class="home-tool-secondary">¿Buscas un adorno navideño? <a href="/herramientas/christmas-studio/">Diseña gratis con Christmas Studio Beta <span aria-hidden="true">→</span></a></p>
       </div>
     </div>
   </section>
@@ -90,6 +91,8 @@ import ClosingCTA from '../components/design-d/ClosingCTA.astro';
   .home-tool-preview img { display: block; width: 100%; height: auto; }
   .home-tool .eyebrow { color: var(--crimson-700); font-size: .82rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
   .home-tool h2 { max-width: 16ch; }
+  .home-tool-secondary { margin-top: 1rem; font-size: .92rem; }
+  .home-tool-secondary a { color: var(--text); font-weight: 650; text-underline-offset: .2em; }
   .home-tool p:not(.eyebrow) { max-width: 56ch; color: var(--text-soft); }
   @media (max-width: 700px) { .home-tool-grid { grid-template-columns: 1fr; } }
 </style>

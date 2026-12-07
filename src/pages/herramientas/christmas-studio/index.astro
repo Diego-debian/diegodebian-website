@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:christmas-studio')}&detalle=${encodeURIComponent('Quiero solicitar una cotización para fabricar un adorno navideño personalizado diseñado en Christmas Studio.')}`;
+---
+<BaseLayout title="Christmas Studio Beta — Diseña un adorno con tu nombre" description="Diseña gratis un adorno navideño personalizado. Descarga STL o 3MF multicolor y solicita fabricación por cotización.">
+  <main class="christmas-page">
+    <section class="christmas-hero" aria-labelledby="christmas-title">
+      <div class="christmas-copy">
+        <nav class="crumbs" aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Christmas Studio</span></nav>
+        <p class="christmas-kicker"><span aria-hidden="true"></span> Christmas Studio · Beta</p>
+        <h1 id="christmas-title">Una Navidad con tu nombre.</h1>
+        <p class="christmas-lead">Diseña y personaliza tus propios adornos navideños. Elige una composición, escribe un nombre y revisa el resultado en 2D y 3D.</p>
+        <div class="christmas-actions">
+          <a class="btn btn-primary" href="/herramientas/christmas-studio/editor/">Diseñar gratis <span aria-hidden="true">↗</span></a>
+          <a class="christmas-quote" href={quoteHref}>Solicitar fabricación personalizada</a>
+        </div>
+        <p class="christmas-formats">Diseño gratuito · Descarga STL y 3MF multicolor · Sin registro</p>
+      </div>
+      <figure class="christmas-render">
+        <img src="/herramientas/christmas-studio/previews/villa-navidad-diegodebian-render.png" alt="Render 3D de un adorno Villa navideña con el nombre diegodebian, generado en Christmas Studio" width="1180" height="652" fetchpriority="high" />
+        <figcaption>Render 3D generado por el diseñador; no es una fotografía de una pieza fabricada.</figcaption>
+      </figure>
+    </section>
+    <section class="christmas-options" aria-label="Opciones de Christmas Studio">
+      <article><p class="eyebrow">Diseño</p><h2>Personaliza tu adorno</h2><p>Parte de una composición navideña y ajusta nombre, colores y detalles disponibles en la plantilla.</p></article>
+      <article><p class="eyebrow">Archivos</p><h2>Descarga sin costo</h2><p>Obtén STL, 3MF multicolor o ZIP para continuar el proceso en tus herramientas de impresión.</p></article>
+      <article><p class="eyebrow">Fabricación</p><h2>Pregunta por tu pieza</h2><p>Si no tienes impresora, envía una solicitud para recibir una cotización. Materiales, disponibilidad y condiciones se confirman al responder.</p></article>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .christmas-page { width: min(100% - 2rem, 1240px); margin-inline: auto; }
+  .christmas-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 7vw, 6rem); }
+  .christmas-kicker { display: flex; align-items: center; gap: .55rem; margin: 2rem 0 .8rem; color: var(--crimson-700); font-size: .82rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .christmas-kicker span { width: .55rem; height: .55rem; border-radius: 50%; background: var(--crimson); }
+  .christmas-copy h1 { max-width: 12ch; margin: 0; font-family: var(--font-sans); font-size: clamp(2.7rem, 5vw, 4.7rem); line-height: 1.03; letter-spacing: -.04em; }
+  .christmas-lead { max-width: 52ch; margin-block: 1.2rem 1.5rem; color: var(--text-soft); font-size: 1.1rem; line-height: 1.65; }
+  .christmas-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.3rem; }
+  .christmas-quote { color: var(--text); font-weight: 650; text-underline-offset: .2em; }
+  .christmas-formats { color: var(--text-soft); font-size: .9rem; }
+  .christmas-render { margin: 0; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 18px 50px #10182018; }
+  .christmas-render img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) * .65); background: var(--surface-alt); }
+  .christmas-render figcaption { padding: .65rem .3rem .1rem; color: var(--text-soft); font-size: .78rem; }
+  .christmas-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .christmas-options article { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .christmas-options .eyebrow { margin: 0 0 .4rem; color: var(--crimson-700); font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+  .christmas-options h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+  .christmas-options article > p:last-child { margin: 0; color: var(--text-soft); line-height: 1.55; }
+  @media (max-width: 760px) { .christmas-hero { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.5rem; } .christmas-kicker { margin-top: 1.5rem; } .christmas-copy h1 { font-size: clamp(2.5rem, 11vw, 3.6rem); } .christmas-options { grid-template-columns: 1fr; } }
+</style>

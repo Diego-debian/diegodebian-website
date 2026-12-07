@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F4EF">
+  <title>Christmas Studio | DiegoDebian</title>
+  <meta name="description" content="Personaliza adornos navideños con plantillas artísticas y exporta archivos para impresión 3D multicolor.">
+  <link rel="stylesheet" href="./css/product-studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#catalogo" aria-label="Christmas Studio, inicio">
+      <img class="logo-dark" src="./assets/brand/logo-horizontal-oscuro.png" alt="DiegoDebian">
+      <img class="logo-light" src="./assets/brand/logo-horizontal-claro.png" alt="DiegoDebian">
+      <span class="brand-separator"></span>
+      <span class="brand-title"><strong>Christmas Studio</strong><small>Adornos personalizados</small></span>
+    </a>
+    <div class="header-actions"><span class="season-label"><i></i> Colección navideña</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">◐</button></div>
+  </header>
+
+  <main>
+    <section id="catalog-page" class="page catalog-page" aria-labelledby="catalog-title">
+      <div class="catalog-intro">
+        <div><p class="eyebrow">HECHOS PARA REGALAR</p><h1 id="catalog-title">Un adorno con su nombre.</h1><p class="lede">Elige una composición navideña y personalízala en unos pocos pasos. Cada diseño ya viene equilibrado y listo para revisar en 3D.</p></div>
+        <div class="intro-mark" aria-hidden="true"><span>✳</span><span>✦</span><span>✧</span></div>
+      </div>
+      <div class="catalog-heading"><div><p class="eyebrow">LA COLECCIÓN</p><h2>Elige tu diseño</h2></div><p>Seis composiciones · Nombre, colores y tamaño personalizables</p></div>
+      <div id="featured-grid" class="featured-grid" aria-label="Plantillas destacadas"></div>
+      <details class="classic-details"><summary>Ver los seis diseños clásicos</summary><p>Las plantillas originales siguen disponibles con su geometría y personalización aprobadas.</p><div id="classic-grid" class="classic-grid"></div></details>
+      <footer class="catalog-footer"><span>DiegoDebian · Christmas Studio</span><span>Vista de color referencial; los filamentos se eligen en el laminador.</span></footer>
+    </section>
+
+    <section id="custom-page" class="page custom-page" hidden aria-label="Personalización del adorno">
+      <div class="custom-heading"><button id="back-catalog" class="back-button" type="button">← <span>Volver a diseños</span></button><div class="selected-title"><p class="eyebrow">PASO 2 · PERSONALIZA</p><h1 id="selected-name">Villa navideña</h1></div><span class="step-pill">2 de 2</span></div>
+      <div class="custom-layout">
+        <section class="personalize-panel" aria-labelledby="personalize-title">
+          <div class="panel-title"><div><p class="eyebrow">TU DETALLE</p><h2 id="personalize-title">Personaliza tu adorno</h2></div><span class="template-chip" id="template-chip">Villa navideña</span></div>
+          <div class="form-section">
+            <label class="field-label" for="name">Nombre</label><input id="name" class="text-input" maxlength="18" value="diegodebian" autocomplete="given-name" placeholder="Escribe un nombre">
+            <div class="form-pair"><label><span class="field-label">Año <small>opcional</small></span><input id="year" class="text-input" maxlength="4" inputmode="numeric" placeholder="2026"></label><label><span class="field-label">Mensaje corto <small>opcional</small></span><input id="message" class="text-input" maxlength="26" placeholder="Feliz Navidad"></label></div>
+            <p id="text-fit" class="field-note">El texto se ajusta al espacio disponible.</p>
+          </div>
+          <div class="form-section">
+            <div class="section-label-row"><span class="field-label">Combinación de colores</span><button id="edit-colors" class="text-action" type="button">Editar colores</button></div>
+            <div id="palette-grid" class="palette-grid" aria-label="Paletas prediseñadas"></div>
+            <div id="custom-colors" class="color-groups" hidden></div>
+            <p class="field-note">Los colores en pantalla son una referencia; no indican qué filamentos están disponibles.</p>
+          </div>
+          <div class="form-section options-section">
+            <div class="option-row"><label class="field-label" for="size">Tamaño general</label><select id="size" class="select-input"><option value="small">Pequeño · 70 mm</option><option value="medium" selected>Mediano · 80 mm</option><option value="large">Grande · 90 mm</option></select></div>
+            <div class="option-row"><div><span class="field-label">Agujero para colgar</span><small id="hole-note" class="field-note">Posición segura definida por la plantilla.</small></div><label class="switch"><input id="hole-enabled" type="checkbox" checked><span aria-hidden="true"></span><b class="sr-only">Activar agujero</b></label></div>
+            <label id="hole-position-wrap" class="option-row" for="hole-position"><span class="field-label">Ubicación</span><select id="hole-position" class="select-input"><option value="top">Superior</option></select></label>
+            <label id="hole-size-wrap" class="option-row" for="hole-diameter"><span class="field-label">Diámetro</span><select id="hole-diameter" class="select-input"><option value="3.5">3,5 mm</option><option value="4">4 mm</option></select></label>
+          </div>
+          <details class="more-options"><summary>Tipografía y posición del nombre</summary>
+            <label class="advanced-size"><span class="field-label">Tipografía</span><select id="font" class="select-input"><option value="droid_serif_bold">Serif clásica</option><option value="droid_sans_bold">Sans sencilla</option></select></label>
+            <label class="advanced-size"><span class="field-label">Tamaño</span><select id="text-size" class="select-input"><option value="6">Pequeño</option><option value="7.5" selected>Mediano</option><option value="9">Grande</option></select></label>
+            <label class="advanced-size"><span class="field-label">Posición</span><select id="text-position" class="select-input"><option value="2">Un poco arriba</option><option value="0" selected>Centro</option><option value="-2">Un poco abajo</option></select></label>
+            <label class="advanced-size"><span class="field-label">Grosor de la base</span><select id="thickness" class="select-input"><option value="2.8">2,8 mm</option><option value="3.2" selected>3,2 mm</option><option value="3.6">3,6 mm</option></select></label>
+          </details>
+          <div class="validation-line" id="validation" role="status" aria-live="polite"><span class="validation-dot"></span><span>Preparando vista previa…</span></div>
+          <div class="export-actions"><button id="export-3mf" class="primary-action" type="button" disabled><span>Descargar 3MF multicolor</span><span aria-hidden="true">↓</span></button><div class="export-secondary"><button id="export-stl" type="button" disabled>STL unido</button><button id="export-zip" type="button" disabled>ZIP multicolor</button><button id="export-json" type="button" disabled>Guardar diseño</button></div><p>El archivo 3MF conserva grupos y colores lógicos. El laminador controla la impresora y asignación física de filamentos.</p></div>
+        </section>
+
+        <section class="preview-panel" aria-label="Vista previa del adorno">
+          <div class="preview-topline"><div><span class="eyebrow">VISTA PREVIA</span><span id="preview-size" class="preview-size">— × — × — mm</span></div><div class="view-switch" role="group" aria-label="Modo de vista"><button type="button" data-view="front" class="active" aria-pressed="true">Frontal 2D</button><button type="button" data-view="3d" aria-pressed="false">Modelo 3D</button></div></div>
+          <div class="preview-stage"><div id="viewport" role="img" aria-label="Vista tridimensional real del adorno"><div class="loading">Cargando geometría…</div></div><div class="preview-caption"><span id="preview-caption-title">Villa navideña · diegodebian</span><span id="parts-count">4 grupos de color</span></div></div>
+          <div class="preview-details"><span><b class="detail-icon">◉</b> Anillo integrado</span><span><b class="detail-icon">◇</b> Geometría comprobada</span><span><b class="detail-icon">↗</b> STL y 3MF</span></div>
+        </section>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script type="module" src="./js/ProductStudio.mjs"></script>
+</body>
+</html>
