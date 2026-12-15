@@ -49,7 +49,7 @@ const { title, icon, slides, moreHref, moreLabel, class: className, counter = fa
     </ul>
     <button type="button" class="car-arrow next" data-next aria-label={`Siguiente en ${title}`} hidden>›</button>
   </div>
-  <div class="car-dots" data-dots data-counter={counter ? '' : undefined}></div>
+  <div class="car-dots-slot"><div class="car-dots" data-dots data-counter={counter ? '' : undefined}></div></div>
 </section>
 
 <style is:global>
@@ -75,8 +75,9 @@ const { title, icon, slides, moreHref, moreLabel, class: className, counter = fa
   .car-arrow { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; padding: 0 0 4px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(16, 24, 32, .12); font-size: 1.7rem; line-height: 1; }
   .car-arrow.prev { left: -6px; }
   .car-arrow.next { right: -6px; }
+  .car-dots-slot { display: flex; justify-content: center; min-height: 20px; }
   @media (min-width: 880px) {
-    .car.only-wide { padding-inline: var(--s4); }
+    .car.only-wide { padding-inline: var(--s4); padding-bottom: 12px; }
     .car:not(.counter) .car-body { padding-inline: 12px; }
     .car:not(.counter) .car-arrow.prev { left: 0; }
     .car:not(.counter) .car-arrow.next { right: 0; }
