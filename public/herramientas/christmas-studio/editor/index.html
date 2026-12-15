@@ -7,16 +7,16 @@
   <title>Christmas Studio | DiegoDebian</title>
   <meta name="description" content="Personaliza adornos navideños con plantillas artísticas y exporta archivos para impresión 3D multicolor.">
   <link rel="stylesheet" href="./css/product-studio.css">
-</head>
+<style>.tool-home,.new-project{height:42px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);text-decoration:none;font-size:12px;font-weight:700;cursor:pointer}.tool-home svg,.new-project svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}@media(max-width:760px){.topbar{padding-inline:10px}.header-actions{gap:5px}.tool-home,.new-project{width:38px;min-width:38px;height:38px;padding:0}.tool-home span,.new-project-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}@media(max-width:390px){.brand img{width:86px}.brand{gap:7px}.brand-title strong{font-size:11px}.brand-separator{height:22px}}</style></head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#catalogo" aria-label="Christmas Studio, inicio">
+    <a class="brand" href="/" aria-label="DiegoDebian, ir al inicio general">
       <img class="logo-dark" src="./assets/brand/logo-horizontal-oscuro.png" alt="DiegoDebian">
       <img class="logo-light" src="./assets/brand/logo-horizontal-claro.png" alt="DiegoDebian">
       <span class="brand-separator"></span>
       <span class="brand-title"><strong>Christmas Studio</strong><small>Adornos personalizados</small></span>
     </a>
-    <div class="header-actions"><span class="season-label"><i></i> Colección navideña</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">◐</button></div>
+    <div class="header-actions"><a class="tool-home" href="/herramientas/christmas-studio/" aria-label="Inicio de Christmas Studio" title="Inicio de Christmas Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a><button id="new-project" class="new-project" type="button" aria-label="Nuevo proyecto" title="Nuevo proyecto"><span class="new-project-label">Nuevo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="season-label"><i></i> Colección navideña</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">◐</button></div>
   </header>
 
   <main>

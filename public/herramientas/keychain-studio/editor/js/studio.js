@@ -479,6 +479,10 @@
     $('#mode-switch').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
     $('#btn-theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
     $('#btn-project').addEventListener('click', () => dialogs.project.open());
+    $('#btn-new-project').addEventListener('click', () => {
+      dialogs.project.open();
+      $('#btn-reset').focus();
+    });
     $('#btn-download').addEventListener('click', openExport);
     $('#btn-export-go').addEventListener('click', () => {
       runExport($('input[name="exportMode"]:checked').value);

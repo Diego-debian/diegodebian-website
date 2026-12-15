@@ -115,6 +115,9 @@ body[data-mode="simple"] .adv { display: none !important; }
 
 /* Editor independiente: navegación compacta y espacio útil completo. */
 .dd-home { display: block; flex: none; border-radius: var(--radius); }
+.dd-tool-home { width: auto; min-width: var(--control); padding-inline: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--text); text-decoration: none; }
+.dd-tool-home .dd-icon { width: 19px; height: 19px; }
+.dd-new-project { min-height: var(--control); padding: 6px 10px; white-space: nowrap; }
 .dd-home:focus-visible, .dd-back:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .dd-back { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); font-size: .9rem; font-weight: 650; text-decoration: none; }
 .dd-back:hover { background: var(--surface-alt); }
@@ -134,6 +137,9 @@ body[data-mode="simple"] .adv { display: none !important; }
   .dd-product span { display: none; }
   .dd-back { grid-area: back; min-height: 38px; padding-inline: 8px; font-size: .78rem; }
   .dd-head-tools { grid-area: tools; width: 100%; justify-content: flex-end; margin: 0; gap: 6px; }
+  .dd-tool-home { min-width: 40px; width: 40px; height: 40px; padding: 0; }
+  .dd-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dd-new-project { min-width: 42px; padding-inline: 8px; font-size: .82rem; }
   #btn-theme { display: grid !important; }
   .dd-head-tools .dd-seg button { min-width: 76px; }
   .stage { height: clamp(236px, 42dvh, 400px); }

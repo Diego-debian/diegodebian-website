@@ -60,7 +60,7 @@ const { title, icon, slides, moreHref, moreLabel, class: className, counter = fa
   .car-head a { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; color: var(--crimson-700); font-weight: 700; font-size: .95rem; text-decoration: none; white-space: nowrap; }
   .car-head a:hover { text-decoration: underline; }
   .car-body { flex: 1 1 0; display: flex; position: relative; min-height: 0; padding-top: 4px; }
-  .view .car-track { flex: 1; min-width: 0; display: flex; gap: var(--s2); margin: 0 28px; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .view .car-track { flex: 1; min-width: 0; display: flex; gap: var(--s2); margin: 0 30px; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .car-track::-webkit-scrollbar { display: none; }
   .car-track li { flex: 0 0 calc((100% - 2 * var(--s2)) / 3); min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s2); text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
   .car-media { position: relative; flex: 1 1 0; align-self: stretch; min-height: 56px; }
@@ -75,6 +75,12 @@ const { title, icon, slides, moreHref, moreLabel, class: className, counter = fa
   .car-arrow { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; padding: 0 0 4px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(16, 24, 32, .12); font-size: 1.7rem; line-height: 1; }
   .car-arrow.prev { left: -6px; }
   .car-arrow.next { right: -6px; }
+  @media (min-width: 880px) {
+    .car.only-wide { padding-inline: var(--s4); }
+    .car:not(.counter) .car-body { padding-inline: 12px; }
+    .car:not(.counter) .car-arrow.prev { left: 0; }
+    .car:not(.counter) .car-arrow.next { right: 0; }
+  }
   .car-dots { display: flex; justify-content: center; min-height: 20px; }
   .car-dots button { width: 22px; height: 20px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
   .car-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }

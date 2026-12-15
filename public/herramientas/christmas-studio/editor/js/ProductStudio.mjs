@@ -290,6 +290,7 @@ function exportFile(kind){
 }
 function bind(){
   $('back-catalog').addEventListener('click',backToCatalog);
+  $('new-project').addEventListener('click',()=>{if(!$('custom-page').hidden)backToCatalog();});
   for(const id of ['name','year','message','thickness'])$(id).addEventListener('input',queueBuild);
   for(const id of ['size','hole-enabled','hole-diameter','hole-position','font','text-size','text-position'])$(id).addEventListener('change',queueBuild);
   $('custom-colors').addEventListener('input',event=>{const input=event.target.closest('input[type=color]');if(!input||!state)return;state.colors[input.id.replace('color-','')]=input.value.toUpperCase();selectPalette(null);applyCurrentColors();});

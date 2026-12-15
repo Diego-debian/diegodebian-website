@@ -1875,7 +1875,7 @@
   $('backButton').onclick = () => go(S.step - 1);
   $('nextButton').onclick = () => go(S.step + 1);
   $('extract').onclick = () => separate();
-  $('brandLink').onclick = e => { e.preventDefault(); go(1); };
+  $('headerNewProject').onclick = startNewProject;
   $('imageFile').onchange = () => { const f = $('imageFile').files[0]; $('imageFile').value = ''; loadFile(f); };
   for (const id of ['openProject', 'openProject2']) $(id).onclick = () => { $('help').open = false; $('projectFile').click(); };
   $('projectFile').onchange = async () => {

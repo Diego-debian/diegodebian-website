@@ -35,6 +35,8 @@ h3 { font-size: 1rem; font-weight: 800; margin: 14px 0 8px; }
 .top-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: none; border: 1.5px solid transparent; border-radius: 999px; color: var(--ivory); font-weight: 700; list-style: none; }
 .top-button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
 .top-button:disabled { opacity: .45; }
+.home-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .help summary { border-color: rgba(245, 244, 239, .35); }
 .help summary::-webkit-details-marker { display: none; }
 .help summary b { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; font-size: .75rem; }
@@ -510,3 +512,6 @@ dialog.sheet::backdrop { background: rgba(16, 24, 32, .45); }
 .ff-error { margin: .6rem 0; padding: .7rem; border-radius: 10px; background: #fff0f2; color: #8a1230; }
 .ff-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .8rem 0; }
 @media (max-width: 560px) { .ff-material { grid-template-columns: 2rem 1fr; } .ff-material .fine { grid-column: 2; } .ff-material select { grid-column: 1 / -1; } }
+
+.home-tool { text-decoration: none; }
+@media (max-width: 560px) { .brand img { width: 92px; } .brand-product { display: none; } .top-actions { gap: 2px; } .home-tool { width: 38px; justify-content: center; padding: 0; } .home-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .new-project { min-width: 44px; justify-content: center; padding-inline: 5px; font-size: .82rem; } }

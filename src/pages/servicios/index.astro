@@ -52,7 +52,8 @@ const process = [
 <BaseLayout mobileMenu title="Servicios — DiegoDebian" description="Reparación, fabricación 3D, soluciones digitales y formación tecnológica, con atención personalizada en un solo lugar.">
   <div class="wrap view service-page">
     <header class="service-intro">
-      <h1>Servicios</h1>
+      <h1 class="service-title-desktop">Servicios</h1>
+      <h1 class="service-title-mobile">Estos son nuestros servicios.</h1>
       <p class="service-intro-desktop">Reparación, fabricación 3D, soluciones digitales y formación tecnológica, con atención personalizada en un solo lugar.</p>
       <p class="service-intro-mobile">Soluciones para tus equipos e ideas.</p>
     </header>
@@ -63,7 +64,7 @@ const process = [
     </div>
 
     <section class="service-mobile-panel services-panel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">
-      <ul class="service-cards" aria-label="Servicios DiegoDebian">
+      <ul class="service-cards" aria-label="Servicios DiegoDebian" data-service-track>
         {services.map((service) => {
           const visual = serviceVisuals[service.id];
           return (
@@ -87,6 +88,11 @@ const process = [
           );
         })}
       </ul>
+      <div class="service-carousel-controls" data-service-controls aria-label="Controles del carrusel de servicios">
+        <button type="button" data-service-prev aria-label="Servicio anterior">‹</button>
+        <span data-service-counter aria-live="polite">1 de 4</span>
+        <button type="button" data-service-next aria-label="Servicio siguiente">›</button>
+      </div>
     </section>
 
     <section class="service-mobile-panel service-info-panel" id="panel-process" role="tabpanel" aria-labelledby="tab-process">
@@ -137,6 +143,8 @@ const process = [
   .service-intro p { max-width: 60ch; margin: 0; padding-left: clamp(16px, 2.5vw, 42px); border-left: 2px solid var(--accent); color: var(--text-soft); font-size: clamp(1rem, 1.5vw, 1.35rem); line-height: 1.35; }
   .service-intro-mobile, .service-title-mobile, .service-description-mobile, .process-title-mobile, .process-detail-mobile, .banner-description-mobile { display: none; }
   .service-mobile-tabs { display: none; }
+  .service-title-mobile { display: none; }
+  .service-carousel-controls { display: none; }
   .service-mobile-panel { display: contents; }
 
   .service-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; }
@@ -193,18 +201,23 @@ const process = [
   }
 
   @media (max-width: 879px) {
+    .service-page { overflow-x: clip; }
     .service-page { width: 100%; gap: 6px; padding: 6px 10px 8px; }
     .service-intro { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
-    .view .service-intro h1 { font-size: clamp(1.65rem, 7.5vw, 2rem); white-space: nowrap; }
+    .view .service-intro h1 { font-size: clamp(1.35rem, 6.5vw, 1.85rem); line-height: 1.05; }
+    .service-title-desktop { display: none; }
+    .view .service-intro .service-title-mobile { display: block; white-space: normal; }
     .service-intro-desktop { display: none; }
     .service-intro .service-intro-mobile { display: block; padding-left: 8px; font-size: .84rem; line-height: 1.2; }
     .service-mobile-tabs { display: flex; gap: 6px; }
     .service-mobile-tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-family: var(--display); font-size: .84rem; font-weight: 700; }
     .service-mobile-tabs button[aria-selected="true"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
-    .service-mobile-panel { display: block; }
-    .service-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .service-mobile-panel { display: block; width: 100%; min-width: 0; }
+    .service-cards { display: flex; width: 100%; min-width: 0; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .service-cards::-webkit-scrollbar { display: none; }
+    .service-card { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
     .service-card-link { border-radius: 10px; }
-    .service-art { height: auto; aspect-ratio: 1.25; padding: 1px; }
+    .service-art { height: clamp(190px, 29dvh, 280px); flex: none; aspect-ratio: auto; padding: 5px; }
     .service-art img { height: 100%; }
     .service-copy { padding: 5px 6px 6px; }
     .service-title { min-height: 40px; align-items: center; gap: 5px; font-size: clamp(.87rem, 3.6vw, .98rem); }
@@ -236,11 +249,14 @@ const process = [
     .banner-cta { min-height: 44px; padding-inline: 10px; font-size: .84rem; }
     .banner-whatsapp { text-align: center; font-size: .68rem; white-space: nowrap; }
     .service-page[data-active-view='services'] .banner-description-mobile { display: none; }
+    .service-carousel-controls { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-top: 2px; color: var(--text-soft); font-size: .92rem; font-variant-numeric: tabular-nums; }
+    .service-carousel-controls button { width: 42px; height: 42px; padding: 0 0 4px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); font-size: 1.8rem; line-height: 1; }
+    .service-mobile-panel[hidden] + .service-carousel-controls { display: none; }
   }
 
   @media (max-width: 380px) {
     .service-page { gap: 4px; padding: 4px 8px 6px; }
-    .service-cards { gap: 4px; }
+    .service-cards { gap: 0; }
     .service-copy { padding: 4px 5px 5px; }
     .service-title { min-height: 40px; font-size: .86rem; }
     .service-title :global(.svc-icon) { width: 23px; height: 23px; }
@@ -286,4 +302,43 @@ const process = [
       activateServiceView(target, true);
     });
   });
+
+  const track = document.querySelector<HTMLElement>('[data-service-track]');
+  const counter = document.querySelector<HTMLElement>('[data-service-counter]');
+  const previous = document.querySelector<HTMLButtonElement>('[data-service-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-service-next]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeService = 0;
+  let pausedUntil = 0;
+  let hovering = false;
+  let focused = false;
+  const serviceCards = track ? Array.from(track.children) : [];
+  function updateServiceCounter() {
+    if (!track || !counter) return;
+    activeService = Math.min(serviceCards.length - 1, Math.max(0, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+    counter.textContent = `${activeService + 1} de ${serviceCards.length}`;
+  }
+  function showService(index: number, smooth = true) {
+    if (!track) return;
+    const target = (index + serviceCards.length) % serviceCards.length;
+    track.scrollTo({ left: target * track.clientWidth, behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto' });
+    activeService = target;
+    if (counter) counter.textContent = `${target + 1} de ${serviceCards.length}`;
+    pausedUntil = Date.now() + 8000;
+  }
+  previous?.addEventListener('click', () => showService(activeService - 1));
+  next?.addEventListener('click', () => showService(activeService + 1));
+  track?.addEventListener('scroll', updateServiceCounter, { passive: true });
+  track?.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hovering = true; });
+  track?.addEventListener('pointerleave', () => { hovering = false; });
+  track?.addEventListener('focusin', () => { focused = true; });
+  track?.addEventListener('focusout', () => { focused = false; });
+  track?.addEventListener('pointerdown', () => { pausedUntil = Date.now() + 8000; }, { passive: true });
+  track?.addEventListener('touchstart', () => { pausedUntil = Date.now() + 8000; }, { passive: true });
+  window.addEventListener('resize', updateServiceCounter, { passive: true });
+  window.setInterval(() => {
+    if (!track || !mobileQuery.matches || reducedMotion.matches || document.hidden || hovering || focused || Date.now() < pausedUntil) return;
+    showService(activeService + 1);
+  }, 6000);
+  updateServiceCounter();
 </script>
