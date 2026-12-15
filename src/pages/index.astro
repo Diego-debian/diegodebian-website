@@ -89,8 +89,21 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
   h1 em, .promo em { font-style: normal; color: var(--action); }
   .view .home-hero p { max-width: 52ch; margin: 0; padding-left: var(--s6); border-left: 2px solid var(--crimson-300); color: var(--text-soft); line-height: 1.35; }
 
-  .showcase { flex: 1 1 0; min-height: 220px; max-height: 430px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
+  .showcase { position: relative; flex: 1 1 0; min-height: 220px; max-height: 430px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
   .showcase :global(.only-narrow) { display: none; }
+
+  @media (min-width: 880px) {
+    :global(.page-flip-stage) { position: absolute; z-index: 5; inset: 0; overflow: hidden; perspective: 1800px; pointer-events: none; }
+    :global(.page-flip-under), :global(.page-flip-sheet) { position: absolute; box-sizing: border-box; }
+    :global(.page-flip-under) { z-index: 0; }
+    :global(.page-flip-sheet) { z-index: 1; transform-style: preserve-3d; backface-visibility: visible; will-change: transform, filter; }
+    :global(.page-flip-face) { position: absolute; inset: 0; overflow: hidden; transform-style: flat; backface-visibility: hidden; }
+    :global(.page-flip-face-back) { transform: rotateY(180deg); }
+    :global(.page-flip-face > .car) { width: 100%; height: 100%; }
+    :global(.page-flip-shade) { position: absolute; inset: 1px; border-radius: 9px; opacity: 0; pointer-events: none; backface-visibility: hidden; }
+    :global(.page-flip-face-front .page-flip-shade) { background: linear-gradient(90deg, transparent 44%, rgba(16, 24, 32, .2) 100%); }
+    :global(.page-flip-face-back .page-flip-shade) { background: linear-gradient(270deg, transparent 42%, rgba(16, 24, 32, .16) 100%); }
+  }
 
   .services { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 4fr); gap: var(--s4); align-items: center; }
   .services-button { box-sizing: border-box; display: flex; width: 100%; height: 60px; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--graphite-800); border-left: 4px solid var(--action); border-radius: 8px; background: var(--inverse); color: var(--on-inverse); text-decoration: none; }
@@ -165,3 +178,276 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
     .promo-cta { width: 44px; height: 44px; padding: 0; }
   }
 </style>
+
+<script>
+  const showcase = document.querySelector<HTMLElement>('.showcase');
+  const desktop = window.matchMedia('(min-width: 880px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const idleInterval = 20_000;
+
+  if (showcase) {
+    type TrackSnapshot = { track: HTMLElement; left: number; scrollBehavior: string; scrollSnapType: string; onScroll: () => void };
+    type FlipRun = { cancelled: boolean; cleaned: boolean; stage?: HTMLElement; hiddenPage?: HTMLElement; oldVisibility?: string; carousels?: HTMLElement[]; trackPositions?: TrackSnapshot[]; animations: Animation[] };
+    let timer: number | undefined;
+    let interactionTimer: number | undefined;
+    let dueAt = 0;
+    let remaining = idleInterval;
+    let interactionUntil = 0;
+    let activeRun: FlipRun | undefined;
+
+    const wideCarousels = () => Array.from(showcase!.querySelectorAll<HTMLElement>(':scope > .car.only-wide'));
+    const hasPointerOrFocus = () => wideCarousels().some((carousel) => carousel.matches(':hover') || carousel.contains(document.activeElement));
+    const canAnimate = () => desktop.matches && !reducedMotion.matches && !document.hidden;
+
+    function stopTimer(preserveTime = true) {
+      if (timer === undefined) return;
+      if (preserveTime) remaining = Math.max(0, dueAt - Date.now());
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+
+    function schedule(delay = remaining) {
+      stopTimer(false);
+      if (!canAnimate() || activeRun) return;
+      remaining = Math.max(0, delay);
+      dueAt = Date.now() + remaining;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        remaining = 0;
+        void flipPage();
+      }, remaining);
+    }
+
+    function resumeTimer() {
+      if (!canAnimate() || activeRun || hasPointerOrFocus()) return;
+      const interactionDelay = Math.max(0, interactionUntil - Date.now());
+      const delay = Math.max(remaining > 0 ? remaining : idleInterval, interactionDelay);
+      schedule(delay);
+    }
+
+    function makeInertClone(source: HTMLElement, className: string) {
+      const clone = source.cloneNode(true) as HTMLElement;
+      clone.classList.add(className);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.removeAttribute('id');
+      clone.removeAttribute('data-carousel');
+      clone.inert = true;
+      const originals = [source, ...source.querySelectorAll<HTMLElement>('*')];
+      const copies = [clone, ...clone.querySelectorAll<HTMLElement>('*')];
+      copies.forEach((copy, index) => {
+        copy.removeAttribute('id');
+        copy.removeAttribute('autofocus');
+        if (copy.matches('a, button, input, select, textarea, [tabindex]')) copy.setAttribute('tabindex', '-1');
+        const original = originals[index];
+        if (original) {
+          copy.scrollLeft = original.scrollLeft;
+          copy.scrollTop = original.scrollTop;
+        }
+        if (copy instanceof HTMLImageElement) copy.loading = 'eager';
+      });
+      return clone;
+    }
+
+    function positionClone(element: HTMLElement, source: HTMLElement, parent: HTMLElement) {
+      const sourceBox = source.getBoundingClientRect();
+      const parentBox = parent.getBoundingClientRect();
+      element.style.left = `${sourceBox.left - parentBox.left}px`;
+      element.style.top = `${sourceBox.top - parentBox.top}px`;
+      element.style.width = `${sourceBox.width}px`;
+      element.style.height = `${sourceBox.height}px`;
+    }
+
+    async function flipPage() {
+      if (!canAnimate() || activeRun) return;
+      if (hasPointerOrFocus()) {
+        remaining = idleInterval;
+        return;
+      }
+      const [left, right] = wideCarousels();
+      if (!left || !right) return;
+
+      const run: FlipRun = { cancelled: false, cleaned: false, animations: [] };
+      activeRun = run;
+      run.carousels = [left, right];
+      run.trackPositions = run.carousels.flatMap((carousel) => {
+        const track = carousel.querySelector<HTMLElement>('[data-track]');
+        if (!track) return [];
+        const snapshot: TrackSnapshot = { track, left: track.scrollLeft, scrollBehavior: track.style.scrollBehavior, scrollSnapType: track.style.scrollSnapType, onScroll: () => undefined };
+        snapshot.onScroll = () => {
+          if (activeRun !== run || Math.abs(track.scrollLeft - snapshot.left) <= 1) return;
+          track.scrollTo({ left: snapshot.left, behavior: 'instant' });
+        };
+        track.style.scrollBehavior = 'auto';
+        track.style.scrollSnapType = 'none';
+        track.addEventListener('scroll', snapshot.onScroll, { passive: true });
+        track.scrollTo({ left: snapshot.left, behavior: 'instant' });
+        return [snapshot];
+      });
+      run.carousels.forEach((carousel) => carousel.dispatchEvent(new CustomEvent('carousel:interaction-start')));
+      const stage = document.createElement('div');
+      stage.className = 'page-flip-stage';
+      stage.setAttribute('aria-hidden', 'true');
+      stage.inert = true;
+
+      try {
+        const under = makeInertClone(left, 'page-flip-under');
+        const sheet = document.createElement('div');
+        sheet.className = 'page-flip-sheet';
+        const front = document.createElement('div');
+        front.className = 'page-flip-face page-flip-face-front';
+        front.append(makeInertClone(right, 'page-flip-replica'));
+        const back = document.createElement('div');
+        back.className = 'page-flip-face page-flip-face-back';
+        back.append(makeInertClone(right, 'page-flip-replica'));
+        const frontShade = document.createElement('span');
+        frontShade.className = 'page-flip-shade';
+        frontShade.setAttribute('aria-hidden', 'true');
+        const backShade = document.createElement('span');
+        backShade.className = 'page-flip-shade';
+        backShade.setAttribute('aria-hidden', 'true');
+        front.append(frontShade);
+        back.append(backShade);
+        sheet.append(front, back);
+        stage.append(under, sheet);
+
+        const images = [...stage.querySelectorAll<HTMLImageElement>('img')];
+        await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
+        if (run.cancelled || activeRun !== run || !canAnimate()) return;
+
+        positionClone(under, right, showcase!);
+        positionClone(sheet, right, showcase!);
+        const gridGap = parseFloat(getComputedStyle(showcase!).columnGap) || 0;
+        sheet.style.transformOrigin = `${-gridGap / 2}px 50%`;
+        run.stage = stage;
+        run.hiddenPage = right;
+        run.oldVisibility = right.style.visibility;
+        right.style.visibility = 'hidden';
+        showcase!.append(stage);
+
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        if (run.cancelled || activeRun !== run || !canAnimate()) return;
+
+        const keyframes: Keyframe[] = [
+          { offset: 0, transform: 'rotateY(0deg) rotateZ(0deg) translateZ(0)', filter: 'drop-shadow(0 0 0 rgba(16,24,32,0))' },
+          { offset: .12, transform: 'rotateY(-12deg) rotateZ(.25deg) translateZ(12px)', filter: 'drop-shadow(-3px 4px 6px rgba(16,24,32,.14))' },
+          { offset: .38, transform: 'rotateY(-62deg) rotateZ(.65deg) translateZ(26px) scaleX(.985)', filter: 'drop-shadow(-10px 10px 13px rgba(16,24,32,.28))' },
+          { offset: .53, transform: 'rotateY(-108deg) rotateZ(.35deg) translateZ(25px) scaleX(.985)', filter: 'drop-shadow(-12px 12px 15px rgba(16,24,32,.3))' },
+          { offset: .82, transform: 'rotateY(-164deg) rotateZ(-.12deg) translateZ(10px)', filter: 'drop-shadow(-5px 6px 9px rgba(16,24,32,.18))' },
+          { offset: 1, transform: 'rotateY(-180deg) rotateZ(0deg) translateZ(0)', filter: 'drop-shadow(0 0 0 rgba(16,24,32,0))' },
+        ];
+        run.animations.push(sheet.animate(keyframes, { duration: 1900, easing: 'cubic-bezier(.62,.02,.36,.98)', fill: 'forwards' }));
+        run.animations.push(front.animate([
+          { offset: 0, opacity: 1 }, { offset: .49, opacity: 1 }, { offset: .501, opacity: 0 }, { offset: 1, opacity: 0 },
+        ], { duration: 1900, easing: 'linear', fill: 'forwards' }));
+        run.animations.push(back.animate([
+          { offset: 0, opacity: 0 }, { offset: .499, opacity: 0 }, { offset: .51, opacity: 1 }, { offset: 1, opacity: 1 },
+        ], { duration: 1900, easing: 'linear', fill: 'forwards' }));
+        const shadeFrames: Keyframe[] = [
+          { offset: 0, opacity: 0 }, { offset: .38, opacity: .62 }, { offset: .62, opacity: .48 }, { offset: 1, opacity: 0 },
+        ];
+        run.animations.push(frontShade.animate(shadeFrames, { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }));
+        run.animations.push(backShade.animate(shadeFrames, { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }));
+        const finished = await Promise.all(run.animations.map((animation) => animation.finished.then(() => true, () => false)));
+        if (finished.every(Boolean) && !run.cancelled && activeRun === run) {
+          run.trackPositions?.forEach(({ track, left: scrollLeft }) => {
+            if (Math.abs(track.scrollLeft - scrollLeft) > 1) track.scrollTo({ left: scrollLeft, behavior: 'instant' });
+          });
+          showcase!.insertBefore(right, left);
+        }
+      } finally {
+        cleanupRun(run);
+        if (activeRun === run) {
+          activeRun = undefined;
+          remaining = idleInterval;
+          resumeTimer();
+        }
+      }
+    }
+
+    function cleanupRun(run: FlipRun) {
+      if (run.cleaned) return;
+      run.cleaned = true;
+      run.trackPositions?.forEach(({ track, left, scrollBehavior, scrollSnapType, onScroll }) => {
+        track.scrollTo({ left, behavior: 'instant' });
+        track.removeEventListener('scroll', onScroll);
+        track.style.scrollBehavior = scrollBehavior;
+        track.style.scrollSnapType = scrollSnapType;
+      });
+      run.stage?.remove();
+      if (run.hiddenPage) run.hiddenPage.style.visibility = run.oldVisibility ?? '';
+      run.carousels?.forEach((carousel) => carousel.dispatchEvent(new CustomEvent('carousel:interaction-end')));
+    }
+
+    function cancelFlip() {
+      if (!activeRun) return;
+      const run = activeRun;
+      run.cancelled = true;
+      run.animations.forEach((animation) => animation.cancel());
+      if (run.animations.length === 0) {
+        cleanupRun(run);
+        if (activeRun === run) activeRun = undefined;
+        remaining = idleInterval;
+        resumeTimer();
+      }
+    }
+
+    function markInteraction() {
+      interactionUntil = Math.max(interactionUntil, Date.now() + 900);
+      stopTimer();
+      if (activeRun) cancelFlip();
+      if (interactionTimer !== undefined) window.clearTimeout(interactionTimer);
+      interactionTimer = window.setTimeout(() => {
+        interactionTimer = undefined;
+        resumeTimer();
+      }, 950);
+    }
+
+    function pointerEnter() {
+      stopTimer();
+      if (activeRun) cancelFlip();
+    }
+
+    function leaveInteraction() {
+      if (hasPointerOrFocus()) return;
+      resumeTimer();
+    }
+
+    for (const carousel of wideCarousels()) {
+      carousel.addEventListener('pointerenter', pointerEnter);
+      carousel.addEventListener('pointerleave', leaveInteraction);
+      carousel.addEventListener('focusin', pointerEnter);
+      carousel.addEventListener('focusout', leaveInteraction);
+      carousel.addEventListener('pointerdown', markInteraction, { passive: true });
+      carousel.addEventListener('click', markInteraction);
+      carousel.addEventListener('keydown', markInteraction);
+      carousel.addEventListener('wheel', markInteraction, { passive: true });
+      const track = carousel.querySelector<HTMLElement>('[data-track]');
+      track?.addEventListener('scroll', () => {
+        if (activeRun) {
+          const snapshot = activeRun.trackPositions?.find((item) => item.track === track);
+          if (snapshot && Math.abs(track.scrollLeft - snapshot.left) > 1) track.scrollTo({ left: snapshot.left, behavior: 'instant' });
+          return;
+        }
+        markInteraction();
+      }, { passive: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopTimer();
+      else resumeTimer();
+    });
+    desktop.addEventListener('change', () => {
+      if (!desktop.matches) {
+        stopTimer();
+        cancelFlip();
+      } else resumeTimer();
+    });
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        stopTimer();
+        cancelFlip();
+      } else resumeTimer();
+    });
+    if (canAnimate()) schedule(idleInterval);
+  }
+</script>
