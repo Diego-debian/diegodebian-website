@@ -1,0 +1,270 @@
+---
+import { catalogItems, catalogCategories, formatCop, type CatalogItem } from '../../data/catalog';
+import TechnicalDiagram from './TechnicalDiagram.astro';
+
+interface Props {
+  pageSize?: number;
+}
+
+const { pageSize = 8 } = Astro.props;
+
+function statusTagClass(item: CatalogItem): string {
+  if (item.availability === 'available') return 'tag-ok';
+  if (item.availability === 'made-to-order') return 'tag-enc';
+  return 'tag-ref';
+}
+---
+
+<div class="catalog-browser" data-catalog-browser data-page-size={pageSize}>
+  <div class="catalog-toolbar">
+    <div class="filters" role="group" aria-label="Filtrar catálogo por categoría">
+      <button type="button" data-cat-filter="all" aria-pressed="true">Todo ({catalogItems.length})</button>
+      {catalogCategories.map((cat) => {
+        const count = catalogItems.filter((item) => item.category === cat).length;
+        return (
+          <button type="button" data-cat-filter={cat} aria-pressed="false">
+            {cat} ({count})
+          </button>
+        );
+      })}
+    </div>
+    <p class="count" role="status" aria-live="polite" data-cat-count>
+      {catalogItems.length} referencias
+    </p>
+  </div>
+
+  <ul class="catalog-commerce" data-cat-grid>
+    {catalogItems.map((item) => (
+      <li
+        class="commerce-card"
+        data-cat-item
+        data-category={item.category}
+        data-availability={item.availability}
+      >
+        <a href={`/productos/${item.id}/`} aria-label={`${item.name}. ${item.availabilityLabel}. Ver ficha`}>
+          <span class="commerce-media">
+            {item.images?.[0] ? (
+              <img
+                src={item.images[0].src}
+                srcset={item.images[0].srcset}
+                sizes="(min-width: 960px) 280px, (min-width: 600px) 45vw, 90vw"
+                width={item.images[0].width}
+                height={item.images[0].height}
+                alt={item.images[0].alt}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : item.diagram ? (
+              <span
+                class="commerce-diagram"
+                style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}
+              >
+                <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
+              </span>
+            ) : null}
+          </span>
+          <span class="commerce-meta">
+            <span class={`tag ${statusTagClass(item)}`}>{item.availabilityLabel}</span>
+            <span class="commerce-sku">{item.sku}</span>
+          </span>
+          <span class="cat-name">{item.name}</span>
+          <span class="commerce-desc">{item.shortDescription}</span>
+          <span class="commerce-price">
+            {typeof item.priceCop === 'number' ? formatCop(item.priceCop) : item.priceNote}
+          </span>
+          <span class="commerce-cta">
+            {item.commercialActionLabel} <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <nav class="catalog-pagination" data-cat-pagination aria-label="Paginación del catálogo" hidden>
+    <span class="pagination-info" data-cat-page-info></span>
+    <div class="pagination-actions">
+      <button type="button" class="btn btn-secondary btn-sm" data-cat-prev>← Anterior</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat-next>Siguiente →</button>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
+  }
+  .catalog-toolbar .filters { margin-bottom: 0; }
+  .catalog-toolbar .count { margin: 0; font-size: .92rem; color: var(--text-soft); }
+
+  .catalog-commerce {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  @media (max-width: 1020px) {
+    .catalog-commerce { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .catalog-commerce { grid-template-columns: 1fr; }
+  }
+
+  .commerce-card { min-width: 0; }
+  .commerce-card[hidden] { display: none; }
+  .commerce-card a {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: var(--s3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color .15s, transform .12s;
+  }
+  .commerce-card a:hover { border-color: var(--text); transform: translateY(-1px); }
+
+  .commerce-media {
+    display: grid;
+    place-items: center;
+    height: 156px;
+    background: var(--bg);
+    border-radius: calc(var(--radius) * .75);
+    overflow: hidden;
+  }
+  .commerce-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .commerce-diagram {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--s2);
+  }
+  .commerce-diagram .dg { max-height: 132px; width: auto; }
+
+  .commerce-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .commerce-sku {
+    font-size: .75rem;
+    color: var(--steel-500);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .commerce-desc {
+    font-size: .88rem;
+    color: var(--text-soft);
+    line-height: 1.35;
+  }
+  .commerce-price {
+    margin-top: auto;
+    padding-top: 4px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--text);
+  }
+  .commerce-cta {
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--confirm);
+  }
+  .commerce-card a:hover .commerce-cta { color: var(--accent); }
+
+  .catalog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s4);
+    padding-top: var(--s3);
+    border-top: 1px solid var(--line);
+  }
+  .catalog-pagination[hidden] { display: none; }
+  .pagination-info { font-size: .9rem; color: var(--text-soft); }
+  .pagination-actions { display: flex; gap: var(--s2); }
+  .btn-sm { min-height: 36px; padding: 6px 12px; font-size: .88rem; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-catalog-browser]').forEach((root) => {
+    const pageSize = Number(root.dataset.pageSize || 8);
+    const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-cat-item]'));
+    const countEl = root.querySelector<HTMLElement>('[data-cat-count]');
+    const pagNav = root.querySelector<HTMLElement>('[data-cat-pagination]');
+    const pageInfo = root.querySelector<HTMLElement>('[data-cat-page-info]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-cat-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-cat-next]');
+
+    let activeCategory = 'all';
+    let currentPage = 1;
+
+    function update() {
+      const matching = items.filter(
+        (el) => activeCategory === 'all' || el.dataset.category === activeCategory
+      );
+      const totalPages = Math.max(1, Math.ceil(matching.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      const visibleSet = new Set(matching.slice(start, end));
+
+      items.forEach((el) => {
+        el.hidden = !visibleSet.has(el);
+      });
+
+      if (countEl) {
+        countEl.textContent = `${matching.length} ${matching.length === 1 ? 'referencia' : 'referencias'}`;
+      }
+      if (pagNav) {
+        pagNav.hidden = matching.length <= pageSize;
+      }
+      if (pageInfo) {
+        pageInfo.textContent = `Página ${currentPage} de ${totalPages} (${matching.length} productos)`;
+      }
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.catFilter || 'all';
+        currentPage = 1;
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        update();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        update();
+      }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      currentPage++;
+      update();
+    });
+
+    update();
+  });
+</script>

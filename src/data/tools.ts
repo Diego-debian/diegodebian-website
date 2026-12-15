@@ -1,0 +1,80 @@
+export interface ToolItem {
+  id: string;
+  name: string;
+  category: 'Diseño 3D' | 'Electrónica' | 'Software' | 'Utilidades';
+  statusLabel: string;
+  badgeKind: 'free' | 'beta';
+  formats: string;
+  shortDescription: string;
+  preview: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
+  href: string;
+  ctaLabel: string;
+  fabricateHref?: string;
+}
+
+export const tools: ToolItem[] = [
+  {
+    id: 'figure-studio',
+    name: 'Figure Studio',
+    category: 'Diseño 3D',
+    statusLabel: 'Diseño y descarga gratuitos',
+    badgeKind: 'free',
+    formats: 'STL · 3MF',
+    shortDescription:
+      'Convierte una imagen en una figura imprimible en 3D, personaliza colores y dimensiones y separa piezas si hace falta.',
+    preview: {
+      src: '/herramientas/figure-studio/editor/assets/hero.png',
+      width: 916,
+      height: 1200,
+      alt: 'Ilustración digital multicolor de ejemplo de Figure Studio',
+    },
+    href: '/herramientas/figure-studio/',
+    ctaLabel: 'Conocer Figure Studio',
+    fabricateHref: '/contacto/?tema=producto%3Acarcasa',
+  },
+  {
+    id: 'keychain-studio',
+    name: 'Keychain Studio',
+    category: 'Diseño 3D',
+    statusLabel: 'Aplicación interactiva · Beta',
+    badgeKind: 'beta',
+    formats: 'STL · 3MF',
+    shortDescription:
+      'Diseña un llavero con el texto, la forma y los colores que quieras. Personalizar y descargar el modelo es gratis y no requiere registro.',
+    preview: {
+      src: '/herramientas/keychain-studio/previews/keychain-diegodebian.png',
+      width: 1080,
+      height: 660,
+      alt: 'Render 3D de un llavero personalizado creado con Keychain Studio',
+    },
+    href: '/herramientas/keychain-studio/',
+    ctaLabel: 'Abrir diseñador',
+    fabricateHref: '/productos/llavero/',
+  },
+  {
+    id: 'christmas-studio',
+    name: 'Christmas Studio',
+    category: 'Diseño 3D',
+    statusLabel: 'Aplicación interactiva · Beta',
+    badgeKind: 'beta',
+    formats: 'STL · 3MF · ZIP',
+    shortDescription:
+      'Diseña un adorno navideño con tu nombre a partir de composiciones listas para personalizar. El diseño y la descarga son gratuitos.',
+    preview: {
+      src: '/herramientas/christmas-studio/previews/villa-navidad-diegodebian-render.png',
+      width: 1180,
+      height: 652,
+      alt: 'Render 3D de un adorno Villa navideña con el nombre diegodebian, generado por Christmas Studio',
+    },
+    href: '/herramientas/christmas-studio/',
+    ctaLabel: 'Conocer Christmas Studio',
+    fabricateHref: '/contacto/?tema=servicio%3Aimpresion-3d',
+  },
+];
+
+export const toolCategories = Array.from(new Set(tools.map((tool) => tool.category)));
