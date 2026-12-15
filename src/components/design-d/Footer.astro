@@ -1,46 +1,17 @@
-﻿---
-import { businessMode, contact, services } from '../../data/commercial';
 ---
-<footer class="foot">
+import { contact } from '../../data/commercial';
+---
+<footer class="site-foot">
   <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <a class="brand" href="/" aria-label="DiegoDebian, inicio">
-          <img class="logo" src="/brand/logo-horizontal-claro.png" alt="" width="600" height="130" />
-          <span class="brand-desc">Taller tecnológico</span>
-        </a>
-        <p>{businessMode}</p>
-      </div>
-      <nav aria-label="Líneas de servicio">
-        <h2><span class="foot-title">Servicios</span><button class="foot-toggle" type="button" aria-expanded="false" aria-controls="foot-servicios">Servicios</button></h2>
-        <ul id="foot-servicios">{services.map((service) => <li><a href={`/servicios/${service.id}/`}>{service.title}</a></li>)}</ul>
-      </nav>
-      <nav aria-label="Páginas">
-        <h2><span class="foot-title">Sitio</span><button class="foot-toggle" type="button" aria-expanded="false" aria-controls="foot-sitio">Sitio</button></h2>
-        <ul id="foot-sitio">
-          <li><a href="/">Inicio</a></li><li><a href="/productos/">Productos</a></li><li><a href="/herramientas/">Herramientas</a></li>
-          <li><a href="/nebula/">Nebula</a></li><li><a href="/perfil/">Perfil</a></li><li><a href="/contacto/">Contacto</a></li>
-        </ul>
-      </nav>
-      <div class="foot-contact">
-        <h2>Contacto</h2>
-        <ul>
-          <li><a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.whatsappDisplay}</a></li>
-          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-          <li><a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram {contact.instagramHandle}</a></li>
-        </ul>
-      </div>
-    </div>
+    <p>DiegoDebian · Taller tecnológico</p>
+    <nav aria-label="Información y contacto">
+      <ul>
+        <li><a href="/contacto/">Contacto</a></li>
+        <li><a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+        <li><a href="/condiciones/">Condiciones comerciales</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/condiciones/#empresa">Información empresarial</a></li>
+      </ul>
+    </nav>
   </div>
 </footer>
-<script>
-  // En móvil se pliegan las listas secundarias; sin JavaScript quedan abiertas.
-  const foot = document.querySelector('.foot');
-  foot?.querySelectorAll('.foot-toggle').forEach((button) => {
-    button.addEventListener('click', () => {
-      const open = button.closest('nav')?.classList.toggle('is-open') ?? false;
-      button.setAttribute('aria-expanded', String(open));
-    });
-  });
-  foot?.classList.add('foot--js');
-</script>

@@ -1,15 +1,41 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { services } from '../../data/commercial';
 import ServiceEntryCard from '../../components/design-d/ServiceEntryCard.astro';
-import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
 ---
 <BaseLayout title="Servicios — DiegoDebian" description="Cuatro líneas de trabajo: reparación, diseño e impresión 3D, soluciones digitales y formación.">
-  <div class="page-head"><div class="wrap"><h1>Servicios</h1><p class="lead">Cuatro formas de empezar. Elige la que describe mejor lo que necesitas.</p></div></div>
-  <div class="wrap">
-    <ul class="index service-index">
-      {services.map((service) => <ServiceEntryCard service={service} />)}
-    </ul>
+  <div class="wrap view" data-tabs>
+    <div class="view-head">
+      <h1>Servicios</h1>
+      <div class="tabs" data-tablist aria-label="Vistas de Servicios">
+        <button type="button" data-tab="lineas">Líneas de trabajo</button>
+        <button type="button" data-tab="proceso">Cómo se trabaja</button>
+      </div>
+    </div>
+    <section id="lineas" class="fill" aria-label="Líneas de trabajo">
+      <ul class="svc-grid">
+        {services.map((service) => <ServiceEntryCard service={service} />)}
+      </ul>
+      <p class="combine">¿Tu caso combina varias líneas? <a href="/contacto/">Cuéntamelo y preparo una cotización</a>.</p>
+    </section>
+    <section id="proceso" class="panel-body" aria-labelledby="how-title">
+      <h2 id="how-title">Cómo se trabaja</h2>
+      <ol class="steps steps-3">
+        <li><h3>Describes el caso</h3><p>Equipo, pieza, proceso o tema, con fotos o medidas si ayudan.</p></li>
+        <li><h3>Recibes una cotización</h3><p>El alcance y el valor se revisan antes de empezar.</p></li>
+        <li><h3>Apruebas y se hace</h3><p>El trabajo comienza cuando confirmas la propuesta.</p></li>
+      </ol>
+      <p><a class="btn btn-primary" href="/contacto/">Pedir cotización</a></p>
+    </section>
   </div>
-  <ClosingCTA title="¿Tu caso combina varias líneas?" />
 </BaseLayout>
+
+<style>
+  .fill :global(.svc-grid) { max-height: 600px; }
+  .combine { text-align: center; max-width: none; margin: 0; color: var(--text-soft); }
+</style>
+
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>

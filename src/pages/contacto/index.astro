@@ -1,8 +1,10 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactForm from '../../components/design-d/ContactForm.astro';
 ---
 <BaseLayout title="Contacto y cotización — DiegoDebian" description="Prepara una solicitud de cotización para reparación, fabricación digital, soluciones digitales o formación.">
-  <div class="page-head"><div class="wrap"><h1>Pedir cotización</h1><p class="lead">Completa los datos. Nada se envía hasta que revises y elijas cómo compartir el mensaje.</p></div></div>
-  <div class="wrap"><ContactForm /></div>
+  <div class="wrap view">
+    <div class="view-head"><h1>Pedir cotización</h1><p>Nada se envía hasta que revises y elijas cómo compartir el mensaje.</p></div>
+    <ContactForm />
+  </div>
 </BaseLayout>

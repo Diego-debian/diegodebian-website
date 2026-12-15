@@ -3,8 +3,19 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&detalle=${encodeURIComponent('Quiero solicitar una cotización de fabricación personalizada de un llavero.')}`;
 ---
 <BaseLayout title="Diseña tu llavero personalizado — DiegoDebian" description="Personaliza en 3D un llavero con tu nombre, elige forma y colores, y descarga STL o 3MF gratis.">
-  <main class="keychain-page">
-    <section class="keychain-hero" aria-labelledby="keychain-title">
+  <div class="keychain-page" data-tabs>
+    <div class="keychain-bar">
+      <div class="wrap view-head">
+        <nav class="crumbs" aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Keychain Studio</span></nav>
+        <div class="tabs" data-tablist aria-label="Vistas de Keychain Studio">
+          <button type="button" data-tab="presentacion">Presentación</button>
+          <button type="button" data-tab="como-funciona">Cómo funciona</button>
+          <button type="button" data-tab="fabricacion">Fabricación</button>
+          <button type="button" data-tab="ayuda">Ayuda</button>
+        </div>
+      </div>
+    </div>
+    <section class="keychain-hero" id="presentacion" aria-labelledby="keychain-title">
       <div class="keychain-hero-inner">
         <div class="keychain-copy">
           <p class="keychain-kicker"><span aria-hidden="true"></span> Keychain Studio · versión beta</p>
@@ -12,7 +23,6 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
           <p class="keychain-lead">Diseña en 3D, elige tus colores y convierte tus ideas en objetos reales.</p>
           <a class="keychain-primary" href="/herramientas/keychain-studio/editor/">Abrir diseñador <span aria-hidden="true">↗</span></a>
           <p class="keychain-free">Gratis <b>·</b> Sin registro <b>·</b> Descarga STL y 3MF</p>
-          <a class="keychain-quiet" href="#como-funciona">Conoce el proceso <span aria-hidden="true">↓</span></a>
         </div>
         <div class="keychain-showcase" aria-label="Vistas 3D generadas en Keychain Studio">
           <figure class="keychain-render keychain-render-main">
@@ -30,7 +40,6 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
           <p class="keychain-render-note">Renderizados del diseñador; no son fotografías de productos fabricados.</p>
         </div>
       </div>
-      <a class="keychain-scroll" href="#como-funciona" aria-label="Desplazarse a cómo funciona">⌄</a>
     </section>
 
     <section class="keychain-process" id="como-funciona" aria-labelledby="process-title">
@@ -46,7 +55,7 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
       <a class="keychain-secondary" href="/herramientas/keychain-studio/editor/">Empezar mi diseño <span aria-hidden="true">→</span></a>
     </section>
 
-    <section class="keychain-made" aria-labelledby="made-title">
+    <section class="keychain-made" id="fabricacion" aria-labelledby="made-title">
       <div class="keychain-made-mark" aria-hidden="true"><span>DD</span><i></i></div>
       <div>
         <p class="eyebrow">¿No tienes impresora 3D?</p>
@@ -56,7 +65,7 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
       <a class="keychain-primary keychain-primary-light" href={quoteHref}>Solicitar fabricación <span aria-hidden="true">↗</span></a>
     </section>
 
-    <section class="keychain-help" aria-labelledby="help-title">
+    <section class="keychain-help" id="ayuda" aria-labelledby="help-title">
       <div class="keychain-help-heading">
         <p class="eyebrow">Antes de descargar</p>
         <h2 id="help-title">Ayuda sobre los archivos</h2>
@@ -77,8 +86,13 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
       <p class="keychain-slicer-note">Algunas versiones de Flash Studio pueden advertir que el proyecto 3MF es de una versión anterior y cargar solo geometría. Antes de laminar, revisa Base, Texto, sus colores y las asignaciones de filamento.</p>
       <p class="keychain-beta-note">Keychain Studio está en beta. La vista 3D no garantiza resistencia, acabado físico ni compatibilidad universal con todas las impresoras.</p>
     </section>
-  </main>
+  </div>
 </BaseLayout>
+
+<script>
+  import { setupTabs } from '../../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>
 
 <style>
   .keychain-page { --ks-graphite: #101820; --ks-ivory: #F5F4EF; --ks-red: #E90045; --ks-cyan: #00C8E0; --ks-violet: #A020C0; color: var(--ks-graphite); }
@@ -163,4 +177,24 @@ const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&det
     .keychain-help-heading, .keychain-beta-note { grid-row: auto; grid-column: 1; }
   }
   @media (prefers-reduced-motion: reduce) { .keychain-primary, .keychain-secondary { transition: none; } }
+
+  /* Vista de una pantalla */
+  .keychain-page { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .keychain-bar { background: var(--ks-graphite); color: var(--ks-ivory); }
+  .keychain-bar .view-head { padding-block: 4px; }
+  .keychain-bar .crumbs a { color: var(--ks-cyan); min-height: 28px; }
+  .keychain-bar .tabs { border: 0; }
+  .keychain-hero { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 0; }
+  .keychain-hero-inner { flex: 1 0 auto; min-height: 0; padding-block: 1rem 1.75rem; }
+  .keychain-kicker { margin-bottom: .6rem; }
+  .keychain-copy h1 { font-size: clamp(2.1rem, min(5vw, 8dvh), 4.6rem); }
+  .keychain-lead { margin: .8rem 0 1rem; font-size: 1.1rem; }
+  .keychain-free { margin-top: .6rem; }
+  .keychain-showcase { align-self: stretch; min-height: 300px; max-height: 560px; margin-block: auto; }
+  .keychain-process, .keychain-made, .keychain-help { flex: 1 0 auto; padding-block: 1.25rem; align-content: center; }
+  .keychain-steps { margin-block: 1rem; }
+  @media (max-width: 850px) {
+    .keychain-showcase { min-height: 0; height: clamp(250px, 70vw, 420px); margin-block: 0; }
+  }
+  @media (min-width: 880px) { .keychain-bar .crumbs a { min-height: 28px; } }
 </style>

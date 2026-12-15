@@ -4,7 +4,7 @@ import { tools, toolCategories } from '../../data/tools';
 
 const showFilters = toolCategories.length > 1;
 const slug = (text: string) =>
-  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 <BaseLayout title="Herramientas digitales — DiegoDebian" description="Aplicaciones interactivas para diseñar llaveros, adornos y figuras 3D personalizadas.">
   <div class="wrap view" data-pager-root data-noun="herramienta">
@@ -12,56 +12,51 @@ const slug = (text: string) =>
       <h1>Herramientas digitales</h1>
       <p>Diseña en el navegador, descarga STL/3MF y, si quieres, pide la fabricación.</p>
     </div>
-      {showFilters && (
-        <div class="filters" role="group" aria-label="Filtrar herramientas por categoría">
-          <button type="button" data-filter="all" aria-pressed="true">Todas</button>
-          {toolCategories.map((cat) => (
-            <button type="button" data-filter={cat} data-slug={slug(cat)} aria-pressed="false">{cat}</button>
-          ))}
-        </div>
-      )}
-      <p class="sr-only" role="status" aria-live="polite" data-count>{tools.length} herramientas</p>
-
-      <ul class="tools-grid" data-grid>
-        {tools.map((tool, index) => (
-          <li class="tool-card" data-item data-group={tool.category}>
-            <a class="tool-preview" href={tool.href} aria-label={tool.ctaLabel}>
-              <img
-                src={tool.preview.src}
-                width={tool.preview.width}
-                height={tool.preview.height}
-                alt={tool.preview.alt}
-                loading={index < 3 ? 'eager' : 'lazy'}
-                decoding={index < 3 ? 'sync' : 'async'}
-              />
-            </a>
-            <div class="tool-copy">
-              <div class="tool-meta-row">
-                <p class="tool-status">{tool.statusLabel}</p>
-                <span class="tool-formats-badge">{tool.formats}</span>
-              </div>
-              <h3>{tool.name}</h3>
-              <p class="tool-desc">{tool.shortDescription}</p>
-              <div class="tool-actions">
-                <a class="btn btn-primary btn-sm" href={tool.href}>
-                  {tool.ctaLabel} <span aria-hidden="true">→</span>
-                </a>
-                {tool.fabricateHref && (
-                  <a class="btn btn-secondary btn-sm" href={tool.fabricateHref}>
-                    Solicitar fabricación
-                  </a>
-                )}
-              </div>
-            </div>
-          </li>
+    {showFilters && (
+      <div class="filters" role="group" aria-label="Filtrar herramientas por categoría">
+        <button type="button" data-filter="all" aria-pressed="true">Todas</button>
+        {toolCategories.map((cat) => (
+          <button type="button" data-filter={cat} data-slug={slug(cat)} aria-pressed="false">{cat}</button>
         ))}
-      </ul>
+      </div>
+    )}
+    <p class="sr-only" role="status" aria-live="polite" data-count>{tools.length} herramientas</p>
 
-      <nav class="pager" data-pager aria-label="Paginación de herramientas" hidden>
-        <button type="button" class="btn btn-secondary btn-sm" data-prev>← Anterior</button>
-        <span data-page-info></span>
-        <button type="button" class="btn btn-secondary btn-sm" data-next>Siguiente →</button>
-      </nav>
+    <ul class="tools-grid" data-grid>
+      {tools.map((tool, index) => (
+        <li class="tool-card" data-item data-group={tool.category}>
+          <a class="media tool-preview" href={tool.href} aria-label={tool.ctaLabel}>
+            <img
+              src={tool.preview.src}
+              width={tool.preview.width}
+              height={tool.preview.height}
+              alt={tool.preview.alt}
+              loading={index < 3 ? 'eager' : 'lazy'}
+            />
+          </a>
+          <div class="tool-copy">
+            <div class="tool-meta-row">
+              <p class="tool-status">{tool.statusLabel}</p>
+              <span class="tool-formats-badge">{tool.formats}</span>
+            </div>
+            <h3>{tool.name}</h3>
+            <p class="tool-desc">{tool.shortDescription}</p>
+            <div class="tool-actions">
+              <a class="btn btn-primary btn-sm" href={tool.href}>{tool.ctaLabel} <span aria-hidden="true">→</span></a>
+              {tool.fabricateHref && (
+                <a class="btn btn-secondary btn-sm" href={tool.fabricateHref}>Solicitar fabricación</a>
+              )}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <nav class="pager" data-pager aria-label="Paginación de herramientas" hidden>
+      <button type="button" class="btn btn-secondary btn-sm" data-prev>← Anterior</button>
+      <span data-page-info></span>
+      <button type="button" class="btn btn-secondary btn-sm" data-next>Siguiente →</button>
+    </nav>
   </div>
 </BaseLayout>
 
@@ -72,84 +67,31 @@ const slug = (text: string) =>
 
 <style>
   .tools-grid {
+    --card-min: 360px;
     list-style: none;
     padding: 0;
-    margin: 0;
+    flex: 1 1 0;
+    min-height: var(--card-min);
+    max-height: 640px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s4);
   }
-  @media (max-width: 960px) {
-    .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view .tools-grid { margin: 0; }
+  @media (max-width: 879px) {
+    .tools-grid { flex: none; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 620px) {
-    .tools-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 620px) { .tools-grid { grid-template-columns: 1fr; } }
 
-  .tool-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: var(--s3);
-    gap: var(--s3);
-    min-width: 0;
-  }
+  .tool-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--s3); gap: var(--s2); min-width: 0; }
   .tool-card:hover { border-color: var(--text); }
-
-  .tool-preview {
-    display: block;
-    overflow: hidden;
-    border-radius: calc(var(--radius) * .7);
-    background: var(--bg);
-    height: clamp(150px, calc(100dvh - 420px), 260px);
-  }
-  .tool-preview img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .tool-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-  }
-  .tool-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .tool-status {
-    margin: 0;
-    color: var(--crimson-700);
-    font-size: .78rem;
-    font-weight: 750;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  .tool-formats-badge {
-    font-size: .74rem;
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    color: var(--text-soft);
-    white-space: nowrap;
-  }
-  .tool-copy h3 { margin: 0; font-size: 1.18rem; }
-  .tool-desc {
-    margin: 0;
-    font-size: .92rem;
-    color: var(--text-soft);
-    line-height: 1.4;
-  }
-  .tool-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 6px;
-  }
+  .tool-preview { display: block; border-radius: var(--radius); background: var(--bg); }
+  @media (max-width: 879px) { .tool-preview { height: 170px; } }
+  .tool-copy { display: flex; flex-direction: column; gap: 4px; }
+  .tool-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
+  .view .tool-status { margin: 0; color: var(--crimson-700); font-size: .76rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+  .tool-formats-badge { font-size: .74rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-soft); }
+  .view .tool-copy h3 { margin: 0; }
+  .view .tool-desc { margin: 0; font-size: .92rem; color: var(--text-soft); line-height: 1.35; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
 </style>

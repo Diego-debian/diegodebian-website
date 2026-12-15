@@ -1,0 +1,82 @@
+/* Armazón común: encabezado compacto, contenido que ocupa el resto de la pantalla y pie de una franja.
+   Nada se recorta: si no cabe (pantalla baja, ampliación, móvil) la página se desplaza normalmente. */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; display: flex; flex-direction: column; }
+
+@media (min-width: 880px) {
+  .head-in { min-height: 56px; }
+  .logo { width: 156px; }
+  .head .brand { min-height: 44px; }
+  .head-cta { min-height: 40px; padding-block: 6px; }
+}
+@media (max-width: 879px) {
+  .nav { display: flex; justify-content: space-between; margin: 2px 0 0; }
+  .nav a { font-size: .92rem; min-height: 44px; padding: 0 2px; }
+}
+
+/* Pie */
+.site-foot { background: var(--surface); border-top: 1px solid var(--line); font-size: .9rem; }
+.site-foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s5); padding-block: 2px; }
+.site-foot p { margin: 0; color: var(--text-soft); }
+.site-foot ul { display: flex; flex-wrap: wrap; column-gap: var(--s5); list-style: none; margin: 0; padding: 0; }
+.site-foot a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text); }
+@media (max-width: 879px) { .site-foot a { min-height: 44px; } .site-foot ul { column-gap: var(--s4); } }
+
+/* Vista */
+.view { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s2); padding-block: var(--s2) var(--s3); }
+.view h1 { margin: 0; font-size: clamp(1.45rem, min(2.6vw, 4.6dvh), 2.3rem); }
+.view h2 { font-size: 1.2rem; margin-bottom: var(--s2); }
+.view h3 { font-size: 1.05rem; margin-bottom: var(--s1); }
+.view p, .view ul, .view ol { margin-bottom: var(--s2); }
+.view-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s5); }
+.view-head p { margin: 0; color: var(--text-soft); }
+.view .crumbs { font-size: .92rem; }
+.view .crumbs a { min-height: 28px; }
+@media (max-width: 879px) { .view .crumbs a { min-height: 44px; } }
+.fill { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s3); }
+.split { flex: 1 0 auto; display: grid; gap: var(--s5); }
+@media (min-width: 880px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); } }
+@media (max-width: 879px) { .split { align-content: start; } .split > .col-center { justify-content: flex-start; } }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.col-center { justify-content: center; }
+
+/* Imagen o diagrama que se adapta al espacio libre, sin recorte */
+.media { position: relative; flex: 1 1 0; min-height: 120px; margin: 0; }
+.media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.media > .diagram-host { position: absolute; inset: 0; }
+.media > .diagram-host > .dg { width: 100%; height: 100%; max-height: none; }
+@media (max-width: 879px) { .media { flex: none; height: min(62vw, 34dvh); min-height: 160px; } }
+.media-note { margin: var(--s1) 0 0; font-size: .875rem; color: var(--text-soft); text-align: center; max-width: none; }
+
+/* Controles */
+.view .filters { gap: 6px; }
+.view .filters button { min-height: 36px; padding: 4px 11px; font-size: .92rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 38px; padding: 5px 10px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font-weight: 600; font-size: .95rem; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+[data-tabs]:not(.is-ready) [data-tablist] { display: none; }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--s4); }
+.pager span { font-size: .95rem; color: var(--text-soft); }
+.btn-sm { min-height: 40px; padding: 6px 14px; font-size: .9rem; }
+.btn:disabled { opacity: .45; cursor: default; }
+@media (min-width: 880px) { .view .btn { min-height: 42px; padding-block: 7px; } .view .textlink { min-height: 32px; } }
+@media (max-width: 879px) { .view .filters button, .tabs button, .btn-sm { min-height: 44px; } }
+
+/* Listas compactas dentro de pestañas */
+.panel-body { padding-top: var(--s3); }
+.checks { list-style: none; padding: 0; }
+.checks li { position: relative; padding: 4px 0 4px var(--s5); border-bottom: 1px solid var(--line); line-height: 1.35; }
+.checks li::before { content: ''; position: absolute; left: 2px; top: .85em; width: 10px; height: 2px; background: var(--measure); }
+.numbered { padding-left: 1.3rem; }
+.numbered li { padding: 3px 0; line-height: 1.35; }
+
+/* Formularios compactos */
+.view .field { margin-bottom: var(--s2); min-width: 0; }
+.view .field label { margin-bottom: 2px; }
+.view .field input, .view .field select { min-height: 42px; padding-block: 6px; }
+.view .hint { margin-bottom: 2px; font-size: .92rem; }
+.view .model-query { gap: 0 var(--s4); }
+@media (min-width: 880px) { .view .model-query { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Texto legal: lectura natural */
+.legal { max-width: 70ch; }

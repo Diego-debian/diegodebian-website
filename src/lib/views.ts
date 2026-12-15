@@ -1,4 +1,4 @@
-// Vistas sin scroll largo: listado filtrable y paginado según el alto disponible, y pestañas.
+// Vistas sin scroll largo: listado filtrable y paginado según el espacio disponible, y pestañas.
 // Sin JavaScript se muestran todos los elementos y todos los paneles.
 
 export function setupPager(root: HTMLElement) {
@@ -27,17 +27,20 @@ export function setupPager(root: HTMLElement) {
     return items.filter((el) => value === 'all' || el.dataset.group === value);
   };
 
+  // La cuadrícula ocupa el espacio libre; de su alto salen las filas que caben.
   function pageSize(list: HTMLElement[]) {
-    if (window.innerWidth < 900 || !list.length) return 8;
+    grid!.style.gridTemplateRows = '';
+    if (window.innerWidth < 880 || !list.length) return 6;
+    // La barra del paginador se mide presente, para no contar su espacio como libre.
+    if (nav) nav.hidden = false;
     items.forEach((el) => (el.hidden = el !== list[0]));
     const style = getComputedStyle(grid!);
     const columns = style.gridTemplateColumns.split(' ').length;
     const gap = parseFloat(style.rowGap) || 0;
-    const height = list[0]?.offsetHeight || 1;
-    const top = grid!.getBoundingClientRect().top + window.scrollY;
-    const reserve = (nav ? 56 : 0) + 8;
-    const rows = Math.floor((window.innerHeight - top - reserve + gap) / (height + gap));
-    return columns * Math.min(3, Math.max(1, rows));
+    const card = parseFloat(style.getPropertyValue('--card-min')) || 250;
+    const rows = Math.min(3, Math.max(1, Math.floor((grid!.clientHeight + gap) / (card + gap))));
+    grid!.style.gridTemplateRows = `repeat(${rows}, minmax(min-content, 1fr))`;
+    return columns * rows;
   }
 
   function render(remember = true) {
@@ -89,7 +92,7 @@ export function setupPager(root: HTMLElement) {
   let timer = 0;
   window.addEventListener('resize', () => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => render(), 150);
+    timer = window.setTimeout(() => render(false), 120);
   });
   root.addEventListener('view:shown', () => render(false));
 
@@ -99,7 +102,7 @@ export function setupPager(root: HTMLElement) {
 }
 
 export function setupTabs(root: HTMLElement) {
-  const list = root.querySelector<HTMLElement>(':scope > * > [data-tablist], :scope > [data-tablist]');
+  const list = root.querySelector<HTMLElement>(':scope > [data-tablist], :scope > * > [data-tablist], :scope > * > * > [data-tablist]');
   if (!list) return;
   const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-tab]'));
   const panels = tabs.map((tab) => document.getElementById(tab.dataset.tab || ''));
@@ -132,10 +135,15 @@ export function setupTabs(root: HTMLElement) {
     });
   });
 
-  const fromHash = () => tabs.findIndex((tab) => tab.dataset.tab === location.hash.slice(1));
+  const indexOf = (hash: string) => tabs.findIndex((tab) => tab.dataset.tab === hash.slice(1));
   window.addEventListener('hashchange', () => {
-    if (fromHash() >= 0) select(fromHash());
+    if (indexOf(location.hash) >= 0) select(indexOf(location.hash));
+  });
+  // Un enlace a la pestaña actual de la URL no dispara hashchange: se atiende el clic.
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+    if (link && indexOf(link.hash) >= 0) select(indexOf(link.hash));
   });
   root.classList.add('is-ready');
-  select(Math.max(0, fromHash()));
+  select(Math.max(0, indexOf(location.hash)));
 }

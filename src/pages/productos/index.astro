@@ -21,19 +21,19 @@ const needs = [
       </div>
     </div>
 
-    <section id="catalogo" aria-label="Catálogo">
+    <section id="catalogo" class="fill catalog" aria-label="Catálogo">
       <CatalogBrowser />
       <p class="catalog-note">«Diseño digital» no es foto de una pieza impresa. Las imágenes de accesorios son ilustrativas, algunas con IA, y no confirman compatibilidad.</p>
     </section>
 
-    <section id="consulta" aria-labelledby="query-title">
+    <section id="consulta" class="panel-body" aria-labelledby="query-title">
       <h2 id="query-title">Consulta rápida para tu modelo</h2>
       <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
       <div class="narrow"><ModelQuery needs={needs} /></div>
       <p><a class="textlink" href="/servicios/reparacion/#repuestos">¿La pantalla ya está rota? Cotiza el repuesto <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <section id="envios" aria-labelledby="terms-title">
+    <section id="envios" class="panel-body legal" aria-labelledby="terms-title">
       <h2 id="terms-title">Envíos y condiciones</h2>
       <p>{deliveryTerms}</p>
       <p>Los diseños y las piezas por encargo se fabrican después de acordar tamaño, material y valor. Las imágenes marcadas «Diseño digital» son vistas del diseño, no fotografías de piezas impresas.</p>
@@ -44,8 +44,10 @@ const needs = [
 </BaseLayout>
 
 <style>
-  .narrow { max-width: 46rem; }
-  .catalog-note { max-width: none; margin: var(--s2) 0 0; text-align: center; font-size: .875rem; color: var(--text-soft); }
+  .narrow { max-width: 60rem; }
+  .catalog { gap: var(--s2); }
+  .catalog-note { max-width: none; text-align: center; font-size: .875rem; color: var(--text-soft); }
+  .view .catalog-note { margin: 0; }
 </style>
 
 <script>

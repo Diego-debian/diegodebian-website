@@ -1,98 +1,55 @@
-﻿---
+---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { services, nebula, profile } from '../data/commercial';
+import { services } from '../data/commercial';
 import ServiceEntryCard from '../components/design-d/ServiceEntryCard.astro';
-import QuickQuote from '../components/design-d/QuickQuote.astro';
-import ProductGroups from '../components/design-d/ProductGroups.astro';
-import NebulaViewer from '../components/design-d/NebulaViewer.astro';
-import ClosingCTA from '../components/design-d/ClosingCTA.astro';
 ---
 <BaseLayout title="DiegoDebian — taller tecnológico" description="Reparación, diseño e impresión 3D, soluciones digitales y formación técnica.">
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head">
-        <h1>Reparación, fabricación 3D, software y formación técnica</h1>
-        <p class="lead">Un desarrollador con formación en Física y Educación. Empieza por lo que necesitas.</p>
-      </div>
-      <ul class="lines" aria-label="Elige qué necesitas">
-        {services.map((service) => <ServiceEntryCard service={service} />)}
-      </ul>
+  <div class="wrap view home">
+    <div class="home-head">
+      <h1>Reparación, fabricación 3D, software y formación técnica</h1>
+      <p>Un desarrollador con formación en Física y Educación. Empieza por lo que necesitas.</p>
     </div>
-  </section>
-
-  <QuickQuote />
-
-  <section class="sec sec-alt home-tool" aria-labelledby="home-tool-title">
-    <div class="wrap home-tool-grid">
-      <a class="home-tool-preview" href="/herramientas/keychain-studio/" aria-label="Abrir Keychain Studio Beta">
-        <img src="/herramientas/keychain-studio/previews/keychain-diegodebian.png" width="1080" height="660" alt="Render 3D de un llavero DIEGODEBIAN diseñado en Keychain Studio" loading="lazy" decoding="async" />
+    <ul class="svc-grid" aria-label="Elige qué necesitas">
+      {services.map((service) => <ServiceEntryCard service={service} />)}
+    </ul>
+    <nav class="access" aria-label="Explorar el sitio">
+      <a href="/productos/">
+        <span class="thumbs" aria-hidden="true">
+          <img src="/images/disenos/jaguar-bebe-480.webp" width="56" height="56" alt="" />
+          <img src="/images/disenos/oso-anteojos-480.webp" width="56" height="56" alt="" />
+        </span>
+        <span><strong>Productos</strong><span>Llaveros, adornos y accesorios</span></span>
       </a>
-      <div>
-        <p class="eyebrow">Herramienta gratuita · Beta</p>
-        <h2 id="home-tool-title">Diseña un llavero con tu nombre</h2>
-        <p>Personaliza el texto, la forma y los colores en 3D. Descarga STL o 3MF y solicita fabricación por cotización si no tienes impresora.</p>
-        <a class="btn btn-primary" href="/herramientas/keychain-studio/">Abrir Keychain Studio <span aria-hidden="true">→</span></a>
-        <p class="home-tool-secondary">¿Buscas un adorno navideño? <a href="/herramientas/christmas-studio/">Diseña gratis con Christmas Studio Beta <span aria-hidden="true">→</span></a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="how-title">
-    <div class="wrap">
-      <h2 id="how-title">Cómo se trabaja</h2>
-      <ol class="steps steps-3">
-        <li><h3>Describes el caso</h3><p>Equipo, pieza, proceso o tema, con fotos o medidas si ayudan.</p></li>
-        <li><h3>Recibes una cotización</h3><p>El alcance y el valor se revisan antes de empezar.</p></li>
-        <li><h3>Apruebas y se hace</h3><p>El trabajo comienza cuando confirmas la propuesta.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="sec sec-alt" aria-labelledby="catalog-title">
-    <div class="wrap">
-      <h2 id="catalog-title">Productos y piezas</h2>
-      <p class="intro">Las fichas distinguen encargos de referencias ilustrativas. No se publican existencias ni precios sin confirmar.</p>
-      <ProductGroups />
-      <a class="btn btn-secondary" href="/productos/">Abrir el catálogo <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <section class="neb" aria-labelledby="home-nebula-title">
-    <div class="wrap neb-in">
-      <div>
-        <img class="neb-logo" src="/images/nebula-d/nebula-logo.jpg" width="72" height="72" alt="" loading="lazy" decoding="async" />
-        <h2 id="home-nebula-title">Nebula, software propio</h2>
-        <p class="lead">{nebula.summary}</p>
-        <p>Es un producto independiente de los servicios del taller.</p>
-        <a class="btn btn-ghost" href="/nebula/">Conocer Nebula <span aria-hidden="true">→</span></a>
-      </div>
-      <NebulaViewer />
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="profile-home-title">
-    <div class="wrap who">
-      <div>
-        <h2 id="profile-home-title">Quién hace el trabajo</h2>
-        <p class="statement">{profile.summary}</p>
-        <p>{profile.statement}</p>
-        <a class="btn btn-secondary" href="/perfil/">Ver perfil profesional <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="pending"><h3>Trayectoria</h3><p>Los detalles de instituciones, cargos y periodos se publicarán cuando estén confirmados.</p></div>
-    </div>
-  </section>
-
-  <ClosingCTA title="Cuéntame qué hay que resolver" />
+      <a href="/herramientas/">
+        <span class="thumbs" aria-hidden="true"><img class="wide" src="/herramientas/keychain-studio/previews/keychain-diegodebian.png" width="92" height="56" alt="" /></span>
+        <span><strong>Herramientas</strong><span>Diseña gratis y descarga STL o 3MF</span></span>
+      </a>
+      <a href="/servicios/">
+        <span><strong>Servicios</strong><span>Las cuatro líneas y cómo se trabaja</span></span>
+      </a>
+      <a href="/nebula/">
+        <span class="thumbs" aria-hidden="true"><img src="/images/nebula-d/nebula-logo.jpg" width="48" height="48" alt="" /></span>
+        <span><strong>Nebula</strong><span>Software propio para Android</span></span>
+      </a>
+    </nav>
+  </div>
 </BaseLayout>
 
 <style>
-  .home-tool-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
-  .home-tool-preview { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .home-tool-preview img { display: block; width: 100%; height: auto; }
-  .home-tool .eyebrow { color: var(--crimson-700); font-size: .82rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-  .home-tool h2 { max-width: 16ch; }
-  .home-tool-secondary { margin-top: 1rem; font-size: .92rem; }
-  .home-tool-secondary a { color: var(--text); font-weight: 650; text-underline-offset: .2em; }
-  .home-tool p:not(.eyebrow) { max-width: 56ch; color: var(--text-soft); }
-  @media (max-width: 700px) { .home-tool-grid { grid-template-columns: 1fr; } }
+  .home { justify-content: center; }
+  .home-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s1) var(--s6); }
+  .home-head h1 { max-width: 24ch; }
+  .home-head p { max-width: 40ch; margin: 0; color: var(--text-soft); }
+  .home :global(.svc-grid) { max-height: 520px; }
+  .access { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+  .access a { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--inverse); border-radius: var(--radius); color: var(--on-inverse); text-decoration: none; --focus: var(--green-300); }
+  .access a:hover { background: var(--inverse-alt); }
+  .access strong { display: block; font-family: var(--display); font-size: 1.05rem; }
+  .access span span { display: block; font-size: .88rem; line-height: 1.25; color: var(--on-inverse-soft); }
+  .thumbs { display: flex; flex: none; }
+  .thumbs img { width: 44px; height: 44px; object-fit: contain; border-radius: var(--radius); background: var(--ivory-50); }
+  .thumbs img + img { margin-left: -12px; }
+  .thumbs img.wide { width: 68px; }
+  @media (max-width: 1100px) { .thumbs { display: none; } }
+  @media (max-width: 879px) { .access { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .access a { min-height: 56px; } }
 </style>

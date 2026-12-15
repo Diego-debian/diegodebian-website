@@ -6,7 +6,7 @@ const slug = (text: string) =>
   text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 
-<div data-pager-root data-noun="referencia">
+<div class="fill browser" data-pager-root data-noun="referencia">
   <div class="filters" role="group" aria-label="Filtrar catálogo por categoría">
     <button type="button" data-filter="all" aria-pressed="true">Todo</button>
     {catalogCategories.map((cat) => (
@@ -24,7 +24,7 @@ const slug = (text: string) =>
               <img
                 src={item.images[0].src}
                 srcset={item.images[0].srcset}
-                sizes="(min-width: 900px) 230px, 45vw"
+                sizes="(min-width: 880px) 260px, 45vw"
                 width={item.images[0].width}
                 height={item.images[0].height}
                 alt={item.images[0].alt}
@@ -59,16 +59,21 @@ const slug = (text: string) =>
 </div>
 
 <style>
+  .browser { gap: var(--s2); }
   .catalog-commerce {
+    --card-min: 250px;
     list-style: none;
     padding: 0;
-    margin: var(--s3) 0 0;
+    flex: 1 1 0;
+    min-height: var(--card-min);
+    max-height: 1000px;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--s3);
   }
+  .view .catalog-commerce { margin: 0; }
   @media (max-width: 1099px) { .catalog-commerce { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 899px) { .catalog-commerce { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 879px) { .catalog-commerce { flex: none; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 339px) { .catalog-commerce { grid-template-columns: 1fr; } }
 
   .commerce-card { min-width: 0; }
@@ -88,12 +93,13 @@ const slug = (text: string) =>
   .commerce-media {
     position: relative;
     display: block;
-    height: clamp(150px, calc(100dvh - 400px), 250px);
+    flex: 1 1 0;
+    min-height: 110px;
     background: var(--bg);
     border-radius: var(--radius);
     overflow: hidden;
   }
-  @media (max-width: 899px) { .commerce-media { height: auto; aspect-ratio: 1; } }
+  @media (max-width: 879px) { .commerce-media { flex: none; aspect-ratio: 1; } }
   .commerce-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .commerce-diagram { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s2); }
   .commerce-diagram :global(.diagram-host) { width: 100%; height: 100%; min-height: 0; }

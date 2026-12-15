@@ -1,4 +1,4 @@
-﻿---
+---
 import { contact, products, services } from '../../data/commercial';
 const topics = [
   ...services.map((service) => ({ value: `servicio:${service.id}`, label: service.title, group: 'Servicios' })),
@@ -11,6 +11,7 @@ const topics = [
       <div class="error-summary" data-error-summary tabindex="-1" hidden>
         <h2>Revisa estos datos</h2><ul data-error-list></ul>
       </div>
+      <div class="field-row">
       <div class="field">
         <label for="quote-topic">Qué necesitas <span class="req">(obligatorio)</span></label>
         <select id="quote-topic" name="tema" required aria-describedby="quote-topic-error">
@@ -22,15 +23,16 @@ const topics = [
         <p class="field-error" id="quote-topic-error" data-field-error="tema" hidden></p>
       </div>
       <div class="field">
-        <label for="quote-detail">Describe el caso <span class="req">(obligatorio)</span></label>
-        <p class="hint" id="quote-detail-hint">Equipo o pieza, modelo, medidas, qué ocurre o qué quieres lograr.</p>
-        <textarea id="quote-detail" name="detalle" rows="5" required aria-describedby="quote-detail-hint quote-detail-error"></textarea>
-        <p class="field-error" id="quote-detail-error" data-field-error="detalle" hidden></p>
-      </div>
-      <div class="field">
         <label for="quote-name">Tu nombre <span class="req">(obligatorio)</span></label>
         <input id="quote-name" name="nombre" autocomplete="name" required aria-describedby="quote-name-error" />
         <p class="field-error" id="quote-name-error" data-field-error="nombre" hidden></p>
+      </div>
+      </div>
+      <div class="field">
+        <label for="quote-detail">Describe el caso <span class="req">(obligatorio)</span></label>
+        <p class="hint" id="quote-detail-hint">Equipo o pieza, modelo, medidas, qué ocurre o qué quieres lograr.</p>
+        <textarea id="quote-detail" name="detalle" rows="4" required aria-describedby="quote-detail-hint quote-detail-error"></textarea>
+        <p class="field-error" id="quote-detail-error" data-field-error="detalle" hidden></p>
       </div>
       <button class="btn btn-primary" type="submit">Preparar mensaje</button>
     </form>
@@ -42,6 +44,7 @@ const topics = [
         <button class="btn btn-primary" type="button" data-whatsapp data-message="">WhatsApp</button>
         <a class="btn btn-secondary" data-quote-email href={`mailto:${contact.email}`}>Enviar por correo</a>
         <button class="btn btn-quiet" type="button" data-copy-quote>Copiar mensaje</button>
+        <button class="btn btn-quiet" type="button" data-edit-quote>Volver a editar</button>
       </div>
       <p class="copy-status" role="status" aria-live="polite" data-quote-copy-status></p>
     </section>
@@ -107,7 +110,12 @@ const topics = [
       if (output) output.textContent = message;
       if (mail) mail.href = `mailto:diegodebian.online@gmail.com?subject=${encodeURIComponent('Solicitud de cotización')}&body=${encodeURIComponent(message)}`;
       if (whatsapp) whatsapp.dataset.message = message;
-      if (result) { result.hidden = false; result.focus(); }
+      if (result) { form.hidden = true; result.hidden = false; result.focus(); }
+    });
+    root?.querySelector('[data-edit-quote]')?.addEventListener('click', () => {
+      form.hidden = false;
+      if (result) result.hidden = true;
+      form.querySelector<HTMLElement>('#quote-detail')?.focus();
     });
     root?.querySelector<HTMLButtonElement>('[data-copy-quote]')?.addEventListener('click', async () => {
       const text = root.querySelector<HTMLElement>('[data-quote-message]')?.textContent || '';
@@ -124,3 +132,17 @@ const topics = [
   if (topic && topicValue && Array.from(topic.options).some((option) => option.value === topicValue)) topic.value = topicValue;
   if (detail && detailValue) detail.value = detailValue;
 </script>
+
+<style>
+  .contact { display: grid; gap: var(--s5); align-items: start; padding: 0; }
+  @media (min-width: 880px) { .contact { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); } }
+  .field-row { display: grid; gap: 0 var(--s4); }
+  @media (min-width: 600px) { .field-row { grid-template-columns: 1fr 1fr; } }
+  .contact .box { padding: var(--s3) var(--s4); }
+  .contact .box h2, .contact .box h3 { margin: var(--s2) 0 0; }
+  .contact .box p { margin: 0; }
+  .contact .box .textlink { min-height: 32px; overflow-wrap: anywhere; }
+  @media (max-width: 879px) { .contact .box .textlink { min-height: 44px; } }
+  .result { margin: 0; padding: var(--s4); }
+  .result .mensaje { max-height: none; }
+</style>

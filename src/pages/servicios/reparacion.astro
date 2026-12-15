@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
 import ModelQuery from '../../components/design-d/ModelQuery.astro';
 import NeedIcon from '../../components/design-d/NeedIcon.astro';
 import StaticDiagram from '../../components/design-d/StaticDiagram.astro';
@@ -14,97 +13,111 @@ const needs = [
   ...categories.map((category) => ({ value: category.id, label: category.title })),
   { value: 'repuestos', label: 'Pantalla o repuesto bajo pedido' },
 ];
+const cards = [
+  ...categories.map((category) => ({ id: category.id, title: category.need, pitch: category.pitch })),
+  { id: 'repuestos', title: 'Repuestos bajo pedido', pitch: 'Pantallas y componentes para tu referencia. Repuesto y mano de obra se cotizan por separado.' },
+];
 const thumbs = accessories.filter((item) => item.image).slice(0, 3);
 const tools = service.tools.map((tool) => tool.toLowerCase());
 const toolList = `${tools.slice(0, -1).join(', ')} y ${tools.at(-1)}`;
 ---
 <BaseLayout title="Reparación de celulares, computadores y electrónica — DiegoDebian" description="¿Tu celular, computador o placa falla? Revisión, cotización antes de decidir y repuestos bajo pedido.">
-  <div class="page-head service-head repair-hero">
-    <div class="wrap">
+  <div class="wrap view" data-tabs>
+    <div class="view-head">
       <nav class="crumbs" aria-label="Ruta"><a href="/servicios/">Servicios</a><span aria-current="page">{service.title}</span></nav>
-      <div class="service-top">
-        <div>
-          <h1>¿Tu equipo falla? Revisémoslo</h1>
-          <p class="lead">Reparación y mantenimiento de celulares, computadores y electrónica. Conoces el valor antes de decidir.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="#consulta">Cotizar mi equipo</a>
-            <button class="btn btn-secondary" type="button" data-whatsapp={topic}>Preguntar por WhatsApp</button>
-          </div>
-        </div>
-        <figure class="service-dg repair-art">
-          <StaticDiagram name="telefono" highlight="pantalla" label="Despiece ilustrativo de un teléfono: pantalla, batería, placa y tapa" />
-          <figcaption>Esquema ilustrativo.</figcaption>
-        </figure>
+      <div class="tabs" data-tablist aria-label="Vistas de Reparación">
+        <button type="button" data-tab="necesidad">Qué necesitas</button>
+        <button type="button" data-tab="consulta">Cotizar mi equipo</button>
+        <button type="button" data-tab="proceso">Cómo trabajamos</button>
+        <button type="button" data-tab="accesorios">Accesorios</button>
       </div>
     </div>
-  </div>
 
-  <section class="sec sec-tight" aria-labelledby="needs-title">
-    <div class="wrap">
-      <h2 id="needs-title">¿Qué necesitas resolver?</h2>
-      <ul class="need-cards">
-        {categories.map((category) => (
-          <li id={category.id}>
-            <a href="#consulta" data-need={category.id}>
-              <NeedIcon name={category.id} />
-              <span><h3>{category.need}</h3><span>{category.pitch}</span><span class="need-action">Cotizar <span aria-hidden="true">→</span></span></span>
-            </a>
-          </li>
-        ))}
-        <li id="repuestos">
-          <a href="#consulta" data-need="repuestos">
-            <NeedIcon name="repuestos" />
-            <span><h3>Repuestos bajo pedido</h3><span>Pantallas y componentes para tu referencia. Repuesto y mano de obra se cotizan por separado.</span><span class="need-action">Cotizar <span aria-hidden="true">→</span></span></span>
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="sec sec-alt sec-tight anchor" id="consulta" aria-labelledby="query-title">
-    <div class="wrap cols">
-      <div>
-        <h2 id="query-title">Cotiza con tu marca y modelo</h2>
-        <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
-        <ModelQuery needs={needs} askProblem />
-      </div>
-      <div class="box query-aside">
-        <h3>Antes de entregar tu equipo</h3>
-        <ul>
-          <li>Cuenta si hubo golpe, humedad o reparaciones anteriores.</li>
-          <li>Haz copia de tus datos, si el equipo lo permite.</li>
-          <li>La tecnología de pantalla y la calidad del repuesto dependen de tu referencia.</li>
+    <section id="necesidad" class="split hero" aria-labelledby="needs-title">
+      <div class="col col-center">
+        <h1 id="needs-title">¿Tu equipo falla? Revisémoslo</h1>
+        <p>Reparación y mantenimiento de celulares, computadores y electrónica. Conoces el valor antes de decidir.</p>
+        <ul class="needs">
+          {cards.map((card) => (
+            <li id={card.id}>
+              <a href="#consulta" data-need={card.id}>
+                <NeedIcon name={card.id} />
+                <span><strong>{card.title}</strong><span>{card.pitch}</span></span>
+              </a>
+            </li>
+          ))}
         </ul>
-        <h3>Entrega y envíos</h3>
-        <p>{deliveryTerms}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#consulta">Cotizar mi equipo</a>
+          <button class="btn btn-secondary" type="button" data-whatsapp={topic}>Preguntar por WhatsApp</button>
+        </div>
       </div>
-    </div>
-  </section>
+      <div class="col">
+        <figure class="media"><StaticDiagram name="telefono" highlight="pantalla" label="Despiece ilustrativo de un teléfono: pantalla, batería, placa y tapa" /></figure>
+        <p class="media-note">Esquema ilustrativo.</p>
+      </div>
+    </section>
 
-  <section class="sec sec-tight" aria-labelledby="process-title">
-    <div class="wrap">
+    <section id="consulta" class="panel-body" aria-labelledby="query-title">
+      <h2 id="query-title">Cotiza con tu marca y modelo</h2>
+      <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
+      <ModelQuery needs={needs} askProblem />
+    </section>
+
+    <section id="proceso" class="panel-body" aria-labelledby="process-title">
       <h2 id="process-title">Así trabajamos</h2>
       <ol class="flow">{service.steps.map((step) => <li>{step.title}</li>)}</ol>
-      <div class="cols trust">
-        <p>Revisamos con {toolList}.</p>
-        <div class="limit"><p>{service.limit}</p></div>
+      <div class="split">
+        <div class="col">
+          <h3>Antes de entregar tu equipo</h3>
+          <ul class="checks">
+            <li>Cuenta si hubo golpe, humedad o reparaciones anteriores.</li>
+            <li>Haz copia de tus datos, si el equipo lo permite.</li>
+            <li>La tecnología de pantalla y la calidad del repuesto dependen de tu referencia.</li>
+          </ul>
+        </div>
+        <div class="col">
+          <p>Revisamos con {toolList}.</p>
+          <div class="limit"><p>{service.limit}</p></div>
+          <h3>Entrega y envíos</h3>
+          <p>{deliveryTerms}</p>
+          <p><a href="/servicios/formacion/#explorar">Explora un celular por dentro</a></p>
+        </div>
       </div>
-      <p class="learn-link">¿Quieres entender cómo está hecho un celular? <a class="textlink" href="/servicios/formacion/#explorar">Explóralo en Aprender y experimentar <span aria-hidden="true">→</span></a></p>
-    </div>
-  </section>
+    </section>
 
-  <section class="sec sec-alt sec-tight anchor" id="accesorios" aria-labelledby="accessories-title">
-    <div class="wrap accessory-strip">
-      <ul aria-hidden="true">
-        {thumbs.map((item) => <li><img src={`/images/accesorios/${item.image!.slug}-400.webp`} width="400" height="400" alt="" loading="lazy" decoding="async" /></li>)}
+    <section id="accesorios" class="fill" aria-labelledby="accessories-title">
+      <h2 id="accessories-title">Protege también tu celular</h2>
+      <p>Fundas y protectores de pantalla: consulta para tu modelo.</p>
+      <ul class="strip" aria-hidden="true">
+        {thumbs.map((item) => <li class="media"><img src={`/images/accesorios/${item.image!.slug}-400.webp`} width="400" height="400" alt="" loading="lazy" decoding="async" /></li>)}
       </ul>
-      <div>
-        <h2 id="accessories-title">Protege también tu celular</h2>
-        <p>Fundas y protectores de pantalla: consulta para tu modelo. <span class="ai-tag">Imágenes generadas con IA.</span></p>
-        <a class="btn btn-secondary" href={accessoriesHref}>Ver accesorios <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <ClosingCTA title="Solicita una cotización para tu caso" topic={topic} />
+      <p class="media-note">Imágenes generadas con IA.</p>
+      <p><a class="btn btn-secondary" href={accessoriesHref}>Ver accesorios <span aria-hidden="true">→</span></a></p>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  @media (min-width: 880px) { .split.hero { grid-template-columns: minmax(0, 1.7fr) minmax(0, .7fr); } }
+  @media (min-width: 880px) and (max-width: 1199px) { .split.hero { grid-template-columns: minmax(0, 2.2fr) minmax(0, .6fr); } }
+  .needs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .view .needs { margin-bottom: var(--s2); }
+  .needs a { display: flex; gap: var(--s3); height: 100%; padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--text); border-radius: var(--radius); color: var(--text); text-decoration: none; line-height: 1.3; }
+  .needs a:hover { border-color: var(--text); }
+  .needs :global(.need-icon) { width: 34px; height: 34px; }
+  .needs strong, .needs span span { display: block; }
+  .needs span span { font-size: .9rem; color: var(--text-soft); }
+  .flow { margin-bottom: var(--s3); }
+  .view .flow { margin-bottom: var(--s1); }
+  .view .flow li { padding-top: var(--s2); }
+  .strip { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); flex: 1 1 0; min-height: 150px; max-height: 380px; }
+  .view .strip { margin: 0; }
+  .strip .media { height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  @media (max-width: 879px) { .needs { grid-template-columns: 1fr; } .strip { flex: none; height: 30vw; min-height: 100px; } }
+</style>
+
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>

@@ -1,15 +1,37 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { profile } from '../../data/commercial';
-import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
 ---
 <BaseLayout title="Perfil profesional — DiegoDebian" description="Perfil profesional de DiegoDebian, desarrollador de software con formación en Física y Educación.">
-  <div class="page-head"><div class="wrap"><h1>Perfil profesional</h1><p class="lead">{profile.summary}</p></div></div>
-  <section class="sec"><div class="wrap"><p class="statement">{profile.statement}</p></div></section>
-  <section class="sec sec-alt"><div class="wrap cols cols-even">
-    <div><h2>Formación</h2><p class="pending">{profile.education}</p></div>
-    <div><h2>Experiencia</h2><p class="pending">{profile.experience}</p></div>
-  </div></section>
-  <section class="sec"><div class="wrap"><h2>Libros y publicaciones</h2><p class="pending">{profile.publications}</p></div></section>
-  <ClosingCTA title="Conversemos sobre tu caso" />
+  <div class="wrap view profile">
+    <div class="split">
+      <div class="col col-center">
+        <h1>Perfil profesional</h1>
+        <p class="lead">{profile.summary}</p>
+        <p><a class="btn btn-primary" href="/contacto/">Conversemos sobre tu caso</a></p>
+      </div>
+      <div class="col col-center" data-tabs>
+        <div class="tabs" data-tablist aria-label="Secciones del perfil">
+          <button type="button" data-tab="enfoque">Enfoque</button>
+          <button type="button" data-tab="formacion">Formación</button>
+          <button type="button" data-tab="experiencia">Experiencia</button>
+          <button type="button" data-tab="publicaciones">Publicaciones</button>
+        </div>
+        <section id="enfoque" class="panel" aria-label="Enfoque"><p class="statement">{profile.statement}</p></section>
+        <section id="formacion" class="panel" aria-labelledby="t-formacion"><h2 id="t-formacion">Formación</h2><p class="pending">{profile.education}</p></section>
+        <section id="experiencia" class="panel" aria-labelledby="t-experiencia"><h2 id="t-experiencia">Experiencia</h2><p class="pending">{profile.experience}</p></section>
+        <section id="publicaciones" class="panel" aria-labelledby="t-publicaciones"><h2 id="t-publicaciones">Libros y publicaciones</h2><p class="pending">{profile.publications}</p></section>
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+
+<style>
+  .panel { padding-top: var(--s4); }
+  @media (min-width: 880px) { .is-ready .panel { min-height: 14rem; } }
+</style>
+
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>

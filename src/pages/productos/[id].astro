@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { catalogItems, formatCop, type CatalogItem } from '../../data/catalog';
-import { contact } from '../../data/commercial';
+import { contact, deliveryTerms } from '../../data/commercial';
 import TechnicalDiagram from '../../components/design-d/TechnicalDiagram.astro';
-import { deliveryTerms } from '../../data/commercial';
 
 export function getStaticPaths() {
   return catalogItems.map((item) => ({
@@ -41,50 +40,53 @@ const swatches = item.variants?.some((variant) => variant.colorVar);
 // La frase corta ya está arriba: la pestaña solo añade lo que no se ha dicho.
 const extraDescription = item.description.replace(item.shortDescription, '').trim();
 const hasDescription = Boolean(extraDescription || item.customizable?.helper);
+const note = item.digitalPreview
+  ? 'Vista digital del diseño; no es una fotografía de una pieza impresa.'
+  : item.group === 'Accesorios' && item.images?.[0]
+    ? 'Imagen ilustrativa, puede ser de IA. El modelo que muestra no confirma compatibilidad.'
+    : item.diagram
+      ? 'Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.'
+      : '';
 ---
 <BaseLayout title={`${item.name} — DiegoDebian`} description={`${item.shortDescription} ${item.availabilityLabel}.`}>
-  <div class="wrap pdp-view">
-    <nav class="crumbs" aria-label="Ruta">
-      <a href="/productos/">Productos</a>
-      <span aria-current="page">{item.name}</span>
-    </nav>
-
+  <div class="wrap view">
     <div class="pdp" data-pdp data-sku={item.sku} data-name={item.name} data-action={item.commercialActionLabel} data-wa-base={contact.whatsappUrl} data-form-topic={formTopic} data-form-subject={formSubject}>
       <div class="pdp-media">
-        <figure class="product-dg" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
-          {item.images?.[0] ? (
-            <img
-              src={item.images[0].src}
-              srcset={item.images[0].srcset}
-              sizes="(min-width: 880px) 520px, 95vw"
-              width={item.images[0].width}
-              height={item.images[0].height}
-              alt={item.images[0].alt}
-              data-main-image
-            />
-          ) : item.diagram ? (
-            <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
-          ) : null}
-        </figure>
-        {item.images && item.images.length > 1 && (
-          <div class="pdp-thumbs" role="group" aria-label="Imágenes del producto">
-            {item.images.map((image, index) => (
-              <button type="button" data-thumb data-src={image.src} data-srcset={image.srcset} data-alt={image.alt} aria-pressed={index === 0 ? 'true' : 'false'} aria-label={`Ver imagen ${index + 1}`}>
-                <img src={image.src} width="52" height="52" alt="" />
-              </button>
-            ))}
-          </div>
-        )}
-        {item.group === 'Accesorios' && item.images?.[0] && <p class="pdp-note">Imagen ilustrativa, puede estar generada o mejorada con IA. El modelo que muestra no confirma compatibilidad.</p>}
-        {item.digitalPreview && <p class="pdp-note">Vista digital del diseño; no es una fotografía de una pieza impresa.</p>}
-        {!item.images?.[0] && item.diagram && <p class="pdp-note">Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.</p>}
+        <div class="pdp-stage">
+          {item.images && item.images.length > 1 && (
+            <div class="pdp-thumbs" role="group" aria-label="Imágenes del producto">
+              {item.images.map((image, index) => (
+                <button type="button" data-thumb data-src={image.src} data-srcset={image.srcset} data-alt={image.alt} aria-pressed={index === 0 ? 'true' : 'false'} aria-label={`Ver imagen ${index + 1}`}>
+                  <img src={image.src} width="48" height="48" alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+          <figure class="media product-dg" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
+            {item.images?.[0] ? (
+              <img
+                src={item.images[0].src}
+                srcset={item.images[0].srcset}
+                sizes="(min-width: 880px) 520px, 95vw"
+                width={item.images[0].width}
+                height={item.images[0].height}
+                alt={item.images[0].alt}
+                data-main-image
+              />
+            ) : item.diagram ? (
+              <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
+            ) : null}
+          </figure>
+        </div>
+        {note && <p class="media-note">{note}</p>}
       </div>
 
       <div class="pdp-info">
-        <p class="pdp-badges">
+        <div class="pdp-badges">
+          <nav class="crumbs" aria-label="Ruta"><a href="/productos/">← Productos</a></nav>
           <span class={`tag ${statusClass}`}>{item.availabilityLabel}</span>
           <span class="pdp-sku">SKU: {item.sku}</span>
-        </p>
+        </div>
         <h1>{item.name}</h1>
         <p class="pdp-price">{price}</p>
         <p class="pdp-summary">{item.shortDescription}</p>
@@ -138,48 +140,48 @@ const hasDescription = Boolean(extraDescription || item.customizable?.helper);
             <a class="textlink" href={item.toolHref}>{item.toolCtaLabel || 'Abrir herramienta'}</a>
           )}
         </div>
+      </div>
 
-        <div class="pdp-tabs" data-tabs>
-          <div class="tabs" data-tablist aria-label="Información del producto">
-            {hasDescription && <button type="button" data-tab="descripcion">Descripción</button>}
-            <button type="button" data-tab="caracteristicas">Características</button>
-            <button type="button" data-tab="condiciones">Envíos y condiciones</button>
-            <button type="button" data-tab="relacionados">Relacionados</button>
+      <div class="pdp-tabs" data-tabs>
+        <div class="tabs" data-tablist aria-label="Información del producto">
+          {hasDescription && <button type="button" data-tab="descripcion">Descripción</button>}
+          <button type="button" data-tab="caracteristicas">Características</button>
+          <button type="button" data-tab="condiciones">Envíos y condiciones</button>
+          <button type="button" data-tab="relacionados">Relacionados</button>
+        </div>
+        {hasDescription && (
+          <div class="pdp-panel" id="descripcion">
+            {extraDescription && <p>{extraDescription}</p>}
+            {item.customizable?.helper && <p>{item.customizable.helper}</p>}
           </div>
-          {hasDescription && (
-            <div class="pdp-panel" id="descripcion">
-              {extraDescription && <p>{extraDescription}</p>}
-              {item.customizable?.helper && <p>{item.customizable.helper}</p>}
-            </div>
-          )}
-          <div class="pdp-panel" id="caracteristicas">
-            <table class="spec">
-              <caption class="sr-only">Características de {item.name}</caption>
-              <tbody>
-                <tr><th scope="row">Categoría</th><td>{item.category}</td></tr>
-                {item.material && <tr><th scope="row">Material</th><td>{item.material}</td></tr>}
-                {item.dimensions && <tr><th scope="row">Dimensiones</th><td>{item.dimensions}</td></tr>}
-                {item.quoteNeeds && item.quoteNeeds.length > 0 && <tr><th scope="row">Para cotizar</th><td>{item.quoteNeeds.join(' · ')}</td></tr>}
-              </tbody>
-            </table>
-          </div>
-          <div class="pdp-panel" id="condiciones">
-            <p>{statusMessage}</p>
-            {swatches && <p>El color solo orienta: los disponibles dependen de existencias por confirmar.</p>}
-            <p>{deliveryTerms}</p>
-          </div>
-          <div class="pdp-panel" id="relacionados">
-            <ul class="related-grid">
-              {related.map((other) => (
-                <li>
-                  <a href={`/productos/${other.id}/`}>
-                    {other.images?.[0] && <img src={other.images[0].src} width="48" height="48" alt="" loading="lazy" />}
-                    <span>{other.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+        )}
+        <div class="pdp-panel" id="caracteristicas">
+          <table class="spec">
+            <caption class="sr-only">Características de {item.name}</caption>
+            <tbody>
+              <tr><th scope="row">Categoría</th><td>{item.category}</td></tr>
+              {item.material && <tr><th scope="row">Material</th><td>{item.material}</td></tr>}
+              {item.dimensions && <tr><th scope="row">Dimensiones</th><td>{item.dimensions}</td></tr>}
+              {item.quoteNeeds && item.quoteNeeds.length > 0 && <tr><th scope="row">Para cotizar</th><td>{item.quoteNeeds.join(' · ')}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div class="pdp-panel" id="condiciones">
+          <p>{statusMessage}</p>
+          {swatches && <p>El color solo orienta: los disponibles dependen de existencias por confirmar.</p>}
+          <p>{deliveryTerms}</p>
+        </div>
+        <div class="pdp-panel" id="relacionados">
+          <ul class="related-grid">
+            {related.map((other) => (
+              <li>
+                <a href={`/productos/${other.id}/`}>
+                  {other.images?.[0] && <img src={other.images[0].src} width="44" height="44" alt="" loading="lazy" />}
+                  <span>{other.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
@@ -277,56 +279,63 @@ const hasDescription = Boolean(extraDescription || item.customizable?.helper);
 </script>
 
 <style>
-  .pdp-view { padding-bottom: var(--s5); }
-  .pdp { display: grid; gap: var(--s5); align-items: start; }
-  @media (min-width: 880px) { .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s6); } }
-  .pdp-media, .pdp-info { min-width: 0; }
-  /* Miniaturas al lado de la imagen para no empujar contenido fuera de la primera pantalla. */
-  .pdp-media:has(.pdp-thumbs) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s2); align-content: start; }
-  .pdp-media:has(.pdp-thumbs) .product-dg { grid-column: 2; grid-row: 1; }
-  .pdp-media .pdp-note { grid-column: 1 / -1; }
-  .product-dg {
-    position: relative;
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    height: clamp(280px, calc(100dvh - 190px), 540px);
+  /* Móvil: una columna. Escritorio: imagen | compra e información. Pantalla ancha: tres columnas. */
+  .pdp { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  @media (min-width: 880px) {
+    .pdp { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; grid-template-areas: 'media info' 'media tabs'; column-gap: var(--s6); }
+    .pdp-media { grid-area: media; }
+    .pdp-info { grid-area: info; }
+    .pdp-tabs { grid-area: tabs; }
   }
-  @media (max-width: 879px) { .product-dg { height: min(88vw, 40dvh); min-height: 240px; width: 100%; } }
-  .product-dg > img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; }
-  .product-dg :global(.diagram-host) { position: absolute; inset: 16px; }
-  .product-dg :global(.dg) { width: 100%; height: 100%; max-height: none; }
-  .pdp-thumbs { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: var(--s2); }
+  @media (min-width: 880px) and (max-width: 1199px) {
+    .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: 'media info' 'tabs info'; row-gap: var(--s2); }
+    .pdp .pdp-info { align-self: center; }
+    .pdp .pdp-stage { min-height: 170px; }
+  }
+  @media (min-width: 1200px) {
+    .pdp { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .9fr); grid-template-rows: 1fr; grid-template-areas: 'media info tabs'; column-gap: var(--s5); }
+    .pdp-info, .pdp-tabs { align-self: center; }
+    .pdp-tabs { border-left: 1px solid var(--line); padding-left: var(--s4); }
+  }
+  .pdp-media { display: flex; flex-direction: column; min-width: 0; max-height: 720px; }
+  .pdp-stage { flex: 1 1 0; display: flex; gap: var(--s2); min-height: 260px; }
+  .product-dg { flex: 1; height: auto; min-width: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .product-dg > img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
+  .product-dg > :global(.diagram-host) { inset: 16px; }
+  @media (max-width: 879px) {
+    .pdp-stage { flex: none; height: min(88vw, 40dvh); min-height: 240px; }
+    .product-dg { height: 100%; }
+  }
+  .pdp-thumbs { display: flex; flex-direction: column; gap: var(--s2); }
   .pdp-thumbs button { padding: 2px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
   .pdp-thumbs button[aria-pressed="true"] { border-color: var(--text); }
-  .pdp-note { margin: var(--s1) 0 0; font-size: .875rem; color: var(--text-soft); }
-  .pdp-info h1 { font-size: 1.75rem; margin-bottom: var(--s1); }
-  .pdp-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+  .pdp-info, .pdp-tabs { min-width: 0; }
+  .view .pdp-info h1 { margin-bottom: var(--s1); }
+  .pdp-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-bottom: var(--s1); }
   .pdp-sku { font-size: .82rem; color: var(--steel-500); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-  .pdp-price { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin-bottom: 0; }
-  .pdp-summary { color: var(--text-soft); margin-bottom: var(--s3); }
-  .swatches { gap: 10px; margin-bottom: var(--s3); }
-  .swatches legend { margin-bottom: var(--s2); }
-  .swatches label { width: 36px; height: 36px; }
-  .choices { display: flex; flex-wrap: wrap; gap: var(--s2); border: 0; padding: 0; margin: 0 0 var(--s3); }
+  .view .pdp-price { font-family: var(--display); font-weight: 700; font-size: 1.1rem; margin: 0; }
+  .view .pdp-summary { color: var(--text-soft); line-height: 1.35; margin-bottom: var(--s2); }
+  .swatches { gap: 10px; margin-bottom: var(--s2); }
+  .swatches legend { margin-bottom: var(--s1); }
+  .swatches label { width: 34px; height: 34px; }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s2); border: 0; padding: 0; margin: 0 0 var(--s2); }
   .choices legend { padding: 0; margin-bottom: var(--s1); }
   .choices label { position: relative; cursor: pointer; }
   .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .choices label > span { display: flex; align-items: center; min-height: 40px; padding: 4px 14px; background: var(--surface); border: 1.5px solid var(--field-border); border-radius: var(--radius); font-weight: 700; }
+  .choices label > span { display: flex; align-items: center; min-height: 38px; padding: 4px 14px; background: var(--surface); border: 1.5px solid var(--field-border); border-radius: var(--radius); font-weight: 700; }
   .choices input:checked + span { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
   .choices input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .pdp-order-controls { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s3); align-items: end; }
+  .pdp-order-controls { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s2); align-items: end; }
   .pdp-field label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 2px; }
-  .pdp-field input { width: 100%; min-height: 42px; padding: 6px 10px; border: 1.5px solid var(--field-border); border-radius: var(--radius); background: var(--surface); font-size: 1rem; }
-  .pdp-tabs { margin-top: var(--s4); }
-  .pdp-panel { padding-top: var(--s3); font-size: 1rem; }
-  .pdp-panel p { margin-bottom: var(--s2); }
-  @media (min-width: 880px) { .pdp-tabs:global(.is-ready) .pdp-panel { min-height: 9rem; } }
+  .pdp-field input { width: 100%; min-height: 40px; padding: 5px 10px; border: 1.5px solid var(--field-border); border-radius: var(--radius); background: var(--surface); font-size: 1rem; }
+  .pdp-info .actions { gap: var(--s2); }
+  .pdp-info .actions .btn { padding-inline: 14px; }
+  .pdp-panel { padding-top: var(--s2); font-size: .98rem; line-height: 1.4; }
   .spec { margin: 0; }
-  .spec th, .spec td { padding: 6px 10px 6px 0; }
-  .related-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
-  .related-grid a { display: flex; align-items: center; gap: var(--s2); height: 100%; min-height: 56px; padding: 4px var(--s2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; font-weight: 600; font-size: .95rem; line-height: 1.25; }
+  .spec th, .spec td { padding: 5px 8px 5px 0; }
+  .related-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .view .related-grid { margin: 0; }
+  .related-grid a { display: flex; align-items: center; gap: var(--s2); height: 100%; min-height: 50px; padding: 2px var(--s2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; line-height: 1.2; }
   .related-grid a:hover { border-color: var(--text); }
-  .related-grid img { width: 48px; height: 48px; object-fit: contain; }
+  .related-grid img { width: 40px; height: 40px; object-fit: contain; }
 </style>

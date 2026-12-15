@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { contact, deliveryTerms, profile } from '../../data/commercial';
+import { accessoriesImageNote } from '../../data/accessories';
+---
+<BaseLayout title="Condiciones comerciales e información — DiegoDebian" description="Cómo se cotiza, entregas, imágenes del catálogo y datos de contacto de DiegoDebian.">
+  <div class="wrap view" data-tabs>
+    <div class="view-head">
+      <h1>Condiciones e información</h1>
+      <div class="tabs" data-tablist aria-label="Secciones">
+        <button type="button" data-tab="comerciales">Condiciones comerciales</button>
+        <button type="button" data-tab="empresa">Información empresarial</button>
+      </div>
+    </div>
+    <section id="comerciales" class="panel-body legal" aria-labelledby="terms-title">
+      <h2 id="terms-title">Condiciones comerciales</h2>
+      <ul class="checks">
+        <li>Atención coordinada por mensaje.</li>
+        <li>El alcance y el valor se revisan antes de empezar; el trabajo comienza cuando confirmas la propuesta.</li>
+        <li>{deliveryTerms}</li>
+        <li>No se publican existencias ni precios sin confirmar.</li>
+        <li>Las imágenes marcadas «Diseño digital» no son fotografías de piezas impresas.</li>
+        <li>{accessoriesImageNote}</li>
+      </ul>
+    </section>
+    <section id="empresa" class="panel-body legal" aria-labelledby="company-title">
+      <h2 id="company-title">Información empresarial</h2>
+      <p>{profile.summary}</p>
+      <ul class="checks">
+        <li>WhatsApp: <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{contact.whatsappDisplay}</a></li>
+        <li>Correo: <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li>Instagram: <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">{contact.instagramHandle}</a></li>
+      </ul>
+      <p><a class="textlink" href="/perfil/">Ver perfil profesional <span aria-hidden="true">→</span></a></p>
+    </section>
+  </div>
+</BaseLayout>
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>
