@@ -1,41 +1,207 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { services } from '../../data/commercial';
-import ServiceEntryCard from '../../components/design-d/ServiceEntryCard.astro';
+import ServiceIcon from '../../components/design-d/ServiceIcon.astro';
+import { contact, services, type ServiceId } from '../../data/commercial';
+
+const serviceVisuals: Record<ServiceId, { description: string; image: string; alt: string; width: number; height: number }> = {
+  reparacion: {
+    description: 'Reparación y mantenimiento de tus equipos.',
+    image: '/images/services/reparacion.webp',
+    alt: 'Celular, destornillador, pinzas y componentes sobre una mesa de reparación',
+    width: 309,
+    height: 248,
+  },
+  'impresion-3d': {
+    description: 'Diseño e impresión 3D de piezas y proyectos.',
+    image: '/images/services/impresion-3d.webp',
+    alt: 'Impresora 3D fabricando una pieza roja junto a filamento y herramientas',
+    width: 310,
+    height: 248,
+  },
+  software: {
+    description: 'Software, automatización e IA a la medida.',
+    image: '/images/services/software.webp',
+    alt: 'Portátil con código y herramientas de software junto a un chip de inteligencia artificial',
+    width: 324,
+    height: 248,
+  },
+  formacion: {
+    description: 'Clases y formación tecnológica con proyectos reales.',
+    image: '/images/services/formacion.webp',
+    alt: 'Tableta con un diagrama electrónico, libros y un circuito de práctica',
+    width: 329,
+    height: 248,
+  },
+};
+
+const process = [
+  { title: '1. Cuéntame tu caso', detail: 'Explícame tu idea, necesidad o equipo.' },
+  { title: '2. Te cotizo', detail: 'Definimos la mejor solución y el costo.' },
+  { title: '3. Lo realizamos', detail: 'Trabajo, pruebas y entrega.' },
+];
 ---
-<BaseLayout title="Servicios — DiegoDebian" description="Cuatro líneas de trabajo: reparación, diseño e impresión 3D, soluciones digitales y formación.">
-  <div class="wrap view" data-tabs>
-    <div class="view-head">
+
+<BaseLayout title="Servicios — DiegoDebian" description="Reparación, fabricación 3D, soluciones digitales y formación tecnológica, con atención personalizada en un solo lugar.">
+  <div class="wrap view service-page">
+    <header class="service-intro">
       <h1>Servicios</h1>
-      <div class="tabs" data-tablist aria-label="Vistas de Servicios">
-        <button type="button" data-tab="lineas">Líneas de trabajo</button>
-        <button type="button" data-tab="proceso">Cómo se trabaja</button>
+      <p>Reparación, fabricación 3D, soluciones digitales y formación tecnológica, con atención personalizada en un solo lugar.</p>
+    </header>
+
+    <ul class="service-cards" aria-label="Servicios DiegoDebian">
+      {services.map((service) => {
+        const visual = serviceVisuals[service.id];
+        return (
+          <li class="service-card">
+            <a class="service-card-link" href={`/servicios/${service.id}/`} aria-label={`${service.need}: ${service.title}`}>
+              <span class="service-art">
+                <img src={visual.image} width={visual.width} height={visual.height} alt={visual.alt} decoding="async" />
+              </span>
+              <span class="service-copy">
+                <span class="service-title">
+                  <ServiceIcon id={service.id} />
+                  <span>{service.need}</span>
+                </span>
+                <span class="service-description">{visual.description}</span>
+                <span class="service-action">Ver servicio <span aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <section class="service-process" aria-labelledby="process-title">
+      <div class="process-intro">
+        <h2 id="process-title">Cómo se trabaja</h2>
+        <p>Un proceso simple y claro, de principio a fin.</p>
       </div>
-    </div>
-    <section id="lineas" class="fill" aria-label="Líneas de trabajo">
-      <ul class="svc-grid">
-        {services.map((service) => <ServiceEntryCard service={service} />)}
-      </ul>
-      <p class="combine">¿Tu caso combina varias líneas? <a href="/contacto/">Cuéntamelo y preparo una cotización</a>.</p>
-    </section>
-    <section id="proceso" class="panel-body" aria-labelledby="how-title">
-      <h2 id="how-title">Cómo se trabaja</h2>
-      <ol class="steps steps-3">
-        <li><h3>Describes el caso</h3><p>Equipo, pieza, proceso o tema, con fotos o medidas si ayudan.</p></li>
-        <li><h3>Recibes una cotización</h3><p>El alcance y el valor se revisan antes de empezar.</p></li>
-        <li><h3>Apruebas y se hace</h3><p>El trabajo comienza cuando confirmas la propuesta.</p></li>
+      <ol>
+        {process.map((step, index) => (
+          <li>
+            <span class="process-icon" aria-hidden="true">
+              {index === 0 ? (
+                <svg viewBox="0 0 48 48"><path d="M8 10h32v22H23l-9 7v-7H8z" /><circle cx="17" cy="21" r="1.5" /><circle cx="24" cy="21" r="1.5" /><circle cx="31" cy="21" r="1.5" /></svg>
+              ) : index === 1 ? (
+                <svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z" /><path d="M30 5v9h8M18 22h14M18 29h14M18 36h10" /></svg>
+              ) : (
+                <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" /><path d="m14 24 7 7 14-15" /></svg>
+              )}
+            </span>
+            <span class="process-copy"><strong>{step.title}</strong><span>{step.detail}</span></span>
+          </li>
+        ))}
       </ol>
-      <p><a class="btn btn-primary" href="/contacto/">Pedir cotización</a></p>
     </section>
+
+    <aside class="service-banner" aria-label="Cotización de servicios">
+      <span class="banner-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="44" height="34" rx="3" /><path d="M5 50h54l-5 6H10zM24 20l-7 7 7 7M40 20l7 7-7 7M36 18l-8 18" /></svg></span>
+      <div class="banner-heading"><span>Servicios DiegoDebian</span><strong>Atención coordinada y <em>soluciones a tu medida</em></strong></div>
+      <p>Cuéntame tu proyecto o problema y te propongo la mejor alternativa.</p>
+      <div class="banner-actions">
+        <a class="banner-cta" href="/contacto/">Pedir cotización <span aria-hidden="true">→</span></a>
+        <a class="banner-whatsapp" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">También por WhatsApp</a>
+      </div>
+    </aside>
   </div>
 </BaseLayout>
 
 <style>
-  .fill :global(.svc-grid) { max-height: 600px; }
-  .combine { text-align: center; max-width: none; margin: 0; color: var(--text-soft); }
-</style>
+  .service-page { width: min(100%, 1440px); min-height: 0; flex: 1 0 auto; gap: clamp(6px, 1.15dvh, 12px); padding-block: clamp(6px, 1.2dvh, 12px); }
+  .service-intro { display: grid; grid-template-columns: minmax(250px, .55fr) minmax(0, 1fr); align-items: center; gap: clamp(18px, 3vw, 42px); }
+  .view .service-intro h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.5rem); line-height: 1; }
+  .service-intro p { max-width: 60ch; margin: 0; padding-left: clamp(16px, 2.5vw, 42px); border-left: 2px solid var(--accent); color: var(--text-soft); font-size: clamp(1rem, 1.5vw, 1.35rem); line-height: 1.35; }
 
-<script>
-  import { setupTabs } from '../../lib/views';
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
-</script>
+  .service-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; }
+  .service-card { display: flex; min-width: 0; min-height: 0; }
+  .service-card-link { display: flex; flex: 1; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+  .service-card-link:hover { border-color: var(--accent); }
+  .service-art { display: grid; height: clamp(160px, 25dvh, 240px); min-height: 0; flex: 0 0 auto; overflow: hidden; place-items: center; padding: 2px 6px 0; border-bottom: 1px solid var(--line); }
+  .service-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .service-copy { display: flex; flex: 1; min-height: 0; flex-direction: column; padding: clamp(8px, 1.1vw, 16px); }
+  .service-title { display: flex; min-height: 34px; align-items: center; gap: 8px; font-family: var(--display); font-size: clamp(.96rem, 1.3vw, 1.2rem); font-weight: 750; line-height: 1.15; }
+  .service-title :global(.svc-icon) { width: clamp(28px, 2.5vw, 40px); height: clamp(28px, 2.5vw, 40px); }
+  .service-description { margin: 3px 0 6px; color: var(--text-soft); font-size: clamp(.84rem, 1.05vw, 1rem); line-height: 1.35; }
+  .service-action { display: flex; min-height: clamp(36px, 4dvh, 44px); align-items: center; justify-content: center; gap: 8px; margin: auto auto 0; padding: 6px clamp(12px, 1.6vw, 24px); border-radius: 7px; background: var(--action); color: var(--on-action); font-family: var(--display); font-size: clamp(.9rem, 1.1vw, 1.05rem); font-weight: 700; white-space: nowrap; }
+  .service-card-link:hover .service-action { background: var(--action-hover); }
+
+  .service-process { display: grid; grid-template-columns: minmax(245px, .9fr) minmax(0, 2.7fr); align-items: center; gap: clamp(10px, 1.5vw, 22px); }
+  .process-intro h2 { margin: 0 0 3px; font-family: var(--display); font-size: clamp(1.35rem, 2.25vw, 2rem); line-height: 1.1; }
+  .process-intro p { margin: 0; padding-left: 12px; border-left: 2px solid var(--accent); color: var(--text-soft); font-size: clamp(.82rem, 1vw, .95rem); line-height: 1.3; }
+  .service-process ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: clamp(8px, 1vw, 14px); margin: 0; padding: 0; list-style: none; }
+  .service-process li { display: flex; min-width: 0; min-height: clamp(52px, 8dvh, 72px); align-items: center; gap: clamp(6px, .8vw, 12px); padding: 6px clamp(8px, 1.2vw, 16px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .process-icon { flex: 0 0 clamp(30px, 3.2vw, 44px); color: var(--text); }
+  .process-icon svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .process-copy { display: grid; min-width: 0; gap: 2px; line-height: 1.2; }
+  .process-copy strong { font-family: var(--display); font-size: clamp(.82rem, 1.05vw, 1rem); }
+  .process-copy span { color: var(--text-soft); font-size: clamp(.72rem, .88vw, .85rem); }
+
+  .service-banner { display: grid; grid-template-columns: auto minmax(250px, 1.8fr) minmax(170px, .8fr) auto; align-items: center; gap: clamp(10px, 1.5vw, 22px); min-height: clamp(64px, 11dvh, 106px); padding: 8px clamp(14px, 2.5vw, 36px); border-radius: 14px; background: var(--inverse); color: var(--on-inverse); }
+  .banner-icon { width: clamp(40px, 5vw, 64px); color: var(--accent); }
+  .banner-icon svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .banner-heading { display: grid; gap: 2px; }
+  .banner-heading > span { color: var(--on-inverse-soft); font-family: var(--display); font-size: clamp(.68rem, .9vw, .84rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .banner-heading strong { font-family: var(--display); font-size: clamp(1rem, 1.65vw, 1.5rem); line-height: 1.15; }
+  .banner-heading em { color: var(--accent); font-style: normal; }
+  .service-banner > p { margin: 0; padding-left: clamp(10px, 1.8vw, 24px); border-left: 1px solid var(--graphite-600); color: var(--on-inverse-soft); font-size: clamp(.78rem, 1vw, .95rem); line-height: 1.35; }
+  .banner-actions { display: grid; justify-items: center; gap: 4px; }
+  .banner-cta { display: inline-flex; min-height: clamp(40px, 5.5dvh, 50px); align-items: center; justify-content: center; gap: 8px; padding: 7px clamp(14px, 2vw, 28px); border-radius: 999px; background: var(--action); color: var(--on-action); font-family: var(--display); font-weight: 750; text-decoration: none; white-space: nowrap; }
+  .banner-cta:hover { background: var(--action-hover); }
+  .banner-whatsapp { color: var(--on-inverse); font-size: .82rem; text-decoration: none; }
+  .banner-whatsapp:hover { text-decoration: underline; }
+
+  @media (min-width: 880px) and (max-height: 640px) {
+    .service-page { gap: 6px; padding-block: 6px; }
+    .service-intro { grid-template-columns: minmax(210px, .55fr) minmax(0, 1fr); }
+    .view .service-intro h1 { font-size: clamp(2rem, 3.5vw, 2.8rem); }
+    .service-art { height: clamp(128px, 22dvh, 145px); }
+    .service-copy { padding: 5px 10px; }
+    .service-title { min-height: 30px; }
+    .service-description { margin-block: 2px 4px; font-size: .85rem; }
+    .service-action { min-height: 36px; }
+    .service-process { grid-template-columns: minmax(220px, .85fr) minmax(0, 2.7fr); }
+    .service-process li { min-height: 50px; }
+    .service-banner { min-height: 62px; }
+    .banner-cta { min-height: 38px; }
+  }
+
+  @media (max-width: 879px) {
+    .service-page { width: 100%; gap: 14px; padding-block: 14px 20px; }
+    .service-intro { grid-template-columns: 1fr; gap: 8px; }
+    .view .service-intro h1 { font-size: clamp(2rem, 8vw, 2.8rem); }
+    .service-intro p { padding-left: 12px; font-size: 1rem; }
+    .service-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .service-card-link { border-radius: 10px; }
+    .service-art { height: auto; aspect-ratio: 1.25; padding: 4px; }
+    .service-art img { height: 100%; }
+    .service-copy { padding: 8px; }
+    .service-title { min-height: 42px; align-items: flex-start; gap: 6px; font-size: clamp(.92rem, 3.8vw, 1.08rem); }
+    .service-title :global(.svc-icon) { width: 28px; height: 28px; }
+    .service-description { flex: 1; margin: 3px 0 8px; font-size: clamp(.82rem, 3.25vw, .94rem); }
+    .service-action { width: 100%; min-height: 44px; margin: auto 0 0; padding-inline: 5px; font-size: clamp(.84rem, 3.4vw, .98rem); }
+    .service-process { grid-template-columns: 1fr; gap: 10px; }
+    .process-intro h2 { font-size: 1.65rem; }
+    .process-intro p { font-size: .92rem; }
+    .service-process ol { grid-template-columns: 1fr; gap: 8px; }
+    .service-process li { min-height: 62px; padding: 8px 12px; }
+    .process-icon { flex-basis: 36px; }
+    .process-copy strong { font-size: 1rem; }
+    .process-copy span { font-size: .88rem; }
+    .service-banner { grid-template-columns: auto 1fr; gap: 10px 12px; min-height: 0; padding: 14px; border-radius: 12px; }
+    .banner-icon { width: 42px; }
+    .banner-heading > span { font-size: .72rem; }
+    .banner-heading strong { font-size: 1.08rem; }
+    .service-banner > p { grid-column: 1 / -1; padding: 0; border: 0; font-size: .9rem; }
+    .banner-actions { grid-column: 1 / -1; grid-template-columns: 1fr auto; justify-items: stretch; align-items: center; gap: 8px; }
+    .banner-cta { min-height: 46px; }
+    .banner-whatsapp { text-align: center; }
+  }
+
+  @media (max-width: 380px) {
+    .service-cards { gap: 8px; }
+    .service-copy { padding: 6px; }
+    .service-title { min-height: 48px; font-size: .88rem; }
+    .service-title :global(.svc-icon) { width: 24px; height: 24px; }
+    .service-description { font-size: .8rem; }
+  }
+</style>
