@@ -1,5 +1,6 @@
 import { accessories } from './accessories';
 import { products } from './commercial';
+import { designs } from './designs';
 import type { DiagramName } from '../lib/design-d/diagramas.js';
 
 export type CommercialAction = 'comprar' | 'fabricar' | 'cotizar';
@@ -7,7 +8,7 @@ export type CatalogAvailability = 'available' | 'made-to-order' | 'example';
 
 export interface CatalogImage {
   src: string;
-  srcset?: string;
+  srcset?: string | undefined;
   width: number;
   height: number;
   alt: string;
@@ -16,7 +17,7 @@ export interface CatalogImage {
 export interface CatalogVariant {
   id: string;
   label: string;
-  colorVar?: string;
+  colorVar?: string | undefined;
 }
 
 export interface CatalogItem {
@@ -24,29 +25,34 @@ export interface CatalogItem {
   sku: string;
   name: string;
   category: string;
-  images?: CatalogImage[];
-  diagram?: DiagramName;
-  tint?: { top: string; side: string };
+  /** Etiqueta del filtro del catálogo. */
+  group: string;
+  /** La imagen es la vista digital de un diseño, no una fotografía. */
+  digitalPreview?: boolean | undefined;
+  variantLabel?: string | undefined;
+  images?: CatalogImage[] | undefined;
+  diagram?: DiagramName | undefined;
+  tint?: { top: string; side: string } | undefined;
   /** Precio confirmado en pesos colombianos (COP). Omitir si aún no está confirmado. */
-  priceCop?: number;
+  priceCop?: number | undefined;
   priceNote: string;
   shortDescription: string;
   description: string;
-  dimensions?: string;
-  material?: string;
-  variants?: CatalogVariant[];
+  dimensions?: string | undefined;
+  material?: string | undefined;
+  variants?: CatalogVariant[] | undefined;
   availability: CatalogAvailability;
   availabilityLabel: string;
   customizable?: {
     label: string;
     placeholder: string;
     helper?: string;
-  };
+  } | undefined;
   commercialAction: CommercialAction;
   commercialActionLabel: string;
-  quoteNeeds?: string[];
-  toolHref?: string;
-  toolCtaLabel?: string;
+  quoteNeeds?: string[] | undefined;
+  toolHref?: string | undefined;
+  toolCtaLabel?: string | undefined;
 }
 
 export function formatCop(amount: number): string {
@@ -70,6 +76,7 @@ const accessoryItems: CatalogItem[] = accessories.map((item, idx) => ({
   sku: `DD-ACC-${String(idx + 1).padStart(3, '0')}`,
   name: item.name,
   category: 'Accesorios para celulares',
+  group: 'Accesorios',
   images: item.image
     ? [
         {
@@ -103,6 +110,7 @@ const product3dItems: CatalogItem[] = products.map((product, idx) => ({
   sku: `DD-3D-${String(idx + 1).padStart(3, '0')}`,
   name: product.name,
   category: product.category,
+  group: 'Piezas 3D',
   diagram: product.diagram as DiagramName,
   priceNote: 'Se cotiza en COP según medidas y material',
   shortDescription: product.summary,
@@ -126,10 +134,51 @@ const product3dItems: CatalogItem[] = products.map((product, idx) => ({
   toolCtaLabel: product.id === 'llavero' ? 'Diseñar y descargar gratis' : undefined,
 }));
 
-export const catalogItems: CatalogItem[] = [...accessoryItems, ...product3dItems];
+function designImage(slug: string, alt: string): CatalogImage {
+  return {
+    src: `/images/disenos/${slug}-480.webp`,
+    srcset: `/images/disenos/${slug}-480.webp 480w, /images/disenos/${slug}-960.webp 960w`,
+    width: 960,
+    height: 960,
+    alt,
+  };
+}
+
+const designItems: CatalogItem[] = designs.map((design, idx) => ({
+  id: design.id,
+  sku: `DD-DIS-${String(idx + 1).padStart(3, '0')}`,
+  name: design.name,
+  category: design.category,
+  group: design.category,
+  digitalPreview: true,
+  images: [
+    designImage(design.id, `Diseño digital: ${design.name}`),
+    ...(design.hasAlternate ? [designImage(`${design.id}-b`, `Diseño digital: ${design.name}, segunda versión`)] : []),
+  ],
+  priceNote: 'Precio por cotización',
+  shortDescription: design.summary,
+  description: `${design.summary} Se fabrica por encargo como llavero o adorno colgante.`,
+  variantLabel: 'Formato',
+  variants: [
+    { id: 'llavero', label: 'Llavero' },
+    { id: 'adorno', label: 'Adorno colgante' },
+  ],
+  availability: 'made-to-order',
+  availabilityLabel: 'Diseño por encargo',
+  customizable: {
+    label: 'Nombre o detalle (opcional)',
+    placeholder: 'Ej. un nombre, una fecha, un color',
+    helper: 'Confirmamos por WhatsApp si el diseño admite el cambio.',
+  },
+  commercialAction: 'fabricar',
+  commercialActionLabel: 'Solicitar fabricación',
+  quoteNeeds: ['Formato: llavero o adorno', 'Tamaño aproximado', 'Cantidad', 'Nombre o mensaje, si lo quieres'],
+}));
+
+export const catalogItems: CatalogItem[] = [...designItems, ...accessoryItems, ...product3dItems];
 
 export const catalogCategories = Array.from(
-  new Set(catalogItems.map((item) => item.category))
+  new Set(catalogItems.map((item) => item.group))
 );
 
 export const catalogSections = [

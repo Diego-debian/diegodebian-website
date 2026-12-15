@@ -3,38 +3,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tools, toolCategories } from '../../data/tools';
 
 const showFilters = toolCategories.length > 1;
-const pageSize = 6;
+const slug = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 <BaseLayout title="Herramientas digitales — DiegoDebian" description="Aplicaciones interactivas para diseñar llaveros, adornos y figuras 3D personalizadas.">
-  <div class="page-head">
-    <div class="wrap">
+  <div class="wrap view" data-pager-root data-noun="herramienta">
+    <div class="view-head">
       <h1>Herramientas digitales</h1>
-      <p class="lead">Aplicaciones gratuitas para crear, descargar STL/3MF y llevar tus ideas a fabricación 3D.</p>
+      <p>Diseña en el navegador, descarga STL/3MF y, si quieres, pide la fabricación.</p>
     </div>
-  </div>
+      {showFilters && (
+        <div class="filters" role="group" aria-label="Filtrar herramientas por categoría">
+          <button type="button" data-filter="all" aria-pressed="true">Todas</button>
+          {toolCategories.map((cat) => (
+            <button type="button" data-filter={cat} data-slug={slug(cat)} aria-pressed="false">{cat}</button>
+          ))}
+        </div>
+      )}
+      <p class="sr-only" role="status" aria-live="polite" data-count>{tools.length} herramientas</p>
 
-  <section class="sec sec-tight" aria-labelledby="tools-catalog-title">
-    <div class="wrap" data-tools-browser data-page-size={pageSize}>
-      <div class="tools-head">
-        <h2 id="tools-catalog-title" class="sr-only">Catálogo de herramientas</h2>
-        {showFilters && (
-          <div class="filters" role="group" aria-label="Filtrar herramientas por categoría">
-            <button type="button" data-tool-filter="all" aria-pressed="true">Todas ({tools.length})</button>
-            {toolCategories.map((cat) => (
-              <button type="button" data-tool-filter={cat} aria-pressed="false">
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
-        <p class="count" role="status" aria-live="polite" data-tool-count>
-          {tools.length} {tools.length === 1 ? 'herramienta' : 'herramientas'}
-        </p>
-      </div>
-
-      <ul class="tools-grid">
+      <ul class="tools-grid" data-grid>
         {tools.map((tool, index) => (
-          <li class="tool-card" data-tool-item data-category={tool.category}>
+          <li class="tool-card" data-item data-group={tool.category}>
             <a class="tool-preview" href={tool.href} aria-label={tool.ctaLabel}>
               <img
                 src={tool.preview.src}
@@ -67,87 +57,20 @@ const pageSize = 6;
         ))}
       </ul>
 
-      <nav class="tools-pagination" data-tool-pagination aria-label="Paginación de herramientas" hidden>
-        <span class="pagination-info" data-tool-page-info></span>
-        <div class="pagination-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-tool-prev>← Anterior</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-tool-next>Siguiente →</button>
-        </div>
+      <nav class="pager" data-pager aria-label="Paginación de herramientas" hidden>
+        <button type="button" class="btn btn-secondary btn-sm" data-prev>← Anterior</button>
+        <span data-page-info></span>
+        <button type="button" class="btn btn-secondary btn-sm" data-next>Siguiente →</button>
       </nav>
-    </div>
-  </section>
+  </div>
 </BaseLayout>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-tools-browser]').forEach((root) => {
-    const pageSize = Number(root.dataset.pageSize || 6);
-    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tool-filter]'));
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-tool-item]'));
-    const countEl = root.querySelector<HTMLElement>('[data-tool-count]');
-    const pagNav = root.querySelector<HTMLElement>('[data-tool-pagination]');
-    const pageInfo = root.querySelector<HTMLElement>('[data-tool-page-info]');
-    const prevBtn = root.querySelector<HTMLButtonElement>('[data-tool-prev]');
-    const nextBtn = root.querySelector<HTMLButtonElement>('[data-tool-next]');
-
-    let activeCat = 'all';
-    let currentPage = 1;
-
-    function update() {
-      const matching = items.filter((el) => activeCat === 'all' || el.dataset.category === activeCat);
-      const totalPages = Math.max(1, Math.ceil(matching.length / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const start = (currentPage - 1) * pageSize;
-      const visible = new Set(matching.slice(start, start + pageSize));
-      items.forEach((el) => {
-        el.hidden = !visible.has(el);
-      });
-
-      if (countEl) {
-        countEl.textContent = `${matching.length} ${matching.length === 1 ? 'herramienta' : 'herramientas'}`;
-      }
-      if (pagNav) pagNav.hidden = matching.length <= pageSize;
-      if (pageInfo) pageInfo.textContent = `Página ${currentPage} de ${totalPages}`;
-      if (prevBtn) prevBtn.disabled = currentPage <= 1;
-      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
-    }
-
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeCat = btn.dataset.toolFilter || 'all';
-        currentPage = 1;
-        filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        update();
-      });
-    });
-
-    prevBtn?.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage--;
-        update();
-      }
-    });
-
-    nextBtn?.addEventListener('click', () => {
-      currentPage++;
-      update();
-    });
-
-    update();
-  });
+  import { setupPager } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-pager-root]').forEach(setupPager);
 </script>
 
 <style>
-  .tools-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3);
-    margin-bottom: var(--s3);
-  }
-  .tools-head .count { margin: 0; font-size: .92rem; color: var(--text-soft); }
-
   .tools-grid {
     list-style: none;
     padding: 0;
@@ -173,7 +96,6 @@ const pageSize = 6;
     gap: var(--s3);
     min-width: 0;
   }
-  .tool-card[hidden] { display: none; }
   .tool-card:hover { border-color: var(--text); }
 
   .tool-preview {
@@ -181,7 +103,7 @@ const pageSize = 6;
     overflow: hidden;
     border-radius: calc(var(--radius) * .7);
     background: var(--bg);
-    height: 184px;
+    height: clamp(150px, calc(100dvh - 420px), 260px);
   }
   .tool-preview img {
     display: block;
@@ -230,18 +152,4 @@ const pageSize = 6;
     margin-top: auto;
     padding-top: 6px;
   }
-  .btn-sm { min-height: 38px; padding: 7px 12px; font-size: .88rem; }
-
-  .tools-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3);
-    margin-top: var(--s4);
-    padding-top: var(--s3);
-    border-top: 1px solid var(--line);
-  }
-  .tools-pagination[hidden] { display: none; }
-  .pagination-info { font-size: .9rem; color: var(--text-soft); }
-  .pagination-actions { display: flex; gap: var(--s2); }
 </style>

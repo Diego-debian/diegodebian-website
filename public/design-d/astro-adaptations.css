@@ -1,4 +1,4 @@
-﻿/* Ajustes de integración aprobados para Astro; conserva la composición D. */
+/* Ajustes de integración aprobados para Astro; conserva la composición D. */
 :focus-visible { outline-color: var(--focus); }
 .skip { background: var(--graphite-950); color: var(--ivory-50); font-weight: 700; }
 .line-action, .catalog-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--confirm); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
@@ -17,4 +17,23 @@
 .nebula-availability { color: var(--on-inverse-soft); font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Vistas compactas (Productos, ficha y Herramientas): que quepan en ~1350×600 sin reducir la lectura. */
+.view { padding-top: var(--s3); padding-bottom: var(--s5); }
+.view-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s5); margin-bottom: var(--s3); }
+.view-head h1 { margin: 0; font-size: 1.75rem; }
+.view-head p { margin: 0; color: var(--text-soft); font-size: 1rem; }
+.view .filters { gap: 6px; }
+.view .filters button { min-height: 36px; padding: 4px 11px; font-size: .92rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 40px; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 600; font-size: .95rem; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+[data-tabs]:not(.is-ready) [data-tablist] { display: none; }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin-top: var(--s3); }
+.pager span { font-size: .95rem; color: var(--text-soft); }
+.btn-sm { min-height: 40px; padding: 6px 14px; font-size: .9rem; }
+.btn:disabled { opacity: .45; cursor: default; }
+@media (max-width: 899px) {
+  .view .filters button, .tabs button, .btn-sm { min-height: 44px; }
 }

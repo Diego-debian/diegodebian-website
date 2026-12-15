@@ -1,9 +1,9 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { catalogItems, formatCop, type CatalogItem } from '../../data/catalog';
 import { contact } from '../../data/commercial';
 import TechnicalDiagram from '../../components/design-d/TechnicalDiagram.astro';
-import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
+import { deliveryTerms } from '../../data/commercial';
 
 export function getStaticPaths() {
   return catalogItems.map((item) => ({
@@ -28,50 +28,70 @@ const statusMessage =
       ? 'Se fabrica bajo pedido; confirmamos medidas, material y valor en COP antes de iniciar.'
       : 'Disponibilidad y valor por confirmar según referencia o modelo.';
 
-const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4);
+const related = [
+  ...catalogItems.filter((other) => other.id !== item.id && other.group === item.group),
+  ...catalogItems.filter((other) => other.id !== item.id && other.group !== item.group),
+].slice(0, 4);
+
+// El formulario solo conoce los temas de commercial.ts; los diseños entran como impresión 3D.
+const formTopic = item.digitalPreview ? 'servicio:impresion-3d' : topic;
+const formSubject = item.digitalPreview ? `Diseño: ${item.name} (${item.sku}). ` : '';
+const price = typeof item.priceCop === 'number' ? formatCop(item.priceCop) : item.priceNote;
+const swatches = item.variants?.some((variant) => variant.colorVar);
+// La frase corta ya está arriba: la pestaña solo añade lo que no se ha dicho.
+const extraDescription = item.description.replace(item.shortDescription, '').trim();
+const hasDescription = Boolean(extraDescription || item.customizable?.helper);
 ---
 <BaseLayout title={`${item.name} — DiegoDebian`} description={`${item.shortDescription} ${item.availabilityLabel}.`}>
-  <div class="wrap">
+  <div class="wrap pdp-view">
     <nav class="crumbs" aria-label="Ruta">
       <a href="/productos/">Productos</a>
       <span aria-current="page">{item.name}</span>
     </nav>
 
-    <div class="product" data-pdp data-sku={item.sku} data-name={item.name} data-action={item.commercialActionLabel} data-wa-base={contact.whatsappUrl}>
-      <figure class="product-dg" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
-        {item.images?.[0] ? (
-          <img
-            src={item.images[0].src}
-            srcset={item.images[0].srcset}
-            sizes="(min-width: 880px) 480px, 95vw"
-            width={item.images[0].width}
-            height={item.images[0].height}
-            alt={item.images[0].alt}
-            class="pdp-photo"
-          />
-        ) : item.diagram ? (
-          <>
+    <div class="pdp" data-pdp data-sku={item.sku} data-name={item.name} data-action={item.commercialActionLabel} data-wa-base={contact.whatsappUrl} data-form-topic={formTopic} data-form-subject={formSubject}>
+      <div class="pdp-media">
+        <figure class="product-dg" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
+          {item.images?.[0] ? (
+            <img
+              src={item.images[0].src}
+              srcset={item.images[0].srcset}
+              sizes="(min-width: 880px) 520px, 95vw"
+              width={item.images[0].width}
+              height={item.images[0].height}
+              alt={item.images[0].alt}
+              data-main-image
+            />
+          ) : item.diagram ? (
             <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
-            <figcaption>Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.</figcaption>
-          </>
-        ) : null}
-      </figure>
+          ) : null}
+        </figure>
+        {item.images && item.images.length > 1 && (
+          <div class="pdp-thumbs" role="group" aria-label="Imágenes del producto">
+            {item.images.map((image, index) => (
+              <button type="button" data-thumb data-src={image.src} data-srcset={image.srcset} data-alt={image.alt} aria-pressed={index === 0 ? 'true' : 'false'} aria-label={`Ver imagen ${index + 1}`}>
+                <img src={image.src} width="52" height="52" alt="" />
+              </button>
+            ))}
+          </div>
+        )}
+        {item.group === 'Accesorios' && item.images?.[0] && <p class="pdp-note">Imagen ilustrativa, puede estar generada o mejorada con IA. El modelo que muestra no confirma compatibilidad.</p>}
+        {item.digitalPreview && <p class="pdp-note">Vista digital del diseño; no es una fotografía de una pieza impresa.</p>}
+        {!item.images?.[0] && item.diagram && <p class="pdp-note">Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.</p>}
+      </div>
 
-      <div>
+      <div class="pdp-info">
         <p class="pdp-badges">
           <span class={`tag ${statusClass}`}>{item.availabilityLabel}</span>
           <span class="pdp-sku">SKU: {item.sku}</span>
         </p>
         <h1>{item.name}</h1>
-        <p class="lead">{item.description}</p>
-        <p class="pdp-price">
-          {typeof item.priceCop === 'number' ? formatCop(item.priceCop) : item.priceNote}
-        </p>
-        <p class="status-note">{statusMessage}</p>
+        <p class="pdp-price">{price}</p>
+        <p class="pdp-summary">{item.shortDescription}</p>
 
         {item.variants && item.variants.length > 0 && (
-          <fieldset class="swatches" data-product-colors>
-            <legend>Variante / Color de referencia: <strong data-color-name>{item.variants[0].label}</strong></legend>
+          <fieldset class={swatches ? 'swatches' : 'choices'}>
+            <legend>{item.variantLabel || 'Color de referencia'}: <strong data-color-name>{item.variants[0]?.label}</strong></legend>
             {item.variants.map((variant, index) => (
               <label style={variant.colorVar ? `--sw:var(${variant.colorVar})` : undefined}>
                 <input
@@ -81,49 +101,25 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
                   data-variant-label={variant.label}
                   data-color-top={variant.colorVar || ''}
                   checked={index === 0}
-                  aria-label={variant.label}
                 />
-                <span><span class="sr-only">{variant.label}</span></span>
+                <span><span class={swatches ? 'sr-only' : undefined}>{variant.label}</span></span>
               </label>
             ))}
-            <p>Solo orienta. Los colores disponibles dependen de existencias por confirmar.</p>
           </fieldset>
         )}
 
         <div class="pdp-order-controls">
-          <div class="pdp-qty">
+          <div class="pdp-field">
             <label for="pdp-qty-input">Cantidad</label>
             <input id="pdp-qty-input" type="number" min="1" max="500" value="1" data-pdp-qty />
           </div>
-
           {item.customizable && (
-            <div class="pdp-custom">
+            <div class="pdp-field">
               <label for="pdp-custom-input">{item.customizable.label}</label>
-              <input
-                id="pdp-custom-input"
-                type="text"
-                placeholder={item.customizable.placeholder}
-                data-pdp-custom
-              />
-              {item.customizable.helper && <small>{item.customizable.helper}</small>}
+              <input id="pdp-custom-input" type="text" placeholder={item.customizable.placeholder} data-pdp-custom />
             </div>
           )}
         </div>
-
-        <table class="spec">
-          <caption class="sr-only">Especificaciones de {item.name}</caption>
-          <tbody>
-            <tr><th scope="row">SKU</th><td>{item.sku}</td></tr>
-            <tr><th scope="row">Categoría</th><td>{item.category}</td></tr>
-            <tr><th scope="row">Estado</th><td>{item.availabilityLabel}</td></tr>
-            {item.material && <tr><th scope="row">Material</th><td>{item.material}</td></tr>}
-            {item.dimensions && <tr><th scope="row">Dimensiones</th><td>{item.dimensions}</td></tr>}
-            <tr>
-              <th scope="row">Valor</th>
-              <td>{typeof item.priceCop === 'number' ? formatCop(item.priceCop) : item.priceNote}</td>
-            </tr>
-          </tbody>
-        </table>
 
         <div class="actions">
           <a
@@ -135,50 +131,59 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
           >
             {item.commercialActionLabel} <span aria-hidden="true">→</span>
           </a>
-          <a class="btn btn-secondary" data-product-quote href={`/contacto/?tema=${encodeURIComponent(topic)}`}>
+          <a class="btn btn-secondary" data-product-quote href={`/contacto/?tema=${encodeURIComponent(formTopic)}`}>
             Formulario de cotización
           </a>
+          {item.toolHref && (
+            <a class="textlink" href={item.toolHref}>{item.toolCtaLabel || 'Abrir herramienta'}</a>
+          )}
         </div>
 
-        {item.toolHref && (
-          <aside class="keychain-tool-callout" aria-label="Herramienta de personalización">
-            <p><strong>Personaliza el diseño en el navegador</strong></p>
-            <p>Diseña y descarga el archivo STL o 3MF gratis sin registro. La fabricación se solicita aparte.</p>
-            <a class="btn btn-secondary" href={item.toolHref}>{item.toolCtaLabel || 'Abrir herramienta'}</a>
-          </aside>
-        )}
+        <div class="pdp-tabs" data-tabs>
+          <div class="tabs" data-tablist aria-label="Información del producto">
+            {hasDescription && <button type="button" data-tab="descripcion">Descripción</button>}
+            <button type="button" data-tab="caracteristicas">Características</button>
+            <button type="button" data-tab="condiciones">Envíos y condiciones</button>
+            <button type="button" data-tab="relacionados">Relacionados</button>
+          </div>
+          {hasDescription && (
+            <div class="pdp-panel" id="descripcion">
+              {extraDescription && <p>{extraDescription}</p>}
+              {item.customizable?.helper && <p>{item.customizable.helper}</p>}
+            </div>
+          )}
+          <div class="pdp-panel" id="caracteristicas">
+            <table class="spec">
+              <caption class="sr-only">Características de {item.name}</caption>
+              <tbody>
+                <tr><th scope="row">Categoría</th><td>{item.category}</td></tr>
+                {item.material && <tr><th scope="row">Material</th><td>{item.material}</td></tr>}
+                {item.dimensions && <tr><th scope="row">Dimensiones</th><td>{item.dimensions}</td></tr>}
+                {item.quoteNeeds && item.quoteNeeds.length > 0 && <tr><th scope="row">Para cotizar</th><td>{item.quoteNeeds.join(' · ')}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div class="pdp-panel" id="condiciones">
+            <p>{statusMessage}</p>
+            {swatches && <p>El color solo orienta: los disponibles dependen de existencias por confirmar.</p>}
+            <p>{deliveryTerms}</p>
+          </div>
+          <div class="pdp-panel" id="relacionados">
+            <ul class="related-grid">
+              {related.map((other) => (
+                <li>
+                  <a href={`/productos/${other.id}/`}>
+                    {other.images?.[0] && <img src={other.images[0].src} width="48" height="48" alt="" loading="lazy" />}
+                    <span>{other.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-
-  {item.quoteNeeds && item.quoteNeeds.length > 0 && (
-    <section class="sec" aria-labelledby="quote-needs-title">
-      <div class="wrap">
-        <h2 id="quote-needs-title">Datos útiles para tu pedido</h2>
-        <ul class="scope">
-          {item.quoteNeeds.map((need) => <li>{need}</li>)}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  <section class="sec sec-alt" aria-labelledby="related-products-title">
-    <div class="wrap">
-      <h2 id="related-products-title">Otros productos y referencias</h2>
-      <ul class="related-grid">
-        {related.map((other) => (
-          <li>
-            <a href={`/productos/${other.id}/`}>
-              <span class="cat-name">{other.name}</span>
-              <span class="related-meta">{other.availabilityLabel} · {other.sku}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <ClosingCTA title="¿Necesitas ayuda con esta referencia?" topic={topic} />
 </BaseLayout>
 
 <script>
@@ -191,12 +196,15 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
     const colorInputs = Array.from(pdp.querySelectorAll<HTMLInputElement>('input[name="product-color"]'));
     const colorNameEl = pdp.querySelector<HTMLElement>('[data-color-name]');
     const figure = pdp.querySelector<HTMLElement>('.product-dg');
+    const mainImage = pdp.querySelector<HTMLImageElement>('[data-main-image]');
+    const thumbs = Array.from(pdp.querySelectorAll<HTMLButtonElement>('[data-thumb]'));
 
     const sku = pdp.dataset.sku || '';
     const name = pdp.dataset.name || '';
     const action = pdp.dataset.action || 'Consultar';
     const waBase = pdp.dataset.waBase || 'https://wa.me/573112449753';
-    const slug = location.pathname.split('/').filter(Boolean).at(-1) || '';
+    const formTopic = pdp.dataset.formTopic || '';
+    const formSubject = pdp.dataset.formSubject || '';
 
     const palette: Record<string, string> = {
       '--titanium-100': '--titanium-300',
@@ -216,7 +224,7 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
         `Hola DiegoDebian, quiero ${action.toLowerCase()}: ${name} (${sku}).`,
         `Cantidad: ${qty}.`,
       ];
-      if (variantLabel) parts.push(`Variante: ${variantLabel}.`);
+      if (variantLabel) parts.push(`Opción: ${variantLabel}.`);
       if (customText) parts.push(`Detalle/Personalización: ${customText}.`);
 
       if (waLink) {
@@ -225,12 +233,12 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
       if (quoteLink) {
         const detail = [
           `Cantidad: ${qty}.`,
-          variantLabel ? `Variante: ${variantLabel}.` : '',
+          variantLabel ? `Opción: ${variantLabel}.` : '',
           customText ? `Detalle: ${customText}.` : '',
         ]
           .filter(Boolean)
           .join(' ');
-        quoteLink.href = `/contacto/?tema=${encodeURIComponent(`producto:${slug}`)}&detalle=${encodeURIComponent(detail)}`;
+        quoteLink.href = `/contacto/?tema=${encodeURIComponent(formTopic)}&detalle=${encodeURIComponent(formSubject + detail)}`;
       }
     }
 
@@ -247,83 +255,78 @@ const related = catalogItems.filter((other) => other.id !== item.id).slice(0, 4)
       });
     });
 
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        if (!mainImage) return;
+        mainImage.srcset = thumb.dataset.srcset || '';
+        mainImage.src = thumb.dataset.src || '';
+        mainImage.alt = thumb.dataset.alt || '';
+        thumbs.forEach((other) => other.setAttribute('aria-pressed', String(other === thumb)));
+      });
+    });
+
     qtyInput?.addEventListener('input', syncLinks);
     customInput?.addEventListener('input', syncLinks);
     syncLinks();
   }
 </script>
 
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>
+
 <style>
-  .pdp-photo {
-    width: 100%;
-    height: auto;
-    max-height: 440px;
-    object-fit: cover;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: var(--surface);
-  }
-  .pdp-badges { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
-  .pdp-sku { font-size: .82rem; color: var(--steel-500); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-  .pdp-price {
-    font-family: var(--display);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text);
-    margin: var(--s2) 0 var(--s1);
-  }
-  .pdp-order-controls {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: var(--s3);
-    margin: var(--s4) 0;
-    align-items: start;
-  }
-  @media (max-width: 600px) { .pdp-order-controls { grid-template-columns: 1fr; } }
-  .pdp-qty label, .pdp-custom label {
-    display: block;
-    font-weight: 700;
-    font-size: .9rem;
-    margin-bottom: 4px;
-  }
-  .pdp-qty input, .pdp-custom input {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1.5px solid var(--field-border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    font-family: inherit;
-    font-size: .95rem;
-  }
-  .pdp-custom small { display: block; margin-top: 4px; color: var(--text-soft); font-size: .82rem; }
-  .keychain-tool-callout {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface-alt);
-  }
-  .keychain-tool-callout p { margin: 0 0 .75rem; }
-  .keychain-tool-callout p + p { color: var(--text-soft); }
-  .related-grid {
-    list-style: none;
-    padding: 0;
+  .pdp-view { padding-bottom: var(--s5); }
+  .pdp { display: grid; gap: var(--s5); align-items: start; }
+  @media (min-width: 880px) { .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s6); } }
+  .pdp-media, .pdp-info { min-width: 0; }
+  /* Miniaturas al lado de la imagen para no empujar contenido fuera de la primera pantalla. */
+  .pdp-media:has(.pdp-thumbs) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s2); align-content: start; }
+  .pdp-media:has(.pdp-thumbs) .product-dg { grid-column: 2; grid-row: 1; }
+  .pdp-media .pdp-note { grid-column: 1 / -1; }
+  .product-dg {
+    position: relative;
     margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: var(--s3);
-  }
-  .related-grid a {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: var(--s3);
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    color: var(--text);
-    text-decoration: none;
+    height: clamp(280px, calc(100dvh - 190px), 540px);
   }
+  @media (max-width: 879px) { .product-dg { height: min(88vw, 40dvh); min-height: 240px; width: 100%; } }
+  .product-dg > img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; }
+  .product-dg :global(.diagram-host) { position: absolute; inset: 16px; }
+  .product-dg :global(.dg) { width: 100%; height: 100%; max-height: none; }
+  .pdp-thumbs { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: var(--s2); }
+  .pdp-thumbs button { padding: 2px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
+  .pdp-thumbs button[aria-pressed="true"] { border-color: var(--text); }
+  .pdp-note { margin: var(--s1) 0 0; font-size: .875rem; color: var(--text-soft); }
+  .pdp-info h1 { font-size: 1.75rem; margin-bottom: var(--s1); }
+  .pdp-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+  .pdp-sku { font-size: .82rem; color: var(--steel-500); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .pdp-price { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin-bottom: 0; }
+  .pdp-summary { color: var(--text-soft); margin-bottom: var(--s3); }
+  .swatches { gap: 10px; margin-bottom: var(--s3); }
+  .swatches legend { margin-bottom: var(--s2); }
+  .swatches label { width: 36px; height: 36px; }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--s2); border: 0; padding: 0; margin: 0 0 var(--s3); }
+  .choices legend { padding: 0; margin-bottom: var(--s1); }
+  .choices label { position: relative; cursor: pointer; }
+  .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choices label > span { display: flex; align-items: center; min-height: 40px; padding: 4px 14px; background: var(--surface); border: 1.5px solid var(--field-border); border-radius: var(--radius); font-weight: 700; }
+  .choices input:checked + span { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+  .choices input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .pdp-order-controls { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s3); align-items: end; }
+  .pdp-field label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 2px; }
+  .pdp-field input { width: 100%; min-height: 42px; padding: 6px 10px; border: 1.5px solid var(--field-border); border-radius: var(--radius); background: var(--surface); font-size: 1rem; }
+  .pdp-tabs { margin-top: var(--s4); }
+  .pdp-panel { padding-top: var(--s3); font-size: 1rem; }
+  .pdp-panel p { margin-bottom: var(--s2); }
+  @media (min-width: 880px) { .pdp-tabs:global(.is-ready) .pdp-panel { min-height: 9rem; } }
+  .spec { margin: 0; }
+  .spec th, .spec td { padding: 6px 10px 6px 0; }
+  .related-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .related-grid a { display: flex; align-items: center; gap: var(--s2); height: 100%; min-height: 56px; padding: 4px var(--s2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; font-weight: 600; font-size: .95rem; line-height: 1.25; }
   .related-grid a:hover { border-color: var(--text); }
-  .related-meta { font-size: .84rem; color: var(--text-soft); }
+  .related-grid img { width: 48px; height: 48px; object-fit: contain; }
 </style>

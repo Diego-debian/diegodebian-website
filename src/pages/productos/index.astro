@@ -1,48 +1,54 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogBrowser from '../../components/design-d/CatalogBrowser.astro';
-import ClosingCTA from '../../components/design-d/ClosingCTA.astro';
 import ModelQuery from '../../components/design-d/ModelQuery.astro';
 import { deliveryTerms } from '../../data/commercial';
 import { accessories, accessoriesImageNote } from '../../data/accessories';
 
-const unsure = 'orientacion';
 const needs = [
   ...accessories.map((item) => ({ value: item.id, label: item.name })),
-  { value: unsure, label: 'No sé cuál me sirve' },
+  { value: 'orientacion', label: 'No sé cuál me sirve' },
 ];
 ---
-<BaseLayout title="Productos y piezas a medida — DiegoDebian" description="Accesorios para celular y piezas diseñadas e impresas en 3D. Consulta disponibilidad, precio en COP y personalización por WhatsApp.">
-  <div class="page-head">
-    <div class="wrap">
-      <h1>Productos y piezas a medida</h1>
-      <p class="lead">Explora accesorios y referencias de fabricación 3D. Abre cualquier ficha para ver detalles o solicitar por WhatsApp.</p>
+<BaseLayout title="Productos y piezas a medida — DiegoDebian" description="Llaveros y adornos por encargo, accesorios para celular y piezas impresas en 3D. Consulta y solicita por WhatsApp.">
+  <div class="wrap view" data-tabs>
+    <div class="view-head">
+      <h1>Productos</h1>
+      <div class="tabs" data-tablist aria-label="Vistas de Productos">
+        <button type="button" data-tab="catalogo">Catálogo</button>
+        <button type="button" data-tab="consulta">Consulta celular</button>
+        <button type="button" data-tab="envios">Envíos y condiciones</button>
+      </div>
     </div>
+
+    <section id="catalogo" aria-label="Catálogo">
+      <CatalogBrowser />
+      <p class="catalog-note">«Diseño digital» no es foto de una pieza impresa. Las imágenes de accesorios son ilustrativas, algunas con IA, y no confirman compatibilidad.</p>
+    </section>
+
+    <section id="consulta" aria-labelledby="query-title">
+      <h2 id="query-title">Consulta rápida para tu modelo</h2>
+      <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
+      <div class="narrow"><ModelQuery needs={needs} /></div>
+      <p><a class="textlink" href="/servicios/reparacion/#repuestos">¿La pantalla ya está rota? Cotiza el repuesto <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <section id="envios" aria-labelledby="terms-title">
+      <h2 id="terms-title">Envíos y condiciones</h2>
+      <p>{deliveryTerms}</p>
+      <p>Los diseños y las piezas por encargo se fabrican después de acordar tamaño, material y valor. Las imágenes marcadas «Diseño digital» son vistas del diseño, no fotografías de piezas impresas.</p>
+      <p>{accessoriesImageNote}</p>
+      <p><a class="btn btn-secondary" href="/contacto/">¿Necesitas una pieza que no está aquí?</a></p>
+    </section>
   </div>
-
-  <section class="sec sec-tight" aria-labelledby="catalog-list-title">
-    <div class="wrap">
-      <h2 id="catalog-list-title" class="sr-only">Catálogo de productos</h2>
-      <CatalogBrowser pageSize={12} />
-      <p class="image-note">{accessoriesImageNote}</p>
-    </div>
-  </section>
-
-  <section class="sec sec-alt sec-tight anchor" id="consulta" aria-labelledby="query-title">
-    <div class="wrap cols">
-      <div>
-        <h2 id="query-title">Consulta rápida para tu modelo</h2>
-        <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
-        <ModelQuery needs={needs} />
-      </div>
-      <div class="box query-aside">
-        <h3>Entrega y envíos</h3>
-        <p>{deliveryTerms}</p>
-        <h3>¿La pantalla ya está rota?</h3>
-        <p><a class="textlink" href="/servicios/reparacion/#repuestos">Cotiza el repuesto en Reparación <span aria-hidden="true">→</span></a></p>
-      </div>
-    </div>
-  </section>
-
-  <ClosingCTA title="¿Necesitas una pieza que no está aquí?" />
 </BaseLayout>
+
+<style>
+  .narrow { max-width: 46rem; }
+  .catalog-note { max-width: none; margin: var(--s2) 0 0; text-align: center; font-size: .875rem; color: var(--text-soft); }
+</style>
+
+<script>
+  import { setupTabs } from '../../lib/views';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
+</script>
