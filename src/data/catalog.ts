@@ -29,6 +29,8 @@ export interface CatalogItem {
   group: string;
   /** La imagen es la vista digital de un diseño, no una fotografía. */
   digitalPreview?: boolean | undefined;
+  /** Sale primero en los destacados de Inicio. */
+  featured?: boolean | undefined;
   variantLabel?: string | undefined;
   images?: CatalogImage[] | undefined;
   diagram?: DiagramName | undefined;
@@ -151,6 +153,7 @@ const designItems: CatalogItem[] = designs.map((design, idx) => ({
   category: design.category,
   group: design.category,
   digitalPreview: true,
+  featured: design.featured,
   images: [
     designImage(design.id, `Diseño digital: ${design.name}`),
     ...(design.hasAlternate ? [designImage(`${design.id}-b`, `Diseño digital: ${design.name}, segunda versión`)] : []),

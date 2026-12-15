@@ -7,8 +7,9 @@ interface Props {
   description: string;
   canonicalPath?: string;
   noIndex?: boolean;
+  mobileMenu?: boolean;
 }
-const { title, description, canonicalPath = Astro.url.pathname, noIndex = false } = Astro.props;
+const { title, description, canonicalPath = Astro.url.pathname, noIndex = false, mobileMenu = false } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site ?? 'https://diegodebian.online');
 const ogImage = new URL('/brand/og-diegodebian.png', Astro.site ?? 'https://diegodebian.online');
 const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
@@ -50,7 +51,7 @@ const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
-    <Header />
+    <Header menu={mobileMenu} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
     <WhatsAppDialog />

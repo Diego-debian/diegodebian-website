@@ -1,0 +1,17 @@
+---
+import type { ServiceId } from '../../data/commercial';
+interface Props { id: ServiceId }
+const { id } = Astro.props;
+---
+<svg class="svc-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  {id === 'reparacion' && <><rect x="8" y="4" width="22" height="40" rx="4" /><path d="M15 9h8" /><path class="accent" d="M27 41l9-9a7 7 0 0 0 8-9l-4 4-5-1-1-5 4-4a7 7 0 0 0-9 9l-9 9z" /></>}
+  {id === 'impresion-3d' && <><path d="M8 44V6h32v38M5 44h38M8 13h32" /><path d="M20 13v5l4 4 4-4v-5" /><path class="accent" d="M24 27l8 4v8l-8 4-8-4v-8zM16 31l8 4 8-4M24 35v8" /></>}
+  {id === 'software' && <><rect x="9" y="9" width="30" height="24" rx="2" /><path d="M3 39h42l-3 4H6z" /><path class="measure" d="M20 16l-5 5 5 5M28 16l5 5-5 5M26 15l-4 12" /></>}
+  {id === 'formacion' && <><path d="M24 9L45 18 24 27 3 18z" /><path d="M12 23v10c6 7 18 7 24 0V23" /><path class="accent" d="M41 20v13M38 38l3-5 3 5z" /></>}
+</svg>
+<style>
+  .svc-icon { width: 46px; height: 46px; flex: none; fill: none; stroke: var(--draw-line); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .accent { stroke: var(--accent); }
+  .measure { stroke: var(--measure); }
+  @media (max-width: 879px) { .svc-icon { width: 36px; height: 36px; } }
+</style>

@@ -14,6 +14,17 @@ body > main { flex: 1 0 auto; display: flex; flex-direction: column; }
   .nav a { font-size: .92rem; min-height: 44px; padding: 0 2px; }
 }
 
+.menu-toggle { display: none; }
+@media (max-width: 879px) {
+  .head.has-menu .head-in { grid-template-columns: 1fr auto auto; grid-template-areas: 'brand cta menu' 'nav nav nav'; padding-block: var(--s1); }
+  .menu-toggle:not([hidden]) { grid-area: menu; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after { display: block; width: 24px; height: 3px; background: var(--text); border-radius: 2px; }
+  .menu-toggle span::before, .menu-toggle span::after { content: ''; position: relative; }
+  .menu-toggle span::before { top: -8px; }
+  .menu-toggle span::after { top: 5px; }
+  .head.has-menu:not(.is-open) .nav { display: none; }
+}
+
 /* Pie */
 .site-foot { background: var(--surface); border-top: 1px solid var(--line); font-size: .9rem; }
 .site-foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s5); padding-block: 2px; }

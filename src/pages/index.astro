@@ -1,55 +1,137 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Carousel, { type Slide } from '../components/design-d/Carousel.astro';
+import ServiceIcon from '../components/design-d/ServiceIcon.astro';
 import { services } from '../data/commercial';
-import ServiceEntryCard from '../components/design-d/ServiceEntryCard.astro';
+import { catalogItems, formatCop } from '../data/catalog';
+import { tools } from '../data/tools';
+
+// Destacados: los marcados con `featured` primero y, después, el orden del catálogo (solo con imagen).
+const featured = catalogItems
+  .filter((item) => item.images?.[0])
+  .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+  .slice(0, 9);
+
+const productSlides: Slide[] = featured.map((item) => ({
+  href: `/productos/${item.id}/`,
+  name: item.name,
+  image: item.images![0]!,
+  price: typeof item.priceCop === 'number' ? formatCop(item.priceCop) : undefined,
+  action: 'Ver ficha',
+}));
+
+// Frase corta para la portada; una herramienta nueva sin frase usa su descripción completa.
+const toolSlides: Slide[] = tools.map((tool) => ({
+  href: tool.href,
+  name: tool.name,
+  image: tool.preview,
+  description: tool.homeDescription ?? tool.shortDescription,
+  action: 'Usar gratis',
+  primary: true,
+}));
+
+// En móvil, un solo carrusel: dos productos y una herramienta, alternados.
+const mixed: Slide[] = [];
+for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
+  mixed.push(...productSlides.slice(0, 6).slice(p, (p += 2)), ...toolSlides.slice(t, (t += 1)));
+}
 ---
-<BaseLayout title="DiegoDebian — taller tecnológico" description="Reparación, diseño e impresión 3D, soluciones digitales y formación técnica.">
+<BaseLayout mobileMenu title="DiegoDebian — taller tecnológico" description="Llaveros, adornos, impresión 3D, herramientas gratuitas y servicios tecnológicos en un solo lugar.">
   <div class="wrap view home">
-    <div class="home-head">
-      <h1>Reparación, fabricación 3D, software y formación técnica</h1>
-      <p>Un desarrollador con formación en Física y Educación. Empieza por lo que necesitas.</p>
+    <div class="home-hero">
+      <h1>Diseña, compra o solicita <br /><em>fabricación</em> y soporte técnico</h1>
+      <p>Llaveros, adornos, impresión 3D, herramientas gratuitas y servicios <span class="wide">tecnológicos </span>en un solo lugar.</p>
     </div>
-    <ul class="svc-grid" aria-label="Elige qué necesitas">
-      {services.map((service) => <ServiceEntryCard service={service} />)}
-    </ul>
-    <nav class="access" aria-label="Explorar el sitio">
-      <a href="/productos/">
-        <span class="thumbs" aria-hidden="true">
-          <img src="/images/disenos/jaguar-bebe-480.webp" width="56" height="56" alt="" />
-          <img src="/images/disenos/oso-anteojos-480.webp" width="56" height="56" alt="" />
-        </span>
-        <span><strong>Productos</strong><span>Llaveros, adornos y accesorios</span></span>
-      </a>
-      <a href="/herramientas/">
-        <span class="thumbs" aria-hidden="true"><img class="wide" src="/herramientas/keychain-studio/previews/keychain-diegodebian.png" width="92" height="56" alt="" /></span>
-        <span><strong>Herramientas</strong><span>Diseña gratis y descarga STL o 3MF</span></span>
-      </a>
-      <a href="/servicios/">
-        <span><strong>Servicios</strong><span>Las cuatro líneas y cómo se trabaja</span></span>
-      </a>
-      <a href="/nebula/">
-        <span class="thumbs" aria-hidden="true"><img src="/images/nebula-d/nebula-logo.jpg" width="48" height="48" alt="" /></span>
-        <span><strong>Nebula</strong><span>Software propio para Android</span></span>
-      </a>
-    </nav>
+
+    <div class="showcase">
+      <Carousel class="only-wide" title="Productos destacados" icon="tag" slides={productSlides} moreHref="/productos/" moreLabel="Ver catálogo" />
+      <Carousel class="only-wide" title="Herramientas destacadas" icon="cube" slides={toolSlides} moreHref="/herramientas/" moreLabel="Ver todas" />
+      <Carousel class="only-narrow" title="Productos y herramientas" icon="cube" slides={mixed} />
+    </div>
+
+    <section class="services" aria-labelledby="home-services">
+      <div class="services-intro">
+        <h2 id="home-services"><a href="/servicios/">Servicios</a></h2>
+        <p>Soluciones tecnológicas para personas, proyectos y equipos.</p>
+      </div>
+      <ul>
+        {services.map((service) => (
+          <li><a href={`/servicios/${service.id}/`}><ServiceIcon id={service.id} /><span>{service.need}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <aside class="promo" aria-label="Nebula Sync">
+      <span class="phone" aria-hidden="true">
+        <img src="/images/nebula-d/nebula-logo.jpg" width="72" height="72" alt="" />
+        <b>Nebula Sync</b>
+      </span>
+      <p class="promo-title">
+        <span class="kicker">Por tu visita</span>
+        <span class="wide">También te invitamos a conocer </span><em>Nebula Sync</em>
+      </p>
+      <p class="promo-text">Nuestra app para Android para reproducir MP3 y escuchar radio por Internet.</p>
+      <a class="promo-cta" href="/nebula/" aria-label="Conocer Nebula"><span class="wide">Conocer Nebula </span><span aria-hidden="true">→</span></a>
+    </aside>
   </div>
 </BaseLayout>
 
 <style>
-  .home { justify-content: center; }
-  .home-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s1) var(--s6); }
-  .home-head h1 { max-width: 24ch; }
-  .home-head p { max-width: 40ch; margin: 0; color: var(--text-soft); }
-  .home :global(.svc-grid) { max-height: 520px; }
-  .access { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
-  .access a { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--inverse); border-radius: var(--radius); color: var(--on-inverse); text-decoration: none; --focus: var(--green-300); }
-  .access a:hover { background: var(--inverse-alt); }
-  .access strong { display: block; font-family: var(--display); font-size: 1.05rem; }
-  .access span span { display: block; font-size: .88rem; line-height: 1.25; color: var(--on-inverse-soft); }
-  .thumbs { display: flex; flex: none; }
-  .thumbs img { width: 44px; height: 44px; object-fit: contain; border-radius: var(--radius); background: var(--ivory-50); }
-  .thumbs img + img { margin-left: -12px; }
-  .thumbs img.wide { width: 68px; }
-  @media (max-width: 1100px) { .thumbs { display: none; } }
-  @media (max-width: 879px) { .access { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .access a { min-height: 56px; } }
+  .home { justify-content: center; gap: var(--s2); padding-block: var(--s2); }
+
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: var(--s6); }
+  .view.home h1 { font-size: clamp(1.6rem, min(2.7vw, 5.2dvh), 2.6rem); line-height: 1.08; }
+  h1 em, .promo em { font-style: normal; color: var(--action); }
+  .view .home-hero p { max-width: 52ch; margin: 0; padding-left: var(--s6); border-left: 2px solid var(--crimson-300); color: var(--text-soft); line-height: 1.35; }
+
+  .showcase { flex: 1 1 0; min-height: 220px; max-height: 430px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
+  .showcase :global(.only-narrow) { display: none; }
+
+  .services { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 4fr); gap: var(--s4); align-items: center; }
+  .view .services h2 { margin: 0; font-size: 1.7rem; }
+  .services h2 a { color: var(--text); text-decoration: none; }
+  .view .services-intro p { margin: 2px 0 0; padding-left: var(--s3); border-left: 3px solid var(--action); color: var(--text-soft); font-size: .9rem; line-height: 1.25; }
+  .view .services ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+  .services li a { display: flex; align-items: center; gap: var(--s3); height: 100%; min-height: 62px; padding: 6px var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; font-family: var(--display); font-weight: 700; line-height: 1.15; font-size: .98rem; }
+  .services li a:hover { border-color: var(--text); }
+
+  .promo { position: relative; display: grid; grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: var(--s5); min-height: 76px; margin-top: var(--s2); padding: 6px var(--s5) 6px 0; background: var(--inverse); border-radius: 10px; color: var(--on-inverse); --focus: var(--green-300); }
+  .phone { align-self: end; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; height: 88px; margin: -18px 0 -6px var(--s6); padding-top: 9px; background: #000; border: 3px solid var(--action); border-bottom: 0; border-radius: 14px 14px 0 0; transform: rotate(-9deg); }
+  .phone img { width: 44px; height: 44px; border-radius: 10px; }
+  .phone b { font-size: .66rem; white-space: nowrap; }
+  .view .promo p { margin: 0; }
+  .promo-title em { display: block; }
+  .view .promo-title { font-family: var(--display); font-weight: 750; font-size: 1.25rem; line-height: 1.15; }
+  .kicker { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--on-inverse-soft); }
+  .view .promo-text { padding-left: var(--s5); border-left: 1px solid var(--graphite-600); font-size: .95rem; line-height: 1.3; }
+  .promo-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 6px 22px; border-radius: 999px; background: var(--btn-primary-bg); color: var(--btn-primary-fg); font-family: var(--display); font-weight: 650; text-decoration: none; white-space: nowrap; }
+  .promo-cta:hover { background: var(--action-hover); }
+
+  @media (min-width: 880px) and (max-width: 1199px) {
+    .services { grid-template-columns: minmax(0, .9fr) minmax(0, 4fr); }
+    .view .services-intro p { display: none; }
+    .services li a { gap: var(--s2); font-size: .9rem; padding-inline: var(--s2); }
+    .promo { gap: var(--s4); }
+    .view .promo-title { font-size: 1.05rem; }
+  }
+
+  @media (max-width: 879px) {
+    .home-hero { grid-template-columns: 1fr; gap: 4px; }
+    .view.home h1 { font-size: clamp(1.15rem, 5.4vw, 1.8rem); }
+    .view .home-hero p { padding: 0; border: 0; font-size: .95rem; }
+    .home-hero .wide, .promo .wide, .promo-text, .services-intro p { display: none; }
+    .showcase { grid-template-columns: minmax(0, 1fr); min-height: 250px; max-height: 420px; }
+    .showcase :global(.only-wide) { display: none; }
+    .showcase :global(.only-narrow) { display: flex; }
+    .services { grid-template-columns: 1fr; gap: 4px; }
+    .view .services h2 { font-size: 1.2rem; display: flex; align-items: center; gap: var(--s2); }
+    .services h2::before { content: ''; width: 18px; height: 4px; background: var(--action); }
+    .view .services ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+    .services li a { min-height: 56px; gap: var(--s2); padding: 4px var(--s2); font-size: .86rem; }
+    .promo { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); padding-right: var(--s3); }
+    .phone { margin-left: var(--s4); }
+    .view .promo-title { font-size: 1.2rem; }
+    .kicker { text-transform: none; letter-spacing: 0; font-size: .85rem; color: var(--on-inverse); }
+    .promo-cta { width: 44px; height: 44px; padding: 0; }
+  }
 </style>

@@ -17,6 +17,8 @@ export interface Design {
   summary: string;
   /** Hay una segunda versión del dibujo en <id>-b. */
   hasAlternate?: boolean;
+  /** Sale primero en los destacados de Inicio. */
+  featured?: boolean;
 }
 
 export const designs: Design[] = [

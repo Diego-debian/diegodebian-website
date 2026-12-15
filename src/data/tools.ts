@@ -6,6 +6,8 @@ export interface ToolItem {
   badgeKind: 'free' | 'beta';
   formats: string;
   shortDescription: string;
+  /** Frase corta para la tarjeta de Inicio. */
+  homeDescription?: string;
   preview: {
     src: string;
     width: number;
@@ -20,6 +22,7 @@ export interface ToolItem {
 export const tools: ToolItem[] = [
   {
     id: 'figure-studio',
+    homeDescription: 'Convierte imágenes en figuras 3D.',
     name: 'Figure Studio',
     category: 'Diseño 3D',
     statusLabel: 'Diseño y descarga gratuitos',
@@ -39,6 +42,7 @@ export const tools: ToolItem[] = [
   },
   {
     id: 'keychain-studio',
+    homeDescription: 'Diseña llaveros personalizados.',
     name: 'Keychain Studio',
     category: 'Diseño 3D',
     statusLabel: 'Aplicación interactiva · Beta',
@@ -58,6 +62,7 @@ export const tools: ToolItem[] = [
   },
   {
     id: 'christmas-studio',
+    homeDescription: 'Crea adornos navideños.',
     name: 'Christmas Studio',
     category: 'Diseño 3D',
     statusLabel: 'Aplicación interactiva · Beta',
