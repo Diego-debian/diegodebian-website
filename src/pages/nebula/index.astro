@@ -3,58 +3,86 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { nebula } from '../../data/commercial';
 import NebulaViewer from '../../components/design-d/NebulaViewer.astro';
 ---
-<BaseLayout title="Nebula — DiegoDebian" description="Nebula, aplicación Android para reproducir archivos MP3 y emisoras de radio por Internet.">
-  <section class="neb neb-view" aria-labelledby="nebula-title">
-    <div class="wrap view">
-      <div class="split">
-        <div class="col col-center">
-          <img class="neb-logo" src="/images/nebula-d/nebula-logo.jpg" width="64" height="64" alt="Icono de Nebula" />
-          <h1 id="nebula-title">Nebula</h1>
-          <p class="lead">{nebula.summary}</p>
-          <div class="actions">
-            <a class="btn btn-primary" href={nebula.playUrl} target="_blank" rel="noopener noreferrer">Ver en Google Play <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="info" data-tabs>
-            <div class="tabs" data-tablist aria-label="Información de Nebula">
-              <button type="button" data-tab="funciones">Qué hace</button>
-              <button type="button" data-tab="ficha">Ficha técnica</button>
-              <button type="button" data-tab="disponibilidad">Disponibilidad</button>
-            </div>
-            <div id="funciones" class="panel-body">
-              <ul class="checks"><li>Reproduce archivos MP3.</li><li>Sintoniza emisoras de radio por Internet.</li><li>Filtra emisoras por región y género.</li><li>Permite ocultar audios de mensajería.</li></ul>
-            </div>
-            <div id="ficha" class="panel-body">
-              <ul class="checks"><li>Plataforma: Android.</li><li>Desarrollo: Flutter y Dart.</li></ul>
-            </div>
-            <div id="disponibilidad" class="panel-body">
-              <p>Nebula Sync está disponible en Google Play. Consulta la ficha para ver detalles y requisitos.</p>
-              <p>Es un producto independiente de los servicios del taller. <a href="/contacto/?tema=servicio%3Asoftware">¿Necesitas una aplicación para tu proyecto?</a></p>
-            </div>
-          </div>
-        </div>
-        <div class="col"><NebulaViewer /></div>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
 
-<style>
-  .neb-view { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0; border-top-width: 3px; }
-  .neb-view :global(.neb-logo) { margin-bottom: var(--s2); }
-  .neb-view .lead { margin-bottom: var(--s3); }
-  .info { margin-top: var(--s3); --line: var(--graphite-600); }
-  .neb-view a:not(.btn) { color: var(--green-300); }
-  @media (min-width: 880px) { .info:global(.is-ready) .panel-body { min-height: 9rem; } }
-  .neb-view :global(.viewer) { flex: 1 0 auto; }
-  .neb-view :global(.viewer figure) { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 260px; }
-  .neb-view :global(.screen-img) { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; aspect-ratio: 540 / 1065; object-fit: contain; }
-  .neb-view :global(.viewer figcaption) { min-height: 0; padding-top: var(--s2); }
-  .neb-view :global(.screens) { margin-bottom: var(--s2); }
-  .neb-view :global(.screens button) { min-height: 36px; }
-  @media (max-width: 879px) { .neb-view :global(.viewer figure) { flex: none; height: 56dvh; } }
-</style>
+<BaseLayout mobileMenu title="Nebula Sync — Tu música. Tu universo. — DiegoDebian" description="Reproduce tus archivos MP3 y descubre emisoras de radio por Internet desde Android.">
+  <div class="wrap view neb-page" data-tabs>
+    <section class="nebula-panel" aria-labelledby="nebula-title">
+      <div class="nebula-copy">
+        <div class="nebula-brand">
+          <img class="nebula-logo" src="/images/nebula-d/nebula-logo.jpg" width="64" height="64" alt="" />
+          <span>Nebula Sync</span>
+        </div>
+        <h1 id="nebula-title">Tu música. <span class="nebula-title-accent">Tu universo.</span></h1>
+        <p class="nebula-lead">Reproduce tus archivos MP3 y descubre emisoras de radio por Internet desde Android.</p>
+        <a class="nebula-play nebula-play-wide" href={nebula.playUrl} target="_blank" rel="noopener noreferrer">Ver en Google Play <span aria-hidden="true">↗</span></a>
+      </div>
+      <NebulaViewer />
+      <a class="nebula-play nebula-play-narrow" href={nebula.playUrl} target="_blank" rel="noopener noreferrer">Ver en Google Play <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="nebula-info" aria-label="Información de Nebula Sync">
+      <div class="tabs" data-tablist aria-label="Información de Nebula Sync">
+        <button type="button" data-tab="funciones">Qué hace</button>
+        <button type="button" data-tab="ficha">Ficha técnica</button>
+        <button type="button" data-tab="disponibilidad">Disponibilidad</button>
+      </div>
+      <div id="funciones" class="panel-body">
+        <ul class="nebula-facts"><li>Reproduce archivos MP3.</li><li>Sintoniza emisoras de radio por Internet.</li><li>Filtra emisoras por región y género.</li><li>Permite ocultar audios de mensajería.</li></ul>
+      </div>
+      <div id="ficha" class="panel-body">
+        <ul class="nebula-facts"><li>Plataforma: Android.</li><li>Desarrollo: Flutter y Dart.</li></ul>
+      </div>
+      <div id="disponibilidad" class="panel-body">
+        <p>Nebula Sync está disponible en Google Play. Consulta la ficha para ver detalles y requisitos.</p>
+        <p>Es un producto independiente de los servicios del taller. <a href="/contacto/?tema=servicio%3Asoftware">¿Necesitas una aplicación para tu proyecto?</a></p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
 
 <script>
   import { setupTabs } from '../../lib/views';
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
 </script>
+
+<style>
+  .neb-page { flex: 1 1 0; min-height: 0; gap: 8px; padding-block: 8px 6px; }
+  .nebula-panel { display: grid; flex: 1 1 0; min-width: 0; min-height: 0; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 18px; padding: 14px 20px; border-radius: 10px; background: var(--inverse); color: var(--on-inverse); }
+  .nebula-copy { display: flex; min-width: 0; flex-direction: column; align-self: center; align-items: flex-start; gap: 10px; }
+  .nebula-brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 1.08rem; font-weight: 700; }
+  .nebula-logo { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+  .nebula-copy h1 { margin: 0; color: var(--on-inverse); font-size: clamp(1.9rem, min(3.2vw, 5.2dvh), 3rem); line-height: 1.06; }
+  .nebula-title-accent { color: var(--action); }
+  .nebula-lead { max-width: 42ch; margin: 0; color: var(--on-inverse-soft); font-size: 1.03rem; line-height: 1.4; }
+  .nebula-play { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 8px 20px; border-radius: var(--radius); background: var(--btn-primary-bg); color: var(--btn-primary-fg); font-family: var(--display); font-weight: 700; text-decoration: none; }
+  .nebula-play:hover { background: var(--action-hover); }
+  .nebula-play-narrow { display: none; }
+  :global(.nebula-panel > .car.nebula-carousel) { height: 100%; min-height: 0; align-self: stretch; }
+  .nebula-info { flex: 0 0 auto; min-width: 0; padding-inline: 2px; }
+  .nebula-info .tabs { flex-wrap: nowrap; gap: 4px; }
+  .nebula-info .tabs button { min-height: 40px; padding-inline: 12px; }
+  .nebula-info .panel-body { padding: 8px 4px 0; }
+  .nebula-info .panel-body[hidden] { display: none; }
+  .nebula-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding-left: 20px; color: var(--text-soft); font-size: .9rem; line-height: 1.3; }
+  .nebula-info .panel-body p { margin: 0 0 4px; color: var(--text-soft); font-size: .9rem; line-height: 1.3; }
+  .nebula-info .panel-body a { color: var(--green-700); }
+  @media (min-width: 880px) {
+    .nebula-info.is-ready .panel-body { min-height: 2.8rem; }
+  }
+  @media (max-width: 879px) {
+    .neb-page { gap: 6px; padding-block: 6px 4px; }
+    .nebula-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; gap: 4px; padding: 10px; }
+    .nebula-copy { gap: 5px; }
+    .nebula-brand { gap: 8px; font-size: .95rem; }
+    .nebula-logo { width: 40px; height: 40px; border-radius: 9px; }
+    .nebula-copy h1 { font-size: 1.42rem; line-height: 1.08; }
+    .nebula-lead { font-size: .84rem; line-height: 1.25; }
+    .nebula-play-wide { display: none; }
+    .nebula-play-narrow { display: inline-flex; min-height: 42px; padding-block: 6px; }
+    .nebula-info .tabs { gap: 0; justify-content: space-between; }
+    .nebula-info .tabs button { min-height: 42px; padding-inline: 7px; font-size: .84rem; white-space: nowrap; }
+    .nebula-info .panel-body { padding: 5px 4px 0; }
+    .nebula-facts { display: grid; gap: 2px; padding-left: 18px; font-size: .83rem; line-height: 1.2; }
+    .nebula-info .panel-body p { margin-bottom: 3px; font-size: .83rem; line-height: 1.2; }
+  }
+</style>
