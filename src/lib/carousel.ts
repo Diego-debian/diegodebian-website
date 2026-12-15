@@ -7,6 +7,7 @@ export function setupCarousel(root: HTMLElement) {
   if (!track || !prev || !next || !dots) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const counter = dots.hasAttribute('data-counter');
   let step = 1;
   let pages = 1;
   let index = 0;
@@ -19,7 +20,8 @@ export function setupCarousel(root: HTMLElement) {
   function mark() {
     const left = track!.scrollLeft;
     index = left >= maxScroll() - 2 ? pages - 1 : Math.min(pages - 1, Math.round(left / step));
-    Array.from(dots!.children).forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+    if (counter) dots!.textContent = `${index + 1} de ${pages}`;
+    else Array.from(dots!.children).forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
   }
 
   function measure() {
@@ -29,7 +31,7 @@ export function setupCarousel(root: HTMLElement) {
     const width = item.getBoundingClientRect().width + gap;
     step = width * Math.max(1, Math.floor((track!.clientWidth + gap + 1) / width));
     pages = maxScroll() > 2 ? Math.ceil((maxScroll() - 2) / step) + 1 : 1;
-    if (dots!.children.length !== pages) {
+    if (!counter && dots!.children.length !== pages) {
       dots!.replaceChildren(
         ...Array.from({ length: pages }, (_, i) => {
           const dot = document.createElement('button');

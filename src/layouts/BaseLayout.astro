@@ -53,7 +53,7 @@ const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
     <a class="skip" href="#main">Saltar al contenido</a>
     <Header menu={mobileMenu} />
     <main id="main" tabindex="-1"><slot /></main>
-    <Footer />
+    <Footer compact={mobileMenu} />
     <WhatsAppDialog />
   </body>
 </html>

@@ -15,10 +15,12 @@ interface Props {
   moreHref?: string;
   moreLabel?: string;
   class?: string;
+  /** Una tarjeta a la vez, con indicador «1 de N» (móvil). */
+  counter?: boolean;
 }
-const { title, icon, slides, moreHref, moreLabel, class: className } = Astro.props;
+const { title, icon, slides, moreHref, moreLabel, class: className, counter = false } = Astro.props;
 ---
-<section class:list={['car', className]} aria-label={title} aria-roledescription="carrusel" data-carousel>
+<section class:list={['car', className, { counter }]} aria-label={title} aria-roledescription="carrusel" data-carousel>
   <div class="car-head">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {icon === 'tag'
@@ -47,7 +49,7 @@ const { title, icon, slides, moreHref, moreLabel, class: className } = Astro.pro
     </ul>
     <button type="button" class="car-arrow next" data-next aria-label={`Siguiente en ${title}`} hidden>›</button>
   </div>
-  <div class="car-dots" data-dots></div>
+  <div class="car-dots" data-dots data-counter={counter ? '' : undefined}></div>
 </section>
 
 <style is:global>
@@ -81,6 +83,19 @@ const { title, icon, slides, moreHref, moreLabel, class: className } = Astro.pro
     .car-track li { flex-basis: 66%; }
     .car-head a, .car-action { min-height: 44px; }
     .car-arrow { width: 44px; height: 44px; }
+
+    /* Tarjeta protagonista: una completa por vista; los controles van debajo, sin taparla. */
+    .car.counter { position: relative; padding-bottom: var(--s2); }
+    .car.counter .car-body { position: static; }
+    .view .car.counter .car-track { margin: 0; }
+    .car.counter .car-track li { flex-basis: 100%; scroll-snap-stop: always; gap: 4px; background: var(--surface); }
+    .view .car.counter h3 { font-size: 1.2rem; }
+    .view .car.counter p { font-size: .95rem; }
+    .car.counter .car-action { align-self: stretch; margin: 4px var(--s5) 0; font-size: 1rem; }
+    .car.counter .car-arrow { top: auto; bottom: var(--s2); transform: none; box-shadow: none; }
+    .car.counter .car-arrow.prev { left: var(--s3); }
+    .car.counter .car-arrow.next { right: var(--s3); }
+    .car.counter .car-dots { align-items: center; height: 44px; margin-top: var(--s2); color: var(--text-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
   }
 </style>
 
