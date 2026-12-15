@@ -10,47 +10,56 @@ const needs = [
   { value: 'orientacion', label: 'No sé cuál me sirve' },
 ];
 ---
-<BaseLayout title="Productos y piezas a medida — DiegoDebian" description="Llaveros y adornos por encargo, accesorios para celular y piezas impresas en 3D. Consulta y solicita por WhatsApp.">
-  <div class="wrap view" data-tabs>
-    <div class="view-head">
+<BaseLayout title="Productos — DiegoDebian" description="Explora llaveros, adornos, accesorios y piezas 3D. Diseños por encargo y referencias con disponibilidad por confirmar." mobileMenu>
+  <div class="wrap view product-page">
+    <header class="product-heading">
       <h1>Productos</h1>
-      <div class="tabs" data-tablist aria-label="Vistas de Productos">
-        <button type="button" data-tab="catalogo">Catálogo</button>
-        <button type="button" data-tab="consulta">Consulta celular</button>
-        <button type="button" data-tab="envios">Envíos y condiciones</button>
+      <p>Diseños por encargo, accesorios y piezas 3D.</p>
+    </header>
+
+    <CatalogBrowser />
+
+    <details class="product-help">
+      <summary>Consulta de modelo y envíos</summary>
+      <div class="product-help-content">
+        <section aria-labelledby="query-title">
+          <h2 id="query-title">Consulta rápida para tu modelo</h2>
+          <p>Prepara el mensaje, revisa los datos y envíalo por WhatsApp.</p>
+          <div class="narrow"><ModelQuery needs={needs} /></div>
+          <p><a class="textlink" href="/servicios/reparacion/#repuestos">¿La pantalla ya está rota? Cotiza el repuesto <span aria-hidden="true">→</span></a></p>
+        </section>
+        <section aria-labelledby="delivery-title">
+          <h2 id="delivery-title">Envíos y condiciones</h2>
+          <p>{deliveryTerms}</p>
+          <p>Las piezas y diseños se fabrican después de acordar tamaño, material y valor. Las vistas marcadas como “Diseño digital” no son fotografías de piezas impresas.</p>
+          <p>{accessoriesImageNote}</p>
+          <p><a class="btn btn-secondary" href="/contacto/">¿Buscas una pieza que no está aquí?</a></p>
+        </section>
       </div>
-    </div>
-
-    <section id="catalogo" class="fill catalog" aria-label="Catálogo">
-      <CatalogBrowser />
-      <p class="catalog-note">«Diseño digital» no es foto de una pieza impresa. Las imágenes de accesorios son ilustrativas, algunas con IA, y no confirman compatibilidad.</p>
-    </section>
-
-    <section id="consulta" class="panel-body" aria-labelledby="query-title">
-      <h2 id="query-title">Consulta rápida para tu modelo</h2>
-      <p>Preparas el mensaje, lo revisas y lo envías por WhatsApp.</p>
-      <div class="narrow"><ModelQuery needs={needs} /></div>
-      <p><a class="textlink" href="/servicios/reparacion/#repuestos">¿La pantalla ya está rota? Cotiza el repuesto <span aria-hidden="true">→</span></a></p>
-    </section>
-
-    <section id="envios" class="panel-body legal" aria-labelledby="terms-title">
-      <h2 id="terms-title">Envíos y condiciones</h2>
-      <p>{deliveryTerms}</p>
-      <p>Los diseños y las piezas por encargo se fabrican después de acordar tamaño, material y valor. Las imágenes marcadas «Diseño digital» son vistas del diseño, no fotografías de piezas impresas.</p>
-      <p>{accessoriesImageNote}</p>
-      <p><a class="btn btn-secondary" href="/contacto/">¿Necesitas una pieza que no está aquí?</a></p>
-    </section>
+    </details>
   </div>
 </BaseLayout>
 
 <style>
+  .product-page { flex: 1 1 0; min-height: 0; gap: 6px; padding-block: 8px 6px; }
+  .product-heading { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+  .product-heading h1 { margin: 0; }
+  .product-heading p { max-width: 54ch; margin: 0; color: var(--text-soft); font-size: .96rem; line-height: 1.3; }
+  .product-help { flex: 0 0 auto; border-top: 1px solid var(--line); }
+  .product-help summary { min-height: 30px; padding: 4px 2px; color: var(--confirm); font-size: .86rem; font-weight: 700; cursor: pointer; }
+  .product-help-content { display: grid; gap: 20px; padding-block: 12px; }
+  .product-help-content h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .product-help-content p { margin: 0 0 6px; }
   .narrow { max-width: 60rem; }
-  .catalog { gap: var(--s2); }
-  .catalog-note { max-width: none; text-align: center; font-size: .875rem; color: var(--text-soft); }
-  .view .catalog-note { margin: 0; }
+  @media (min-width: 880px) {
+    .product-heading { align-items: center; }
+    .product-help-content { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 879px) {
+    .product-page { gap: 5px; padding-block: 6px 4px; }
+    .product-heading { gap: 1px 8px; }
+    .product-heading h1 { font-size: 1.55rem; }
+    .product-heading p { font-size: .82rem; }
+    .product-help summary { min-height: 28px; font-size: .8rem; }
+  }
 </style>
-
-<script>
-  import { setupTabs } from '../../lib/views';
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setupTabs);
-</script>

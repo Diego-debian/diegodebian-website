@@ -20,6 +20,7 @@ export interface Product {
   id: string;
   name: string;
   category: string;
+  catalogTypes?: string[];
   status: ProductStatus;
   statusLabel: string;
   summary: string;
@@ -121,8 +122,8 @@ export const products: Product[] = [
   { id: "carcasa", name: "Carcasa impresa en 3D", category: "Piezas a medida", status: "example", statusLabel: "Referencia de ejemplo", summary: "Carcasa diseñada y fabricada por encargo para tu modelo. Es distinta de las fundas comerciales.", material: "Por confirmar según referencia", quoteNeeds: ["Marca y modelo exacto", "Color preferido"], diagram: "carcasa", tintable: true },
   { id: "soporte-celular", name: "Soporte de escritorio para celular", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Base impresa según el tamaño del equipo y la inclinación que prefieras.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo del teléfono", "Si lo usas con carcasa", "Color preferido"], diagram: "soporte", tintable: true },
   { id: "repuesto", name: "Pieza de reemplazo a medida", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Perillas, clips, tapas y uniones modeladas a partir de una referencia.", material: "PLA, si el uso lo permite", quoteNeeds: ["Foto con regla", "Dónde va instalada", "Si recibe calor o fuerza"], diagram: "repuesto" },
-  { id: "caja-electronica", name: "Caja para ESP32 con pantalla", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Caja ajustada a la placa, pantalla OLED y puntos de conexión del proyecto.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo de la placa", "Medida de la pantalla", "Salidas de cables"], diagram: "caja", tintable: true },
-  { id: "llavero", name: "Llavero con nombre", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Llavero o placa impresa con el texto que indiques.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Texto exacto", "Cantidad", "Colores preferidos"], diagram: "llavero", tintable: true },
+  { id: "caja-electronica", name: "Caja para ESP32 con pantalla", category: "Piezas a medida", catalogTypes: ["Tecnología"], status: "made-to-order", statusLabel: "Por encargo", summary: "Caja ajustada a la placa, pantalla OLED y puntos de conexión del proyecto.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo de la placa", "Medida de la pantalla", "Salidas de cables"], diagram: "caja", tintable: true },
+  { id: "llavero", name: "Llavero con nombre", category: "Piezas a medida", catalogTypes: ["Llaveros"], status: "made-to-order", statusLabel: "Por encargo", summary: "Llavero o placa impresa con el texto que indiques.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Texto exacto", "Cantidad", "Colores preferidos"], diagram: "llavero", tintable: true },
   { id: "resina", name: "Objetos en resina con molde", category: "Fabricación propia", status: "example", statusLabel: "En preparación", summary: "Esta línea todavía no tiene referencias confirmadas para cotizar.", material: "Por confirmar", quoteNeeds: ["Qué tipo de objeto te interesa"], diagram: "resina" },
 ];
 

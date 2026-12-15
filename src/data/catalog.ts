@@ -27,6 +27,10 @@ export interface CatalogItem {
   category: string;
   /** Etiqueta del filtro del catálogo. */
   group: string;
+  /** Product-type filters for the catalog. */
+  productTypes: string[];
+  /** Real editorial collections represented by this design. */
+  collections: string[];
   /** La imagen es la vista digital de un diseño, no una fotografía. */
   digitalPreview?: boolean | undefined;
   /** Sale primero en los destacados de Inicio. */
@@ -79,6 +83,8 @@ const accessoryItems: CatalogItem[] = accessories.map((item, idx) => ({
   name: item.name,
   category: 'Accesorios para celulares',
   group: 'Accesorios',
+  productTypes: ['Accesorios', 'Tecnología'],
+  collections: [],
   images: item.image
     ? [
         {
@@ -113,6 +119,11 @@ const product3dItems: CatalogItem[] = products.map((product, idx) => ({
   name: product.name,
   category: product.category,
   group: 'Piezas 3D',
+  productTypes: [
+    'Piezas 3D',
+    ...(product.catalogTypes ?? []),
+  ],
+  collections: [],
   diagram: product.diagram as DiagramName,
   priceNote: 'Se cotiza en COP según medidas y material',
   shortDescription: product.summary,
@@ -146,12 +157,24 @@ function designImage(slug: string, alt: string): CatalogImage {
   };
 }
 
+function designCollections(category: string, id: string): string[] {
+  if (category === 'Fauna colombiana') return ['Colombia', 'Navidad'];
+  if (category === 'Navidad') return ['Navidad'];
+  if (category === 'Mascotas') return ['Mascotas', 'Navidad'];
+  if (category === 'Mensajes familiares') return ['Familia', ...(id === 'mi-mayor-tesoro' || id === 'juntos-es-mejor' ? ['Navidad'] : [])];
+  if (category === 'Profesiones') return ['Profesiones', 'Navidad'];
+  if (category === 'Personalizados') return ['Familia', 'Personalizados'];
+  return [];
+}
+
 const designItems: CatalogItem[] = designs.map((design, idx) => ({
   id: design.id,
   sku: `DD-DIS-${String(idx + 1).padStart(3, '0')}`,
   name: design.name,
   category: design.category,
   group: design.category,
+  productTypes: ['Llaveros', 'Adornos'],
+  collections: designCollections(design.category, design.id),
   digitalPreview: true,
   featured: design.featured,
   images: [
@@ -182,6 +205,13 @@ export const catalogItems: CatalogItem[] = [...designItems, ...accessoryItems, .
 
 export const catalogCategories = Array.from(
   new Set(catalogItems.map((item) => item.group))
+);
+
+export const catalogTypes = ['Llaveros', 'Adornos', 'Accesorios', 'Piezas 3D', 'Tecnología']
+  .filter((type) => catalogItems.some((item) => item.productTypes.includes(type)));
+
+export const catalogCollections = Array.from(
+  new Set(catalogItems.flatMap((item) => item.collections))
 );
 
 export const catalogSections = [

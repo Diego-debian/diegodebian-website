@@ -1,30 +1,57 @@
 ---
-import { catalogItems, catalogCategories, formatCop } from '../../data/catalog';
+import { catalogItems, catalogTypes, catalogCollections, formatCop } from '../../data/catalog';
 import TechnicalDiagram from './TechnicalDiagram.astro';
 
-const slug = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const statusFor = (item: (typeof catalogItems)[number]) => {
+  if (item.availability === 'available') return 'Disponible para compra';
+  if (item.availability === 'made-to-order') return 'Se fabrica por encargo';
+  return item.availabilityLabel;
+};
+
+const imageKindFor = (item: (typeof catalogItems)[number]) =>
+  item.digitalPreview ? 'Diseño digital' : item.images?.length ? 'Imagen ilustrativa' : 'Diagrama ilustrativo';
+
+const priceFor = (item: (typeof catalogItems)[number]) => {
+  if (typeof item.priceCop === 'number') return formatCop(item.priceCop);
+  if (item.availability === 'example' && item.availabilityLabel === 'En preparación') return item.availabilityLabel;
+  return item.priceNote;
+};
 ---
 
-<div class="fill browser" data-pager-root data-noun="referencia">
-  <div class="filters" role="group" aria-label="Filtrar catálogo por categoría">
-    <button type="button" data-filter="all" aria-pressed="true">Todo</button>
-    {catalogCategories.map((cat) => (
-      <button type="button" data-filter={cat} data-slug={slug(cat)} aria-pressed="false">{cat}</button>
-    ))}
+<div class="catalog-browser" data-catalog-root data-noun="producto">
+  <div class="catalog-controls">
+    <label class="catalog-search">
+      <span class="sr-only">Buscar productos por nombre, referencia o categoría</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+      <input type="search" data-catalog-search placeholder="Buscar productos…" autocomplete="off" />
+    </label>
+    <label class="catalog-select">
+      <span class="sr-only">Tipo de producto</span>
+      <select data-type aria-label="Tipo de producto">
+        <option value="all">Todos</option>
+        {catalogTypes.map((type) => <option value={type}>{type}</option>)}
+      </select>
+    </label>
+    <label class="catalog-select">
+      <span class="sr-only">Colección</span>
+      <select data-collection aria-label="Colección">
+        <option value="all">Todas las colecciones</option>
+        {catalogCollections.map((collection) => <option value={collection}>{collection}</option>)}
+      </select>
+    </label>
   </div>
-  <p class="sr-only" role="status" aria-live="polite" data-count>{catalogItems.length} referencias</p>
 
-  <ul class="catalog-commerce" data-grid>
+  <p class="catalog-status sr-only" role="status" aria-live="polite" data-count></p>
+  <ul class="catalog-grid" data-grid aria-label="Productos">
     {catalogItems.map((item) => (
-      <li class="commerce-card" data-item data-group={item.group}>
-        <a href={`/productos/${item.id}/`}>
-          <span class="commerce-media">
+      <li class="catalog-card" data-item data-product-types={item.productTypes.join('|')} data-collections={item.collections.join('|')} data-search-text={`${item.name} ${item.sku} ${item.category} ${item.id}`}>
+        <a href={`/productos/${item.id}/`} aria-label={`Ver producto: ${item.name}`}>
+          <span class="catalog-media">
             {item.images?.[0] ? (
               <img
                 src={item.images[0].src}
                 srcset={item.images[0].srcset}
-                sizes="(min-width: 880px) 260px, 45vw"
+                sizes="(min-width: 880px) 280px, 44vw"
                 width={item.images[0].width}
                 height={item.images[0].height}
                 alt={item.images[0].alt}
@@ -32,100 +59,164 @@ const slug = (text: string) =>
                 decoding="async"
               />
             ) : item.diagram ? (
-              <span
-                class="commerce-diagram"
-                style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}
-              >
+              <span class="catalog-diagram" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
                 <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
               </span>
             ) : null}
-            {item.digitalPreview && <span class="commerce-flag">Diseño digital</span>}
+            <span class="catalog-flag">{imageKindFor(item)}</span>
           </span>
-          <span class="commerce-name">{item.name}</span>
-          <span class="commerce-price">
-            {typeof item.priceCop === 'number' ? formatCop(item.priceCop) : item.priceNote}
+          <span class="catalog-copy">
+            <span class="catalog-mode">{statusFor(item)}</span>
+            <strong class="catalog-name">{item.name}</strong>
+            <span class="catalog-description">{item.shortDescription}</span>
+            <span class:list={['catalog-price', { 'has-price': typeof item.priceCop === 'number' }]}>{priceFor(item)}</span>
+            <span class="catalog-cta">Ver producto <span aria-hidden="true">→</span></span>
           </span>
-          <span class="commerce-cta">{item.commercialActionLabel} <span aria-hidden="true">→</span></span>
         </a>
       </li>
     ))}
   </ul>
 
-  <nav class="pager" data-pager aria-label="Paginación del catálogo" hidden>
+  <nav class="catalog-pager" data-pager aria-label="Paginación del catálogo" hidden>
     <button type="button" class="btn btn-secondary btn-sm" data-prev>← Anterior</button>
-    <span data-page-info></span>
+    <span data-page-info aria-live="polite"></span>
     <button type="button" class="btn btn-secondary btn-sm" data-next>Siguiente →</button>
   </nav>
 </div>
 
 <style>
-  .browser { gap: var(--s2); }
-  .catalog-commerce {
-    --card-min: 250px;
-    list-style: none;
-    padding: 0;
-    flex: 1 1 0;
-    min-height: var(--card-min);
-    max-height: 1000px;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--s3);
+  .catalog-browser { display: flex; min-width: 0; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 8px; }
+  .catalog-controls { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(150px, 190px) minmax(160px, 200px); gap: 8px; }
+  .catalog-search, .catalog-select { position: relative; display: flex; min-width: 0; min-height: 40px; align-items: center; margin: 0; }
+  .catalog-search svg { position: absolute; left: 12px; width: 18px; fill: none; stroke: var(--text-soft); stroke-width: 1.8; stroke-linecap: round; }
+  .catalog-search input, .catalog-select select { width: 100%; min-width: 0; height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: .92rem; }
+  .catalog-search input { padding-left: 38px; }
+  .catalog-search input:focus-visible, .catalog-select select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .catalog-grid { --columns: 4; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-content: stretch; gap: 10px; min-width: 0; min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; }
+  .catalog-card { min-width: 0; min-height: 0; }
+  .catalog-card > a { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); text-decoration: none; }
+  .catalog-card > a:hover { border-color: var(--graphite-600); }
+  .catalog-card > a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .catalog-media { position: relative; display: grid; min-height: 120px; flex: 1 1 auto; place-items: center; overflow: hidden; border-radius: 7px; background: var(--bg); }
+  .catalog-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .catalog-diagram { position: absolute; inset: 4px; display: grid; place-items: center; }
+  .catalog-diagram :global(.diagram-host), .catalog-diagram :global(.dg) { width: 100%; height: 100%; min-height: 0; }
+  .catalog-flag { position: absolute; bottom: 6px; left: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); font-size: .72rem; line-height: 1.2; }
+  .catalog-copy { display: flex; min-height: 0; flex-direction: column; gap: 3px; }
+  .catalog-mode { color: var(--confirm); font-size: .74rem; line-height: 1.2; }
+  .catalog-name { color: var(--text); font-family: var(--display); font-size: .98rem; font-weight: 700; line-height: 1.15; }
+  .catalog-description { color: var(--text-soft); font-size: .82rem; line-height: 1.25; }
+  .catalog-price { color: var(--text); font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .catalog-price.has-price { font-family: var(--display); font-size: 1rem; font-weight: 750; }
+  .catalog-cta { display: flex; min-height: 32px; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; padding: 4px 8px; border-radius: 6px; background: var(--action); color: var(--on-action); font-family: var(--display); font-size: .86rem; font-weight: 700; }
+  .catalog-card > a:hover .catalog-cta { background: var(--action-hover); }
+  .catalog-pager { display: flex; min-height: 36px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 12px; }
+  .catalog-pager span { min-width: 110px; color: var(--text-soft); font-size: .86rem; text-align: center; }
+  .catalog-pager .btn { min-height: 36px; padding: 5px 11px; font-size: .84rem; }
+  @media (min-width: 880px) {
+    .catalog-controls { flex: 0 0 auto; }
+    .catalog-card > a { gap: 6px; padding: 9px; }
+    .catalog-name { font-size: 1rem; }
   }
-  .view .catalog-commerce { margin: 0; }
-  @media (max-width: 1099px) { .catalog-commerce { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 879px) { .catalog-commerce { flex: none; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 339px) { .catalog-commerce { grid-template-columns: 1fr; } }
-
-  .commerce-card { min-width: 0; }
-  .commerce-card a {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    height: 100%;
-    padding: var(--s2);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: var(--text);
-    text-decoration: none;
+  @media (max-width: 879px) {
+    .catalog-browser { gap: 6px; }
+    .catalog-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .catalog-search { grid-column: 1 / -1; }
+    .catalog-search, .catalog-select { min-height: 38px; }
+    .catalog-search input, .catalog-select select { height: 38px; font-size: .84rem; }
+    .catalog-grid { --columns: 2; grid-template-rows: repeat(2, auto); align-content: start; gap: 8px; }
+    .catalog-grid[data-density="compact"] { grid-template-rows: auto; flex: 0 0 auto; }
+    .catalog-browser[data-density="compact"] { flex: 0 0 auto; }
+    .catalog-grid[data-density="compact"] .catalog-card > a { height: auto; }
+    .catalog-card > a { gap: 3px; padding: 6px; }
+    .catalog-media { min-height: 0; flex: 0 0 auto; aspect-ratio: 1 / 1; }
+    .catalog-copy { gap: 2px; }
+    .catalog-mode { font-size: .72rem; }
+    .catalog-name { font-size: .88rem; line-height: 1.12; }
+    .catalog-description { font-size: .76rem; line-height: 1.18; }
+    .catalog-price { font-size: .76rem; }
+    .catalog-price.has-price { font-size: .88rem; }
+    .catalog-cta { min-height: 30px; font-size: .8rem; }
+    .catalog-pager { min-height: 34px; gap: 8px; }
+    .catalog-pager span { min-width: 92px; font-size: .78rem; }
+    .catalog-pager .btn { min-height: 34px; padding: 4px 8px; font-size: .78rem; }
   }
-  .commerce-card a:hover { border-color: var(--text); }
-  .commerce-media {
-    position: relative;
-    display: block;
-    flex: 1 1 0;
-    min-height: 110px;
-    background: var(--bg);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  @media (max-width: 879px) { .commerce-media { flex: none; aspect-ratio: 1; } }
-  .commerce-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .commerce-diagram { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s2); }
-  .commerce-diagram :global(.diagram-host) { width: 100%; height: 100%; min-height: 0; }
-  .commerce-diagram :global(.dg) { width: 100%; height: 100%; }
-  .commerce-flag {
-    position: absolute;
-    left: 4px;
-    bottom: 4px;
-    padding: 0 6px;
-    font-size: .78rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    color: var(--text-soft);
-  }
-  .commerce-name {
-    font-weight: 700;
-    line-height: 1.25;
-    /* Siempre dos líneas: todas las tarjetas miden lo mismo y la paginación no salta. */
-    min-height: 2.5em;
-  }
-  .commerce-price { margin-top: auto; font-size: .9rem; line-height: 1.3; color: var(--text-soft); }
-  .commerce-cta { font-size: .95rem; font-weight: 700; color: var(--confirm); }
 </style>
 
 <script>
-  import { setupPager } from '../../lib/views';
-  document.querySelectorAll<HTMLElement>('[data-pager-root]').forEach(setupPager);
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  document.querySelectorAll<HTMLElement>('[data-catalog-root]').forEach((root) => {
+    const grid = root.querySelector<HTMLElement>('[data-grid]');
+    const search = root.querySelector<HTMLInputElement>('[data-catalog-search]');
+    const type = root.querySelector<HTMLSelectElement>('[data-type]');
+    const collection = root.querySelector<HTMLSelectElement>('[data-collection]');
+    const items = Array.from(grid?.querySelectorAll<HTMLElement>(':scope > [data-item]') ?? []);
+    const nav = root.querySelector<HTMLElement>('[data-pager]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const info = root.querySelector<HTMLElement>('[data-page-info]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-next]');
+    if (!grid || !search || !type || !collection) return;
+
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('buscar') ?? '';
+    if ([...type.options].some((option) => option.value === params.get('tipo'))) type.value = params.get('tipo')!;
+    if ([...collection.options].some((option) => option.value === params.get('coleccion'))) collection.value = params.get('coleccion')!;
+    let page = Math.max(1, Number(params.get('pagina')) || 1);
+
+    const matches = () => {
+      const query = normalize(search.value);
+      return items.filter((item) => {
+        const types = (item.dataset.productTypes ?? '').split('|');
+        const collections = (item.dataset.collections ?? '').split('|');
+        const text = normalize(item.dataset.searchText ?? '');
+        return (!query || text.includes(query))
+          && (type.value === 'all' || types.includes(type.value))
+          && (collection.value === 'all' || collections.includes(collection.value));
+      });
+    };
+
+    const pageSize = () => {
+      if (innerWidth < 880) return 2;
+      return Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    };
+
+    function render(updateUrl = true) {
+      const results = matches();
+      const size = pageSize();
+      root.dataset.density = innerWidth < 880 && size === 2 ? 'compact' : 'standard';
+      grid.dataset.density = root.dataset.density;
+      const pages = Math.max(1, Math.ceil(results.length / size));
+      page = Math.min(page, pages);
+      const first = (page - 1) * size;
+      const visible = new Set(results.slice(first, first + size));
+      items.forEach((item) => { item.hidden = !visible.has(item); });
+      if (count) count.textContent = `${results.length} ${results.length === 1 ? 'producto' : 'productos'}`;
+      if (info) info.textContent = results.length ? `${first + 1}–${Math.min(first + size, results.length)} de ${results.length} · ${page}/${pages}` : 'Sin resultados';
+      if (nav) nav.hidden = pages <= 1;
+      if (prev) prev.disabled = page <= 1;
+      if (next) next.disabled = page >= pages;
+      if (!updateUrl) return;
+      const url = new URL(location.href);
+      for (const key of ['buscar', 'tipo', 'coleccion', 'pagina']) url.searchParams.delete(key);
+      if (search.value.trim()) url.searchParams.set('buscar', search.value.trim());
+      if (type.value !== 'all') url.searchParams.set('tipo', type.value);
+      if (collection.value !== 'all') url.searchParams.set('coleccion', collection.value);
+      if (page > 1) url.searchParams.set('pagina', String(page));
+      history.replaceState(null, '', url);
+    }
+
+    search.addEventListener('input', () => { page = 1; render(); });
+    type.addEventListener('change', () => { page = 1; render(); });
+    collection.addEventListener('change', () => { page = 1; render(); });
+    prev?.addEventListener('click', () => { page = Math.max(1, page - 1); render(); });
+    next?.addEventListener('click', () => { page += 1; render(); });
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => render(false), 120);
+    });
+    render(false);
+  });
 </script>
