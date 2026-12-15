@@ -1,97 +1,78 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { tools, toolCategories } from '../../data/tools';
-
-const showFilters = toolCategories.length > 1;
-const slug = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+import Carousel from '../../components/design-d/Carousel.astro';
+import NebulaPromo from '../../components/design-d/NebulaPromo.astro';
+import { tools } from '../../data/tools';
 ---
-<BaseLayout title="Herramientas digitales — DiegoDebian" description="Aplicaciones interactivas para diseñar llaveros, adornos y figuras 3D personalizadas.">
-  <div class="wrap view" data-pager-root data-noun="herramienta">
-    <div class="view-head">
-      <h1>Herramientas digitales</h1>
-      <p>Diseña en el navegador, descarga STL/3MF y, si quieres, pide la fabricación.</p>
-    </div>
-    {showFilters && (
-      <div class="filters" role="group" aria-label="Filtrar herramientas por categoría">
-        <button type="button" data-filter="all" aria-pressed="true">Todas</button>
-        {toolCategories.map((cat) => (
-          <button type="button" data-filter={cat} data-slug={slug(cat)} aria-pressed="false">{cat}</button>
-        ))}
-      </div>
-    )}
-    <p class="sr-only" role="status" aria-live="polite" data-count>{tools.length} herramientas</p>
 
-    <ul class="tools-grid" data-grid>
-      {tools.map((tool, index) => (
-        <li class="tool-card" data-item data-group={tool.category}>
-          <a class="media tool-preview" href={tool.href} aria-label={tool.ctaLabel}>
-            <img
-              src={tool.preview.src}
-              width={tool.preview.width}
-              height={tool.preview.height}
-              alt={tool.preview.alt}
-              loading={index < 3 ? 'eager' : 'lazy'}
-            />
+<BaseLayout mobileMenu title="Herramientas gratuitas — DiegoDebian" description="Diseña, personaliza y crea tus propios proyectos con nuestras aplicaciones.">
+  <div class="wrap view tools-page">
+    <header class="tools-heading">
+      <h1>Herramientas gratuitas.</h1>
+      <p>Diseña, personaliza y crea tus propios proyectos con nuestras aplicaciones.</p>
+    </header>
+
+    <Carousel title="Herramientas" icon="cube" slides={[]} class="tools-carousel" counter keyboard>
+      {tools.map((tool) => (
+        <li slot="slides" class="tool-card">
+          <a class="tool-link" href={tool.href} aria-label={`Usar gratis: ${tool.name}`}>
+            <span class="tool-media">
+              <img src={tool.preview.src} width={tool.preview.width} height={tool.preview.height} alt={tool.preview.alt} loading="lazy" decoding="async" />
+            </span>
+            <span class="tool-copy">
+              <strong class="tool-name">{tool.name}</strong>
+              <span class="tool-description">{tool.homeDescription ?? tool.shortDescription}</span>
+              <span class="tool-cta">Usar gratis <span aria-hidden="true">→</span></span>
+            </span>
           </a>
-          <div class="tool-copy">
-            <div class="tool-meta-row">
-              <p class="tool-status">{tool.statusLabel}</p>
-              <span class="tool-formats-badge">{tool.formats}</span>
-            </div>
-            <h3>{tool.name}</h3>
-            <p class="tool-desc">{tool.shortDescription}</p>
-            <div class="tool-actions">
-              <a class="btn btn-primary btn-sm" href={tool.href}>{tool.ctaLabel} <span aria-hidden="true">→</span></a>
-              {tool.fabricateHref && (
-                <a class="btn btn-secondary btn-sm" href={tool.fabricateHref}>Solicitar fabricación</a>
-              )}
-            </div>
-          </div>
         </li>
       ))}
-    </ul>
+    </Carousel>
 
-    <nav class="pager" data-pager aria-label="Paginación de herramientas" hidden>
-      <button type="button" class="btn btn-secondary btn-sm" data-prev>← Anterior</button>
-      <span data-page-info></span>
-      <button type="button" class="btn btn-secondary btn-sm" data-next>Siguiente →</button>
-    </nav>
+    <NebulaPromo />
   </div>
 </BaseLayout>
 
-<script>
-  import { setupPager } from '../../lib/views';
-  document.querySelectorAll<HTMLElement>('[data-pager-root]').forEach(setupPager);
-</script>
-
 <style>
-  .tools-grid {
-    --card-min: 360px;
-    list-style: none;
-    padding: 0;
-    flex: 1 1 0;
-    min-height: var(--card-min);
-    max-height: 640px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s4);
-  }
-  .view .tools-grid { margin: 0; }
+  .tools-page { flex: 1 1 0; min-height: 0; gap: 6px; padding-block: 8px 6px; }
+  .tools-heading { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+  .tools-heading h1 { margin: 0; }
+  .tools-heading p { max-width: 66ch; margin: 0; color: var(--text-soft); font-size: .96rem; line-height: 1.3; }
+  :global(.car.tools-carousel) { flex: 1 1 auto; min-height: 0; padding: 0; border: 0; background: transparent; }
+  :global(.car.tools-carousel .car-head) { display: none; }
+  :global(.car.tools-carousel .car-body) { padding: 0 36px; }
+  :global(.car.tools-carousel .car-track) { gap: 12px; margin: 0; }
+  :global(.car.tools-carousel .car-track li.tool-card) { flex-basis: calc((100% - 24px) / 3); align-items: stretch; gap: 0; padding: 10px; overflow: hidden; }
+  .tool-link { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 8px; color: var(--text); text-align: center; text-decoration: none; }
+  .tool-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .tool-media { position: relative; display: grid; min-height: 92px; flex: 1 1 92px; place-items: center; overflow: hidden; border-radius: 7px; background: var(--bg); }
+  .tool-media img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+  .tool-copy { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 3px; }
+  .tool-name { color: var(--text); font-family: var(--display); font-size: 1.08rem; font-weight: 700; line-height: 1.15; }
+  .tool-description { color: var(--text-soft); font-size: .9rem; line-height: 1.25; }
+  .tool-cta { display: flex; min-height: 38px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; margin-top: auto; padding: 4px 12px; border-radius: 6px; background: var(--action); color: var(--on-action); font-family: var(--display); font-size: .92rem; font-weight: 700; }
+  .tool-link:hover .tool-cta { background: var(--action-hover); }
+  @media (min-width: 880px) { .tools-heading { align-items: center; } }
   @media (max-width: 879px) {
-    .tools-grid { flex: none; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tools-page { gap: 5px; padding-block: 6px 4px; }
+    .tools-heading { gap: 1px 8px; }
+    .tools-heading h1 { font-size: 1.55rem; }
+    .tools-heading p { font-size: .82rem; }
+    :global(.car.tools-carousel) { padding: 0; }
+    :global(.car.tools-carousel .car-body) { padding: 0; }
+    :global(.car.tools-carousel .car-track) { gap: 0; }
+    :global(.car.tools-carousel .car-track li.tool-card) { flex-basis: 100%; scroll-snap-stop: always; padding: 8px; }
+    .tool-link { gap: 6px; }
+    .tool-media { flex: 1 1 0; min-height: 0; }
+    .tool-copy { gap: 4px; }
+    .tool-name { font-size: 1.15rem; }
+    .tool-description { font-size: .9rem; }
+    .tool-cta { min-height: 40px; }
   }
-  @media (max-width: 620px) { .tools-grid { grid-template-columns: 1fr; } }
-
-  .tool-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--s3); gap: var(--s2); min-width: 0; }
-  .tool-card:hover { border-color: var(--text); }
-  .tool-preview { display: block; border-radius: var(--radius); background: var(--bg); }
-  @media (max-width: 879px) { .tool-preview { height: 170px; } }
-  .tool-copy { display: flex; flex-direction: column; gap: 4px; }
-  .tool-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
-  .view .tool-status { margin: 0; color: var(--crimson-700); font-size: .76rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
-  .tool-formats-badge { font-size: .74rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-soft); }
-  .view .tool-copy h3 { margin: 0; }
-  .view .tool-desc { margin: 0; font-size: .92rem; color: var(--text-soft); line-height: 1.35; }
-  .tool-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  @media (max-width: 879px) and (max-height: 820px) {
+    :global(.car.tools-carousel .car-track li.tool-card) { padding: 6px; }
+    .tool-link { gap: 4px; }
+    .tool-name { font-size: 1.08rem; }
+    .tool-cta { min-height: 36px; }
+  }
 </style>
