@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Convierte tus imágenes en figuras 3D imprimibles. Crea llaveros y adornos personalizados en pocos pasos.">
+<link rel="icon" type="image/png" sizes="32x32" href="ux/assets/brand/favicon_32.png">
+<link rel="stylesheet" href="styles.css">
+<title>DiegoDebian Figure Studio</title>
+</head>
+<body>
+<div class="app" id="app" data-screen="1">
+  <header class="top">
+    <a class="brand" href="#inicio" id="brandLink" aria-label="DiegoDebian Figure Studio, inicio"><img src="ux/assets/brand/04_logotipo_horizontal_oscuro.png" alt="DiegoDebian" width="166" height="45"><span class="brand-divider"></span><span class="brand-product">Figure Studio</span></a>
+    <div class="top-actions">
+      <button class="top-button wide-only" id="openProject">Abrir proyecto</button>
+      <button class="top-button wide-only" id="saveProject" disabled>Guardar proyecto</button>
+      <details class="help" id="help"><summary class="top-button"><b aria-hidden="true">?</b><span>Ayuda</span></summary>
+        <div class="help-pop">
+          <button class="menu-item narrow-only" id="openProject2">Abrir proyecto</button>
+          <button class="menu-item narrow-only" id="saveProject2" disabled>Guardar proyecto</button>
+          <p>Avanza a tu ritmo: puedes volver a cualquier paso y tus elecciones siguen ahí mientras no cierres la página. Guarda tu proyecto para continuarlo otro día. Ctrl+Z deshace.</p>
+          <p class="site">diegodebian.online</p>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Pasos para crear tu figura"><ol id="stepList"></ol></nav>
+
+  <main id="stage" tabindex="-1">
+    <div class="head" id="head"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <div class="visual" id="visual">
+      <div id="viewport" hidden><div id="inner"><canvas id="cBase"></canvas><canvas id="cOver"></canvas></div><canvas id="cStroke"></canvas></div>
+      <div id="measure" hidden aria-hidden="true"><div class="m-w"><span></span></div><div class="m-h"><span></span></div></div>
+      <div id="gl" hidden tabindex="0" role="img" aria-label="Modelo 3D. Usa las flechas para girar y las teclas más y menos para acercar o alejar."></div>
+      <div class="visual-top" id="visualTop">
+        <div class="seg" id="compare" hidden><button data-c="original">Original</button><button data-c="prepared">Con mis colores</button></div>
+        <div class="seg" id="fitView" hidden><button data-fv="2d">Medidas</button><button data-fv="assembled">Figura ensamblada</button><button data-fv="parts">Piezas separadas</button></div>
+      </div>
+      <div class="visual-bottom" id="visualBottom">
+        <div class="seg views" id="views" hidden><button data-v="assembled">Armada</button><button data-v="parts">Piezas</button><button data-v="cavities">Cavidades</button><button data-v="print">Impresión</button></div>
+        <div class="seg zoom" id="zoom" hidden><button id="zoomOut" aria-label="Alejar">−</button><button id="zoomFit" aria-label="Ajustar a la pantalla">⤢</button><button id="zoomIn" aria-label="Acercar">+</button></div>
+      </div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </main>
+
+  <footer class="foot" id="foot">
+    <button class="btn quiet" id="backButton">Atrás</button>
+    <button class="btn primary" id="extract" hidden>Separar esta parte</button>
+    <button class="btn primary" id="nextButton">Continuar</button>
+  </footer>
+</div>
+
+<div id="busy" hidden>
+  <div class="busy-card" role="alertdialog" aria-modal="true" aria-labelledby="busyText">
+    <div class="smart-loader" aria-hidden="true">
+      <svg viewBox="0 0 120 120" class="loader-svg">
+        <circle class="ring r1" cx="60" cy="60" r="50" />
+        <circle class="ring r2" cx="60" cy="60" r="38" />
+        <g class="cube-3d">
+          <polygon class="face top" points="60,24 90,41 60,58 30,41" />
+          <polygon class="face left" points="30,41 60,58 60,92 30,75" />
+          <polygon class="face right" points="90,41 60,58 60,92 90,75" />
+          <path class="wire" d="M60 24l30 17v34L60 92 30 75V41z M30 41l30 17 30-17 M60 58v34" />
+        </g>
+        <line class="scan-line" x1="22" y1="60" x2="98" y2="60" />
+      </svg>
+    </div>
+    <p id="busyText" class="busy-msg" role="status"></p>
+    <p id="busyTime" class="busy-time"></p>
+    <div class="busy-bar"><i></i></div>
+    <button class="btn outline" id="cancelJob" hidden>Cancelar</button>
+  </div>
+</div>
+<dialog id="sheet" class="sheet"><div class="sheet-head"><h2 id="sheetTitle"></h2><button class="close" id="sheetClose" aria-label="Cerrar">×</button></div><div id="sheetBody"></div></dialog>
+<dialog id="modal" class="sheet"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="dialog-actions" id="modalActions"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<input id="projectFile" type="file" accept=".json,application/json" hidden>
+
+<script src="vendor/clipper.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="nucleo/pf2.js"></script>
+<script src="nucleo/modular.js"></script>
+<script src="nucleo/hibrido.js"></script>
+<script src="nucleo/seleccion.js"></script>
+<script src="nucleo/filamentos.js"></script>
+<script src="nucleo/detalles.js"></script>
+<script src="nucleo/proyecto-hibrido.js"></script>
+<script src="nucleo/producto.js"></script>
+<script src="nucleo/gestos.js"></script>
+<script src="app/tareas.js"></script>
+<script src="app/security.js"></script>
+<script src="app/thumbnail-3mf.js"></script>
+<script src="app/flashforge-export.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { contact } from '../../../data/commercial';
+
+const quote = new URL(contact.whatsappUrl);
+quote.searchParams.set('text', 'Hola, quiero solicitar una cotización para fabricar una figura personalizada diseñada en Figure Studio. Adjuntaré manualmente el archivo que descargue.');
+const fabricationHref = quote.toString();
+---
+<BaseLayout title="Figure Studio — convierte tu imagen en una figura 3D" description="Convierte una imagen en una figura imprimible en 3D, personaliza sus colores, adapta sus medidas y descarga tus modelos gratis.">
+  <main class="figure-page">
+    <section class="figure-hero" aria-labelledby="figure-title">
+      <div class="figure-copy">
+        <nav class="figure-crumbs" aria-label="Ruta">
+          <a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Figure Studio</span>
+        </nav>
+        <p class="figure-kicker"><span aria-hidden="true"></span> Figure Studio</p>
+        <h1 id="figure-title">Tu imagen puede convertirse en una figura imprimible.</h1>
+        <p class="figure-lead">Prepara un diseño multicolor para impresión 3D paso a paso. No necesitas conocer programas de modelado ni saber cómo funciona una impresora.</p>
+        <div class="figure-actions">
+          <a class="btn btn-primary" href="/herramientas/figure-studio/editor/">Crear mi figura gratis <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-secondary" href={fabricationHref} target="_blank" rel="noopener noreferrer">Solicitar fabricación personalizada <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="figure-note">El diseño y la descarga son gratuitos. Si no tienes impresora, puedes pedir una cotización por WhatsApp; adjunta el archivo manualmente después de descargarlo.</p>
+      </div>
+      <figure class="figure-showcase">
+        <div class="figure-art">
+          <img src="/herramientas/figure-studio/editor/assets/hero.png" width="916" height="1200" alt="Ilustración digital multicolor de ejemplo preparada en Figure Studio" fetchpriority="high" />
+        </div>
+        <figcaption>Ejemplo digital del editor; no es una fotografía de una pieza fabricada.</figcaption>
+      </figure>
+    </section>
+    <section class="figure-benefits" aria-label="Qué puedes hacer">
+      <article><span class="figure-number">01</span><div><h2>Empieza con una imagen</h2><p>Cárgala o usa el ejemplo para conocer el proceso. La aplicación la prepara en tu navegador.</p></div></article>
+      <article><span class="figure-number">02</span><div><h2>Personaliza los colores</h2><p>Elige los filamentos que tienes, cambia colores y revisa cada ajuste antes de continuar.</p></div></article>
+      <article><span class="figure-number">03</span><div><h2>Adapta el tamaño</h2><p>Conserva las proporciones de la imagen y ajusta por separado el ancho, el alto y el grosor.</p></div></article>
+      <article><span class="figure-number">04</span><div><h2>Descarga o pide ayuda</h2><p>Descarga gratis modelos 3D o solicita que revisemos su fabricación y te enviemos una cotización.</p></div></article>
+    </section>
+    <section class="figure-bottom" aria-labelledby="figure-fab-title">
+      <div><p class="figure-eyebrow">Fabricación por cotización</p><h2 id="figure-fab-title">¿No tienes impresora?</h2><p>Cuéntanos qué figura preparaste. En WhatsApp podrás revisar el mensaje y adjuntar el archivo descargado; no se envía automáticamente.</p></div>
+      <a class="btn btn-primary" href={fabricationHref} target="_blank" rel="noopener noreferrer">Solicitar fabricación personalizada <span aria-hidden="true">↗</span></a>
+    </section>
+    <p class="figure-privacy-link">Consulta el <a href="/herramientas/figure-studio/privacidad/">aviso de privacidad de Figure Studio</a>. El editor procesa imágenes y modelos en tu navegador.</p>
+  </main>
+</BaseLayout>
+<style>
+  .figure-page { --fs-graphite:#101820; --fs-ivory:#F5F4EF; --fs-red:#E90045; --fs-cyan:#00C8E0; --fs-violet:#A020C0; color:var(--fs-graphite); }
+  .figure-hero { width:min(100% - 2rem,1240px); margin-inline:auto; display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,5vw,5rem); align-items:center; padding-block:clamp(2rem,6vw,5.5rem); }
+  .figure-crumbs { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; color:#475560; font-size:.92rem; }
+  .figure-crumbs a { color:#10695E; }
+  .figure-crumbs span::before { content:"/"; margin-right:.65rem; color:#647580; }
+  .figure-kicker,.figure-eyebrow { display:flex; align-items:center; gap:.6rem; margin:1.6rem 0 .7rem; color:#B42A42; font-size:.82rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+  .figure-kicker span { width:.55rem; height:.55rem; border-radius:50%; background:var(--fs-red); }
+  .figure-copy h1 { max-width:14ch; margin:0; font-size:clamp(2.5rem,5vw,4.3rem); line-height:1.02; letter-spacing:-.04em; }
+  .figure-lead { max-width:54ch; margin:1.2rem 0 1.4rem; color:#475560; font-size:1.15rem; line-height:1.6; }
+  .figure-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+  .figure-actions .btn { min-height:50px; display:inline-flex; align-items:center; justify-content:center; gap:.7rem; padding:.7rem 1rem; text-align:center; text-decoration:none; }
+  .figure-note { max-width:58ch; margin:.9rem 0 0; color:#475560; font-size:.94rem; }
+  .figure-showcase { min-width:0; margin:0; padding:.8rem; border:1px solid #B7C3CB; border-radius:8px; background:#fff; box-shadow:0 18px 50px #10182018; }
+  .figure-art { display:grid; min-height:clamp(310px,40vw,520px); place-items:center; overflow:hidden; border-radius:5px; background:radial-gradient(ellipse at center,#263643,#101820 72%); }
+  .figure-art img { display:block; width:100%; height:clamp(310px,40vw,520px); object-fit:contain; }
+  .figure-showcase figcaption { padding:.65rem .25rem .1rem; color:#475560; font-size:.85rem; }
+  .figure-benefits { width:min(100% - 2rem,1240px); margin-inline:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; padding-bottom:clamp(2.5rem,6vw,5rem); }
+  .figure-benefits article { display:flex; gap:.9rem; padding:1.1rem; border:1px solid #B7C3CB; border-radius:5px; background:#fff; }
+  .figure-number { flex:none; color:var(--fs-red); font-weight:800; }
+  .figure-benefits h2 { margin:0 0 .45rem; font-size:1.18rem; }
+  .figure-benefits p { margin:0; color:#475560; font-size:1rem; }
+  .figure-bottom { width:min(100% - 2rem,1240px); margin:0 auto 2rem; padding:clamp(1.2rem,3vw,2rem); display:flex; justify-content:space-between; align-items:center; gap:1.5rem; border-radius:5px; background:#101820; color:#F5F4EF; }
+  .figure-bottom .figure-eyebrow { margin:.1rem 0 .45rem; color:#8cecf3; }
+  .figure-bottom h2 { margin:0; color:#fff; font-size:clamp(1.5rem,2.6vw,2.15rem); }
+  .figure-bottom p:not(.figure-eyebrow) { margin:.45rem 0 0; color:#DCE3E7; }
+  .figure-bottom .btn { flex:none; min-height:50px; display:inline-flex; align-items:center; gap:.7rem; padding:.7rem 1rem; text-decoration:none; }
+  .figure-privacy-link { width:min(100% - 2rem,1240px); margin:0 auto 3rem; color:#475560; font-size:.92rem; }
+  .figure-privacy-link a { color:#10695E; font-weight:700; }
+  @media (max-width:850px) { .figure-hero { grid-template-columns:1fr; gap:1.5rem; padding-top:1.5rem; } .figure-copy h1 { max-width:18ch; font-size:clamp(2.5rem,9vw,4rem); } .figure-art,.figure-art img { height:clamp(300px,80vw,480px); } .figure-benefits { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:600px) { .figure-actions { display:grid; grid-template-columns:1fr; } .figure-actions .btn { width:100%; } .figure-benefits { grid-template-columns:1fr; } .figure-bottom { align-items:stretch; flex-direction:column; } .figure-bottom .btn { justify-content:center; } }
+</style>

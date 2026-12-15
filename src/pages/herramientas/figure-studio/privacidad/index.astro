@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Privacidad — Figure Studio — DiegoDebian" description="Información sobre el tratamiento local de imágenes, proyectos, modelos y los enlaces voluntarios a WhatsApp en Figure Studio.">
+  <main class="privacy-page">
+    <nav aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a> / <a href="/herramientas/figure-studio/">Figure Studio</a> / <span>Privacidad</span></nav>
+    <h1>Aviso de privacidad de Figure Studio</h1>
+    <section><h2>Imágenes y modelos</h2><p>Las imágenes que seleccionas, los proyectos que abres y los modelos que generas se procesan localmente en tu navegador. Figure Studio no los envía a un servidor para hacer esos cálculos. El editor no guarda proyectos ni filamentos en cookies, almacenamiento local, almacenamiento de sesión o una base de datos; los cambios permanecen en memoria mientras la página está abierta.</p></section>
+    <section><h2>Proyectos descargados</h2><p>Si guardas un proyecto, el archivo incluye la imagen PNG preparada, las opciones de análisis, piezas y máscaras, tamaño, colores, filamentos y asignaciones. Las asignaciones temporales de canales Flashforge no se guardan en el proyecto. Conserva y comparte ese archivo solo con personas en quienes confíes.</p></section>
+    <section><h2>WhatsApp y fabricación</h2><p>Si eliges solicitar una cotización, el editor abre WhatsApp con un texto que puede incluir el nombre del diseño, dimensiones, grosor, número de piezas y colores. No adjunta archivos automáticamente. Tú decides si adjuntas el modelo, revisas el mensaje y lo envías; al hacerlo, la información se comparte con WhatsApp y el contacto comercial.</p></section>
+    <section><h2>Alojamiento y analítica</h2><p>Figure Studio está preparado para servirse desde la infraestructura web de DiegoDebian en Cloudflare. El proveedor recibe las solicitudes técnicas necesarias para entregar la página. No se comprobó la configuración de registros, analítica ni tiempos de retención de la cuenta de Cloudflare; por eso este aviso no afirma si existe o no analítica del sitio.</p></section>
+    <p><a href="/herramientas/figure-studio/">Volver a Figure Studio</a> · <a href="/contacto/">Contactar a DiegoDebian</a></p>
+  </main>
+</BaseLayout>
+<style>
+  .privacy-page { width:min(100% - 2rem,850px); margin:0 auto; padding:clamp(2rem,6vw,5rem) 0; color:#101820; }
+  .privacy-page nav { margin-bottom:2rem; color:#475560; font-size:.95rem; }
+  .privacy-page h1 { max-width:20ch; font-size:clamp(2rem,5vw,3.2rem); }
+  .privacy-page section { padding:1rem 0; border-top:1px solid #B7C3CB; }
+  .privacy-page h2 { margin:0 0 .5rem; font-size:1.25rem; }
+  .privacy-page p { max-width:75ch; color:#37454F; line-height:1.7; }
+  .privacy-page a { color:#10695E; }
+</style>

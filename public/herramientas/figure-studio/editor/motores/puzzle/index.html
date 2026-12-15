@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiegoDebian Figure Studio 3D</title>
+
+  <!-- Dependencias esenciales: Three.js (visor 3D), ClipperLib (booleanas 2D y holguras), JSZip (3MF y ZIP) -->
+  <script src="../../vendor/three.min.js"></script>
+  <script src="../../vendor/clipper.js"></script>
+  <script src="../../vendor/jszip.min.js"></script>
+
+  <style>
+    :root {
+      --dd-graphite: #101820;
+      --dd-ivory: #F5F4EF;
+      --dd-crimson: #E90045;
+      --dd-cyan: #00C8E0;
+
+      --bg-app: #F5F4EF;
+      --bg-panel: #FFFFFF;
+      --bg-card: #F0EFEA;
+      --bg-viewport: #E8E6DF;
+      --border: #D6D3C8;
+      --text: #101820;
+      --muted: #5A6570;
+      --ok: #15803D;
+      --warn: #B45309;
+      --err: #DC2626;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: 52px 1fr 28px;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: var(--dd-graphite);
+      color: var(--dd-ivory);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      border-bottom: 2px solid var(--dd-crimson);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--dd-crimson);
+      color: #FFF;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: #9FB0C0; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Botones */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: #EAE7DD; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--dd-crimson); border-color: var(--dd-crimson); color: #FFF; }
+    .btn-primary:hover:not(:disabled) { background: #C8003B; }
+    .btn-cyan { background: var(--dd-cyan); border-color: var(--dd-cyan); color: var(--dd-graphite); }
+    .btn-cyan:hover:not(:disabled) { background: #00B0C6; }
+    .btn-dark { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); color: var(--dd-ivory); }
+    .btn-dark:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-block { width: 100%; }
+
+    /* Tres paneles principales */
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr 290px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-left { border-right: 1px solid var(--border); }
+    .panel-right { border-left: 1px solid var(--border); }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAF9F6;
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dropzone {
+      border: 2px dashed #BDB9AC;
+      border-radius: var(--radius);
+      background: var(--bg-panel);
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--dd-cyan);
+      background: rgba(0, 200, 224, 0.06);
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label { font-size: 12px; color: var(--text); }
+
+    .input, select {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .input-num { width: 74px; text-align: right; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    /* Clústeres de color */
+    .cluster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .cluster-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(16, 24, 32, 0.35);
+      flex-shrink: 0;
+    }
+
+    .filament-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .fil-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fil-pill.active {
+      border-color: var(--dd-cyan);
+      box-shadow: 0 0 0 2px rgba(0, 200, 224, 0.25);
+    }
+
+    .fil-pill:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .fil-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .fil-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fil-toggle.off { opacity: 0.45; }
+
+    .group-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      background: #FAF9F6;
+    }
+
+    .group-header:hover { background: #F0EFEA; }
+    .group-header.selected {
+      background: rgba(0, 200, 224, 0.16);
+      outline: 1px solid var(--dd-cyan);
+    }
+
+    .group-children {
+      border-top: 1px solid var(--border);
+      padding: 4px 4px 4px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 190px;
+      overflow-y: auto;
+      background: var(--bg-panel);
+    }
+
+    .diag-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .fil-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fil-pill.active {
+      border-color: var(--dd-cyan);
+      box-shadow: 0 0 0 2px rgba(0, 200, 224, 0.25);
+    }
+
+    /* Visor central */
+    .center-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-viewport);
+    }
+
+    .view-toolbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--dd-graphite);
+      color: var(--dd-ivory);
+    }
+
+    .viewport-stage {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .view-pane {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .view-pane.visible { display: block; }
+
+    #wrap2D {
+      background-image:
+        linear-gradient(45deg, rgba(16,24,32,0.04) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(16,24,32,0.04) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(16,24,32,0.04) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(16,24,32,0.04) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    canvas.fit { width: 100%; height: 100%; display: block; }
+
+    .view-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(16, 24, 32, 0.84);
+      color: var(--dd-ivory);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .explode-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--dd-crimson);
+      cursor: pointer;
+    }
+
+    /* Inspector derecho */
+    .piece-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      min-height: 150px;
+    }
+
+    .piece-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .piece-item:hover { background: #F0EFEA; }
+    .piece-item.selected {
+      background: rgba(0, 200, 224, 0.14);
+      border-color: var(--dd-cyan);
+    }
+
+    .piece-title { font-weight: 600; font-size: 12px; }
+    .piece-sub { font-size: 10px; color: var(--muted); }
+
+    .inspector-detail {
+      padding: 12px;
+      overflow-y: auto;
+      max-height: 46%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #FAF9F6;
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      font-size: 12px;
+    }
+
+    .prop-k { color: var(--muted); }
+    .prop-v { font-weight: 600; text-align: right; }
+
+    /* Barra inferior */
+    .statusbar {
+      background: var(--dd-graphite);
+      color: #D6DFE8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 11px;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .pill-ok { background: rgba(34, 197, 94, 0.22); color: #4ADE80; }
+    .pill-warn { background: rgba(245, 158, 11, 0.22); color: #FBBF24; }
+    .pill-err { background: rgba(248, 113, 113, 0.22); color: #F87171; }
+
+    /* Toast (reemplaza alert) */
+    .toasts {
+      position: fixed;
+      bottom: 38px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 100;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--dd-graphite);
+      color: var(--dd-ivory);
+      border-left: 4px solid var(--dd-cyan);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      box-shadow: 0 6px 18px rgba(16, 24, 32, 0.22);
+    }
+
+    .toast.ok { border-left-color: #22C55E; }
+    .toast.err { border-left-color: var(--dd-crimson); }
+    .toast.warn { border-left-color: #F59E0B; }
+
+    .dep-error {
+      background: #7F1D1D;
+      color: #FEE2E2;
+      padding: 8px 14px;
+      font-size: 12px;
+      display: none;
+    }
+
+    /* Modal de diagnóstico y pruebas geométricas */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 32, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(16, 24, 32, 0.35);
+    }
+
+    .modal-header {
+      background: var(--dd-graphite);
+      color: var(--dd-ivory);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--dd-cyan);
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .test-table th, .test-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+    }
+
+    .test-table th {
+      background: var(--bg-card);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; grid-template-rows: auto auto 28px; }
+      .workspace { grid-template-columns: 1fr; grid-template-rows: auto 460px auto; overflow: visible; }
+      .panel-left, .panel-right { border: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div id="depError" class="dep-error"></div>
+
+  <div class="app">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">D</div>
+        <div>
+          <div class="brand-title">DiegoDebian Figure Studio 3D</div>
+          <div class="brand-sub">Conversor 2D → Piezas 3D ensamblables con cavidades reales</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-dark" id="btnOpenTests">Diagnóstico</button>
+        <button class="btn btn-dark" id="btnExportBase">STL Base</button>
+        <button class="btn btn-dark" id="btnExport3MF">3MF Ensamblado</button>
+        <button class="btn btn-dark" id="btnExport3MFBed">3MF Cama</button>
+        <button class="btn btn-primary" id="btnExportZip">ZIP STL por Color</button>
+      </div>
+    </header>
+
+    <!-- 3 PANELES: CONFIGURACIÓN | VISOR CENTRAL | INSPECTOR -->
+    <main class="workspace">
+      <!-- PANEL IZQUIERDO: CONFIGURACIÓN -->
+      <aside class="panel panel-left">
+        <div class="panel-header">
+          <span>Configuración</span>
+          <span id="imgResLabel" style="color:var(--dd-crimson);">Sin imagen</span>
+        </div>
+
+        <div class="panel-scroll">
+          <!-- 1. Imagen y fondo -->
+          <div class="card">
+            <div class="card-title">1. Imagen y Fondo</div>
+            <div class="dropzone" id="dropzone">
+              <div style="font-weight:700;">Arrastra PNG o JPG aquí</div>
+              <div style="font-size:11px; color:var(--muted);">o haz clic para seleccionar archivo</div>
+              <input type="file" id="fileInput" accept="image/png,image/jpeg" style="display:none;" />
+            </div>
+            <button class="btn btn-cyan btn-sm btn-block" id="btnLoadRef">Cargar referencia: Adorno Centro Prisma</button>
+            <div class="field">
+              <label>Tolerancia fondo exterior</label>
+              <input type="number" class="input input-num" id="bgTol" value="28" min="2" max="120" />
+            </div>
+            <div class="grid-2">
+              <button class="btn btn-sm" id="btnReprocessBg">Quitar fondo ext.</button>
+              <button class="btn btn-sm" id="btnToggleHoleMode">Clic 2D: Agujero</button>
+            </div>
+          </div>
+
+          <!-- 2. Separación y reasignación de colores -->
+          <div class="card">
+            <div class="card-title">
+              <span>2. Colores (CIELAB → 5 PLA)</span>
+              <span style="font-size:10px;">Base: Negro</span>
+            </div>
+            <div style="font-size:11px; color:var(--muted);">Filamentos activos:</div>
+            <div class="fil-toggles" id="filToggles"></div>
+            <div class="cluster-list" id="clusterList">
+              <div style="font-size:11px; color:var(--muted);">Carga una imagen para detectar regiones de color.</div>
+            </div>
+            <button class="btn btn-sm btn-block" id="btnApplyColors">Aplicar asignación de colores</button>
+
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Reasignar región con clic en Vista 2D:</div>
+            <div class="filament-pills" id="paintPills"></div>
+          </div>
+
+          <!-- 3. Parámetros de fabricación y geometría -->
+          <div class="card">
+            <div class="card-title">3. Parámetros 3D (mm)</div>
+            <div class="field">
+              <label>Ancho figura (mm)</label>
+              <input type="number" class="input input-num" id="pWidth" value="80" min="20" max="210" step="1" />
+            </div>
+            <div class="field">
+              <label>Espesor base (mm)</label>
+              <input type="number" class="input input-num" id="pBaseThick" value="3.0" min="1.0" max="12" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Profundidad cavidad (mm)</label>
+              <input type="number" class="input input-num" id="pCavDepth" value="0.8" min="0.2" max="8" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Espesor insertos (mm)</label>
+              <input type="number" class="input input-num" id="pInsThick" value="1.2" min="0.4" max="10" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Holgura lateral (mm)</label>
+              <input type="number" class="input input-num" id="pClearance" value="0.15" min="0.00" max="0.50" step="0.01" />
+            </div>
+            <div class="field">
+              <label>Boquilla FDM (mm)</label>
+              <input type="number" class="input input-num" id="pNozzle" value="0.4" min="0.2" max="1.0" step="0.05" />
+            </div>
+            <div class="field">
+              <label>Tolerancia vector (mm)</label>
+              <input type="number" class="input input-num" id="pVecTol" value="0.04" min="0.01" max="0.25" step="0.01" />
+            </div>
+            <div class="field">
+              <label>Distribución STL</label>
+              <select id="selLayoutMode" style="font-size:11px; max-width:142px;">
+                <option value="original" selected>Posición original XY</option>
+                <option value="compact">Compacta en cama</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="chkVecOverlay" checked /> Mostrar contornos en 2D</label>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnRebuild">Generar Piezas 3D Reales</button>
+          </div>
+
+          <!-- 4. Agrupación para ensamblaje físico (auxiliares removibles) -->
+          <div class="card">
+            <div class="card-title">
+              <span>4. Agrupación para ensamblaje</span>
+              <span style="font-size:10px;">Opcional</span>
+            </div>
+            <div class="field">
+              <label>Auxiliar removible</label>
+              <select id="selHelperMode" style="font-size:11px; max-width:148px;">
+                <option value="none" selected>Ninguno (solo piezas)</option>
+                <option value="bridges">Puentes desprendibles</option>
+                <option value="frame">Marco de transporte</option>
+                <option value="template">Plantilla posicionamiento</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Grosor puentes (mm)</label>
+              <input type="number" class="input input-num" id="pBridgeW" value="0.6" min="0.4" max="2.0" step="0.1" />
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="chkHelperPreview" checked /> Previsualizar en 3D</label>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="chkHelperExport" /> Incluir en STL agrupado</label>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PANEL CENTRAL: VISOR 2D / 3D -->
+      <section class="center-area">
+        <div class="view-toolbar">
+          <div class="tabs">
+            <button class="tab-btn" data-view="2d">Vista 2D</button>
+            <button class="tab-btn active" data-view="3d">Vista 3D</button>
+            <button class="tab-btn" data-view="exploded">Explosionada</button>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" data-cam="iso">Isométrica</button>
+            <button class="btn btn-sm" data-cam="top">Superior</button>
+            <button class="btn btn-sm" data-cam="front">Frontal</button>
+            <button class="btn btn-sm" id="btnBaseOnly">Solo Base</button>
+          </div>
+        </div>
+
+        <div class="viewport-stage">
+          <div class="view-pane" id="pane2D">
+            <div class="view-badge" id="badge2D">Vista 2D · Clic en una región para reasignar color</div>
+            <div id="wrap2D" style="width:100%; height:100%;">
+              <canvas id="canvas2D" class="fit"></canvas>
+            </div>
+          </div>
+
+          <div class="view-pane visible" id="pane3D">
+            <div class="view-badge" id="badge3D">Vista 3D Ensamblada · Geometría real en mm</div>
+            <div id="wrap3D" style="width:100%; height:100%;"></div>
+          </div>
+        </div>
+
+        <div class="explode-bar">
+          <div class="slider-group">
+            <span style="font-weight:600; font-size:12px;">Explosión Z</span>
+            <input type="range" id="explodeSlider" min="0" max="100" value="0" />
+            <span id="explodeVal" style="font-size:11px; width:34px; text-align:right;">0%</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" id="btnIsolate">Aislar pieza</button>
+            <button class="btn btn-sm" id="btnShowAll">Mostrar todas</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL DERECHO: INSPECTOR DE PIEZAS -->
+      <aside class="panel panel-right">
+        <div class="panel-header">
+          <span>Inspector de Piezas</span>
+          <span id="pieceCount" style="color:var(--dd-cyan);">0</span>
+        </div>
+
+        <div class="piece-list" id="pieceList">
+          <div style="font-size:12px; color:var(--muted); padding:8px;">
+            Carga una imagen PNG/JPG o usa la referencia Centro Prisma para generar la base con cavidades y los insertos 3D.
+          </div>
+        </div>
+
+        <div class="inspector-detail" id="inspectorDetail">
+          <div class="card-title">Propiedades</div>
+          <div style="font-size:12px; color:var(--muted);">
+            Selecciona una pieza en la lista o en el visor 3D para inspeccionarla o descargar su STL individual.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- BARRA DE ESTADO -->
+    <footer class="statusbar">
+      <div id="statusLeft">80.0 mm · Base 3.0 mm · Cavidad 0.8 mm · Inserto 1.2 mm · Holgura 0.15 mm · Boquilla 0.4 mm</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="statusWarn" class="pill pill-warn" style="display:none;">0 advert. FDM</span>
+        <span id="statusValid" class="pill pill-warn">Sin geometría</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <!-- MODAL DE DIAGNÓSTICO Y PRUEBAS GEOMÉTRICAS REALES -->
+  <div class="modal-backdrop" id="testModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div style="font-weight:700; font-size:13px;">Diagnóstico Geométrico y Pruebas Obligatorias</div>
+          <div style="font-size:11px; color:#9FB0C0;">Ejecución real del motor manifold + reimportación binaria STL</div>
+        </div>
+        <button class="btn btn-dark btn-sm" id="btnCloseTests">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:var(--muted);">Ejecuta las 8 pruebas progresivas y audita las mallas actuales y grupos STL.</span>
+          <button class="btn btn-cyan btn-sm" id="btnRunAllTests">Ejecutar 8 Pruebas Reales</button>
+        </div>
+        <div id="testResultsBox" style="font-size:12px; color:var(--muted);">
+          Pulsa «Ejecutar 8 Pruebas Reales» para verificar el motor geométrico.
+        </div>
+        <div class="card-title" style="margin-top:4px;">Auditoría del Modelo Actual (Grupos y Piezas con Errores)</div>
+        <div id="currentAuditBox" style="font-size:11px; color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+
+  // =========================================================================
+  // 1. UTILIDADES BASE, VERIFICACIÓN DE DEPENDENCIAS Y TRIANGULADOR EARCUT
+  // =========================================================================
+  function toast(msg, type = '') {
+    const box = document.getElementById('toasts');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; }, 3400);
+    setTimeout(() => el.remove(), 3700);
+  }
+
+  function verifyDependencies() {
+    const missing = [];
+    if (typeof THREE === 'undefined') missing.push('Three.js');
+    if (typeof ClipperLib === 'undefined') missing.push('ClipperLib');
+    if (typeof JSZip === 'undefined') missing.push('JSZip');
+    const banner = document.getElementById('depError');
+    if (missing.length && banner) {
+      banner.style.display = 'block';
+      banner.textContent = `Error al cargar dependencias esenciales: ${missing.join(', ')}. Verifica tu conexión a internet y recarga la página.`;
+    }
+    return missing.length === 0;
+  }
+
+  // Triangulador Earcut autocontenido (polígonos 2D con múltiples agujeros)
+  const Earcut = (function () {
+    function earcut(data, holeIndices, dim = 2) {
+      const hasHoles = holeIndices && holeIndices.length;
+      const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+      let outerNode = linkedList(data, 0, outerLen, dim, true);
+      const triangles = [];
+      if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+      let minX, minY, maxX, maxY, invSize;
+      if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
+      if (data.length > 80 * dim) {
+        minX = maxX = data[0];
+        minY = maxY = data[1];
+        for (let i = dim; i < outerLen; i += dim) {
+          const x = data[i], y = data[i + 1];
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+        }
+        invSize = Math.max(maxX - minX, maxY - minY);
+        invSize = invSize !== 0 ? 32767 / invSize : 0;
+      }
+      earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+      return triangles;
+    }
+
+    function linkedList(data, start, end, dim, clockwise) {
+      let last;
+      if (clockwise === (signedArea(data, start, end, dim) > 0)) {
+        for (let i = start; i < end; i += dim) last = insertNode(i, data[i], data[i + 1], last);
+      } else {
+        for (let i = end - dim; i >= start; i -= dim) last = insertNode(i, data[i], data[i + 1], last);
+      }
+      if (last && equals(last, last.next)) { removeNode(last); last = last.next; }
+      return last;
+    }
+
+    function filterPoints(start, end) {
+      if (!start) return start;
+      if (!end) end = start;
+      let p = start, again;
+      do {
+        again = false;
+        if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
+          removeNode(p);
+          p = end = p.prev;
+          if (p === p.next) break;
+          again = true;
+        } else {
+          p = p.next;
+        }
+      } while (again || p !== end);
+      return end;
+    }
+
+    function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+      if (!ear) return;
+      if (!pass && invSize) indexCurve(ear, minX, minY, invSize);
+      let stop = ear;
+      while (ear.prev !== ear.next) {
+        const prev = ear.prev, next = ear.next;
+        if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+          triangles.push(prev.i / dim, ear.i / dim, next.i / dim);
+          removeNode(ear);
+          ear = next.next;
+          stop = next.next;
+          continue;
+        }
+        ear = next;
+        if (ear === stop) {
+          if (!pass) earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
+          else if (pass === 1) { ear = cureLocalIntersections(filterPoints(ear), triangles, dim); earcutLinked(ear, triangles, dim, minX, minY, invSize, 2); }
+          else if (pass === 2) splitEarcut(ear, triangles, dim, minX, minY, invSize);
+          break;
+        }
+      }
+    }
+
+    function isEar(ear) {
+      const a = ear.prev, b = ear, c = ear.next;
+      if (area(a, b, c) >= 0) return false;
+      const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+      const x0 = ax < bx ? (ax < cx ? ax : cx) : (bx < cx ? bx : cx);
+      const y0 = ay < by ? (ay < cy ? ay : cy) : (by < cy ? by : cy);
+      const x1 = ax > bx ? (ax > cx ? ax : cx) : (bx > cx ? bx : cx);
+      const y1 = ay > by ? (ay > cy ? ay : cy) : (by > cy ? by : cy);
+      let p = c.next;
+      while (p !== a) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 &&
+            pointInTriangle(ax, ay, bx, by, cx, cy, p.x, p.y) &&
+            area(p.prev, p, p.next) >= 0) return false;
+        p = p.next;
+      }
+      return true;
+    }
+
+    function isEarHashed(ear, minX, minY, invSize) {
+      const a = ear.prev, b = ear, c = ear.next;
+      if (area(a, b, c) >= 0) return false;
+      const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+      const x0 = ax < bx ? (ax < cx ? ax : cx) : (bx < cx ? bx : cx);
+      const y0 = ay < by ? (ay < cy ? ay : cy) : (by < cy ? by : cy);
+      const x1 = ax > bx ? (ax > cx ? ax : cx) : (bx > cx ? bx : cx);
+      const y1 = ay > by ? (ay > cy ? ay : cy) : (by > cy ? by : cy);
+      const minZ = zOrder(x0, y0, minX, minY, invSize);
+      const maxZ = zOrder(x1, y1, minX, minY, invSize);
+      let p = ear.prevZ, n = ear.nextZ;
+      while (p && p.z >= minZ && n && n.z <= maxZ) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c &&
+            pointInTriangle(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+        p = p.prevZ;
+        if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c &&
+            pointInTriangle(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+        n = n.nextZ;
+      }
+      while (p && p.z >= minZ) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c &&
+            pointInTriangle(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+        p = p.prevZ;
+      }
+      while (n && n.z <= maxZ) {
+        if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c &&
+            pointInTriangle(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+        n = n.nextZ;
+      }
+      return true;
+    }
+
+    function cureLocalIntersections(start, triangles, dim) {
+      let p = start;
+      do {
+        const a = p.prev, b = p.next.next;
+        if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+          triangles.push(a.i / dim, p.i / dim, b.i / dim);
+          removeNode(p);
+          removeNode(p.next);
+          p = start = b;
+        }
+        p = p.next;
+      } while (p !== start);
+      return filterPoints(p);
+    }
+
+    function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+      let a = start;
+      do {
+        let b = a.next.next;
+        while (b !== a.prev) {
+          if (a.i !== b.i && isValidDiagonal(a, b)) {
+            let c = splitPolygon(a, b);
+            a = filterPoints(a, a.next);
+            c = filterPoints(c, c.next);
+            earcutLinked(a, triangles, dim, minX, minY, invSize, 0);
+            earcutLinked(c, triangles, dim, minX, minY, invSize, 0);
+            return;
+          }
+          b = b.next;
+        }
+        a = a.next;
+      } while (a !== start);
+    }
+
+    function eliminateHoles(data, holeIndices, outerNode, dim) {
+      const queue = [];
+      for (let i = 0, len = holeIndices.length; i < len; i++) {
+        const start = holeIndices[i] * dim;
+        const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+        const list = linkedList(data, start, end, dim, false);
+        if (list === list.next) list.steiner = true;
+        queue.push(getLeftmost(list));
+      }
+      queue.sort((a, b) => a.x - b.x);
+      for (let i = 0; i < queue.length; i++) outerNode = eliminateHole(queue[i], outerNode);
+      return outerNode;
+    }
+
+    function eliminateHole(hole, outerNode) {
+      const bridge = findHoleBridge(hole, outerNode);
+      if (!bridge) return outerNode;
+      const bridgeReverse = splitPolygon(bridge, hole);
+      filterPoints(bridgeReverse, bridgeReverse.next);
+      return filterPoints(bridge, bridge.next);
+    }
+
+    function findHoleBridge(hole, outerNode) {
+      let p = outerNode, hx = hole.x, hy = hole.y, qx = -Infinity, m;
+      do {
+        if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
+          const x = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+          if (x <= hx && x > qx) {
+            qx = x;
+            m = p.x < p.next.x ? p : p.next;
+            if (x === hx) return m;
+          }
+        }
+        p = p.next;
+      } while (p !== outerNode);
+      if (!m) return null;
+      const stop = m, mx = m.x, my = m.y;
+      let tanMin = Infinity;
+      p = m;
+      do {
+        if (hx >= p.x && p.x >= mx && hx !== p.x &&
+            pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+          const tan = Math.abs(hy - p.y) / (hx - p.x);
+          if (locallyInside(p, hole) && (tan < tanMin || (tan === tanMin && (p.x > m.x || (p.x === m.x && sectorContainsSector(m, p)))))) {
+            m = p; tanMin = tan;
+          }
+        }
+        p = p.next;
+      } while (p !== stop);
+      return m;
+    }
+
+    function sectorContainsSector(m, p) { return area(m.prev, m, p.prev) < 0 && area(p.next, m, m.next) < 0; }
+
+    function indexCurve(start, minX, minY, invSize) {
+      let p = start;
+      do {
+        if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
+        p.prevZ = p.prev; p.nextZ = p.next; p = p.next;
+      } while (p !== start);
+      p.prevZ.nextZ = null; p.prevZ = null;
+      sortLinked(p);
+    }
+
+    function sortLinked(list) {
+      let inSize = 1, numMerges;
+      do {
+        let p = list, tail = null;
+        list = null; numMerges = 0;
+        while (p) {
+          numMerges++;
+          let q = p, pSize = 0;
+          for (let i = 0; i < inSize; i++) { pSize++; q = q.nextZ; if (!q) break; }
+          let qSize = inSize;
+          while (pSize > 0 || (qSize > 0 && q)) {
+            let e;
+            if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) { e = p; p = p.nextZ; pSize--; }
+            else { e = q; q = q.nextZ; qSize--; }
+            if (tail) tail.nextZ = e; else list = e;
+            e.prevZ = tail; tail = e;
+          }
+          p = q;
+        }
+        tail.nextZ = null; inSize *= 2;
+      } while (numMerges > 1);
+      return list;
+    }
+
+    function zOrder(x, y, minX, minY, invSize) {
+      x = ((x - minX) * invSize) | 0;
+      y = ((y - minY) * invSize) | 0;
+      x = (x | (x << 8)) & 0x00FF00FF; x = (x | (x << 4)) & 0x0F0F0F0F;
+      x = (x | (x << 2)) & 0x33333333; x = (x | (x << 1)) & 0x55555555;
+      y = (y | (y << 8)) & 0x00FF00FF; y = (y | (y << 4)) & 0x0F0F0F0F;
+      y = (y | (y << 2)) & 0x33333333; y = (y | (y << 1)) & 0x55555555;
+      return x | (y << 1);
+    }
+
+    function getLeftmost(start) {
+      let p = start, leftmost = start;
+      do {
+        if (p.x < leftmost.x || (p.x === leftmost.x && p.y < leftmost.y)) leftmost = p;
+        p = p.next;
+      } while (p !== start);
+      return leftmost;
+    }
+
+    function pointInTriangle(ax, ay, bx, by, cx, cy, px, py) {
+      return (cx - px) * (ay - py) >= (ax - px) * (cy - py) &&
+             (ax - px) * (by - py) >= (bx - px) * (ay - py) &&
+             (bx - px) * (cy - py) >= (cx - px) * (by - py);
+    }
+
+    function isValidDiagonal(a, b) {
+      return a.next.i !== b.i && a.prev.i !== b.i && !intersectsPolygon(a, b) &&
+        (locallyInside(a, b) && locallyInside(b, a) && middleInside(a, b) &&
+        (area(a.prev, a, b.prev) || area(a, b.prev, b)) ||
+        equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
+    }
+
+    function area(p, q, r) { return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y); }
+    function equals(p1, p2) { return p1.x === p2.x && p1.y === p2.y; }
+    function sign(num) { return num > 0 ? 1 : num < 0 ? -1 : 0; }
+    function onSegment(p, q, r) { return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y); }
+
+    function intersects(p1, q1, p2, q2) {
+      const o1 = sign(area(p1, q1, p2)), o2 = sign(area(p1, q1, q2));
+      const o3 = sign(area(p2, q2, p1)), o4 = sign(area(p2, q2, q1));
+      if (o1 !== o2 && o3 !== o4) return true;
+      if (o1 === 0 && onSegment(p1, p2, q1)) return true;
+      if (o2 === 0 && onSegment(p1, q2, q1)) return true;
+      if (o3 === 0 && onSegment(p2, p1, q2)) return true;
+      if (o4 === 0 && onSegment(p2, q1, q2)) return true;
+      return false;
+    }
+
+    function intersectsPolygon(a, b) {
+      let p = a;
+      do {
+        if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i && intersects(p, p.next, a, b)) return true;
+        p = p.next;
+      } while (p !== a);
+      return false;
+    }
+
+    function locallyInside(a, b) {
+      return area(a.prev, a, a.next) < 0
+        ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0
+        : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
+    }
+
+    function middleInside(a, b) {
+      let p = a, inside = false;
+      const px = (a.x + b.x) / 2, py = (a.y + b.y) / 2;
+      do {
+        if (((p.y > py) !== (p.next.y > py)) && p.next.y !== p.y &&
+            (px < (p.next.x - p.x) * (py - p.y) / (p.next.y - p.y) + p.x)) inside = !inside;
+        p = p.next;
+      } while (p !== a);
+      return inside;
+    }
+
+    function splitPolygon(a, b) {
+      const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y);
+      const an = a.next, bp = b.prev;
+      a.next = b; b.prev = a; a2.next = an; an.prev = a2;
+      b2.next = a2; a2.prev = b2; bp.next = b2; b2.prev = bp;
+      return b2;
+    }
+
+    function createNode(i, x, y) { return { i, x, y, prev: null, next: null, z: 0, prevZ: null, nextZ: null, steiner: false }; }
+
+    function insertNode(i, x, y, last) {
+      const p = createNode(i, x, y);
+      if (!last) { p.prev = p; p.next = p; }
+      else { p.next = last.next; p.prev = last; last.next.prev = p; last.next = p; }
+      return p;
+    }
+
+    function removeNode(p) {
+      p.next.prev = p.prev; p.prev.next = p.next;
+      if (p.prevZ) p.prevZ.nextZ = p.nextZ;
+      if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+    }
+
+    function signedArea(data, start, end, dim) {
+      let sum = 0;
+      for (let i = start, j = end - dim; i < end; i += dim) {
+        sum += (data[j] - data[i]) * (data[i + 1] + data[j + 1]);
+        j = i;
+      }
+      return sum;
+    }
+
+    return earcut;
+  })();
+
+  // =========================================================================
+  // 2. ESTADO GLOBAL Y PALETA DE 5 FILAMENTOS PLA
+  // =========================================================================
+  const CLIPPER_SCALE = 1000; // 1 micra en milímetros
+  const PLA_DENSITY = 1.24;   // g/cm³
+
+  const FILAMENTS = [
+    { id: 'black',  name: 'Negro',    hex: '#000000', enabled: true, filePrefix: '01_Negro_Base' },
+    { id: 'white',  name: 'Blanco',   hex: '#FFFFFF', enabled: true, filePrefix: '02_Blanco' },
+    { id: 'yellow', name: 'Amarillo', hex: '#FFD700', enabled: true, filePrefix: '03_Amarillo' },
+    { id: 'red',    name: 'Rojo',     hex: '#E60000', enabled: true, filePrefix: '04_Rojo' },
+    { id: 'blue',   name: 'Azul',     hex: '#0455BC', enabled: true, filePrefix: '05_Azul' }
+  ];
+
+  const state = {
+    projectName: 'Centro_Prisma',
+    viewMode: '3d',          // '2d' | '3d' | 'exploded'
+    holeClickMode: false,
+    activePaintFil: 'red',
+    overlayVectors: true,
+    baseOnly: false,
+    explodeFactor: 0,
+    selectedPieceId: null,
+    selectedGroupId: 'black',
+    isolatedPieceId: null,
+    isolatedGroupId: null,
+    layoutMode: 'original',  // 'original' | 'compact'
+    helper: {
+      mode: 'none',          // 'none' | 'bridges' | 'frame' | 'template'
+      bridgeWidth: 0.6,
+      bridgeHeight: 0.32,
+      preview: true,
+      includeInExport: false
+    },
+
+    origCanvas: null,
+    imgW: 0,
+    imgH: 0,
+    // labelMap: -1 = fondo exterior, -2 = agujero pasante, 0..FILAMENTS.length-1 = índice en FILAMENTS
+    labelMap: null,
+    clusters: [],
+
+    params: {
+      widthMm: 80.0,
+      baseThick: 3.0,
+      cavDepth: 0.8,
+      insThick: 1.2,
+      clearance: 0.15,
+      nozzle: 0.4,
+      vecTol: 0.04,
+      mmPerPx: 0.1
+    },
+
+    silhouetteShapes: [],
+    vectorRegions: [],
+    pieces: [],              // Fuente única de geometría para visor 3D y exportación
+    groups: [],              // Grupos de fabricación derivados de state.pieces (uno por filamento)
+    groupExpanded: { black: false, white: false, yellow: false, red: false, blue: false },
+    groupVisible: { black: true, white: true, yellow: true, red: true, blue: true },
+    helperGeos: new Map(),   // filamentId -> { geometry, val, zMin }
+    fdmWarnings: 0,
+    manifoldOk: false
+  };
+
+  // =========================================================================
+  // 3. COLORIMETRÍA CIELAB (Separación perceptual)
+  // =========================================================================
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+
+  function rgbToLab(r, g, b) {
+    let sr = r / 255, sg = g / 255, sb = b / 255;
+    sr = sr > 0.04045 ? Math.pow((sr + 0.055) / 1.055, 2.4) : sr / 12.92;
+    sg = sg > 0.04045 ? Math.pow((sg + 0.055) / 1.055, 2.4) : sg / 12.92;
+    sb = sb > 0.04045 ? Math.pow((sb + 0.055) / 1.055, 2.4) : sb / 12.92;
+    let x = (sr * 0.4124564 + sg * 0.3575761 + sb * 0.1804375) / 0.95047;
+    let y = (sr * 0.2126729 + sg * 0.7151522 + sb * 0.0721750);
+    let z = (sr * 0.0193339 + sg * 0.1191920 + sb * 0.9503041) / 1.08883;
+    const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116);
+    x = f(x); y = f(y); z = f(z);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+
+  function deltaE(a, b) {
+    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  }
+
+  function suggestFilament(r, g, b) {
+    const [L, a, bVal] = rgbToLab(r, g, b);
+    const isEnabled = id => FILAMENTS.some(f => f.id === id && f.enabled);
+
+    if (L < 32 && isEnabled('black')) return 'black';                     // Negros y trazos oscuros
+    if (a < -14 && L < 58 && isEnabled('black')) return 'black';          // Verde marco -> Negro
+    if (a > 4 && bVal > 8 && L < 52 && isEnabled('black')) return 'black';// Café cabello -> Negro
+    if (bVal < -18 && L < 72 && isEnabled('blue')) return 'blue';         // Azules -> Azul (conservado)
+    if (a > 24 && bVal > -12 && isEnabled('red')) return 'red';           // Rojos y rosados -> Rojo
+    if (bVal > 30 && L > 50 && a < 25 && isEnabled('yellow')) return 'yellow'; // Amarillos -> Amarillo
+    if (L >= 70 && isEnabled('white')) return 'white';                    // Crema, piel y blancos -> Blanco
+
+    // Respaldo perceptual por distancia CIELAB más cercana entre filamentos activos
+    let best = 'black', bestD = Infinity;
+    for (const f of FILAMENTS) {
+      if (!f.enabled) continue;
+      const d = deltaE([L, a, bVal], rgbToLab(...hexToRgb(f.hex)));
+      if (d < bestD) { bestD = d; best = f.id; }
+    }
+    return best;
+  }
+
+  // =========================================================================
+  // 4. CARGA DE IMAGEN, FONDO EXTERIOR Y DETECCIÓN DE COLORES
+  // =========================================================================
+  function loadImageElement(img, name = 'Figura') {
+    const nw = img.naturalWidth || img.width;
+    const nh = img.naturalHeight || img.height;
+    if (!nw || !nh) { toast('No se pudo leer la imagen.', 'err'); return; }
+
+    // Resolución original preservada (límite seguro 1100px para fluidez en navegador sin perder nitidez)
+    const scale = Math.min(1, 1100 / Math.max(nw, nh));
+    const w = Math.round(nw * scale);
+    const h = Math.round(nh * scale);
+
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, w, h);
+
+    state.origCanvas = c;
+    state.imgW = w;
+    state.imgH = h;
+    state.projectName = name.replace(/\.[^.]+$/, '');
+    document.getElementById('imgResLabel').textContent = `${w} × ${h} px`;
+
+    removeOuterBackground();
+    detectColorClusters();
+    applyColorMapping(true);
+    toast(`Imagen procesada (${w}×${h} px).`, 'ok');
+  }
+
+  // Flood-fill desde los 4 bordes: elimina fondo exterior y preserva blancos internos + detecta agujero de argolla
+  function removeOuterBackground() {
+    if (!state.origCanvas) return;
+    const w = state.imgW, h = state.imgH;
+    const d = state.origCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const tol = parseFloat(document.getElementById('bgTol').value) || 28;
+    const bgR = d[0], bgG = d[1], bgB = d[2], bgA = d[3];
+
+    const isBg = idx => {
+      const p = idx * 4;
+      if (d[p + 3] < 40) return true;
+      if (bgA < 40) return false;
+      return Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB) <= tol;
+    };
+
+    const labels = new Int16Array(w * h);
+    const vis = new Uint8Array(w * h);
+    const q = new Int32Array(w * h);
+    let qh = 0, qt = 0;
+
+    const push = (x, y) => {
+      const idx = y * w + x;
+      if (!vis[idx] && isBg(idx)) { vis[idx] = 1; labels[idx] = -1; q[qt++] = idx; }
+    };
+
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+
+    while (qh < qt) {
+      const cur = q[qh++];
+      const x = cur % w, y = (cur - x) / w;
+      if (x > 0) push(x - 1, y);
+      if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1);
+      if (y < h - 1) push(x, y + 1);
+    }
+
+    // Límites del diseño y agujeros transparentes interiores
+    let minX = w, maxX = 0, minY = h, maxY = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = y * w + x;
+        if (labels[idx] !== -1) {
+          if (d[idx * 4 + 3] < 40) labels[idx] = -2;
+          else {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+    }
+
+    // Detección heurística del agujero pasante superior de argolla (blanco puro centrado en el 22% superior)
+    const figW = Math.max(1, maxX - minX), figH = Math.max(1, maxY - minY);
+    const zoneY = Math.min(h, Math.floor(minY + figH * 0.22));
+    const visW = new Uint8Array(w * h);
+    for (let y = minY; y < zoneY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const idx = y * w + x;
+        if (labels[idx] === 0 && !visW[idx]) {
+          const p = idx * 4;
+          if (d[p] > 238 && d[p + 1] > 238 && d[p + 2] > 238) {
+            const comp = [];
+            let ch = 0, ct = 0;
+            q[ct++] = idx; visW[idx] = 1;
+            let cx0 = x, cx1 = x, cy0 = y, cy1 = y;
+            while (ch < ct) {
+              const cur = q[ch++];
+              comp.push(cur);
+              const px = cur % w, py = (cur - px) / w;
+              if (px < cx0) cx0 = px; if (px > cx1) cx1 = px;
+              if (py < cy0) cy0 = py; if (py > cy1) cy1 = py;
+              const nbs = [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]];
+              for (const [nx, ny] of nbs) {
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                  const ni = ny * w + nx;
+                  if (!visW[ni] && labels[ni] === 0) {
+                    const np = ni * 4;
+                    if (d[np] > 235 && d[np + 1] > 235 && d[np + 2] > 235) { visW[ni] = 1; q[ct++] = ni; }
+                  }
+                }
+              }
+            }
+            const cw = cx1 - cx0 + 1, chh = cy1 - cy0 + 1;
+            const aspect = cw / Math.max(1, chh);
+            const relW = cw / figW;
+            const centerOff = Math.abs((cx0 + cx1) / 2 - (minX + maxX) / 2) / figW;
+            if (cy1 < zoneY && aspect > 0.65 && aspect < 1.5 && relW > 0.025 && relW < 0.16 && centerOff < 0.15) {
+              for (const ci of comp) labels[ci] = -2;
+            }
+          }
+        }
+      }
+    }
+    state.labelMap = labels;
+  }
+
+  function detectColorClusters() {
+    if (!state.origCanvas || !state.labelMap) return;
+    const w = state.imgW, h = state.imgH;
+    const d = state.origCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const samples = [];
+    const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 5000)));
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const idx = y * w + x;
+        if (state.labelMap[idx] >= 0) {
+          const p = idx * 4;
+          samples.push({ r: d[p], g: d[p + 1], b: d[p + 2], lab: rgbToLab(d[p], d[p + 1], d[p + 2]) });
+        }
+      }
+    }
+    if (!samples.length) return;
+
+    // K-means++ en CIELAB (8 colores dominantes)
+    const K = Math.min(8, samples.length);
+    const centroids = [samples[Math.floor(samples.length / 2)].lab.slice()];
+    while (centroids.length < K) {
+      let bestS = samples[0], bestD = -1;
+      for (let i = 0; i < samples.length; i += Math.max(1, Math.floor(samples.length / 200))) {
+        let minD = Infinity;
+        for (const c of centroids) minD = Math.min(minD, deltaE(samples[i].lab, c));
+        if (minD > bestD) { bestD = minD; bestS = samples[i]; }
+      }
+      centroids.push(bestS.lab.slice());
+    }
+
+    const assign = new Int32Array(samples.length);
+    for (let it = 0; it < 7; it++) {
+      const sums = centroids.map(() => [0, 0, 0, 0]);
+      for (let i = 0; i < samples.length; i++) {
+        let bi = 0, bd = Infinity;
+        for (let c = 0; c < centroids.length; c++) {
+          const dist = deltaE(samples[i].lab, centroids[c]);
+          if (dist < bd) { bd = dist; bi = c; }
+        }
+        assign[i] = bi;
+        sums[bi][0] += samples[i].lab[0]; sums[bi][1] += samples[i].lab[1]; sums[bi][2] += samples[i].lab[2]; sums[bi][3]++;
+      }
+      for (let c = 0; c < centroids.length; c++) {
+        if (sums[c][3] > 0) centroids[c] = [sums[c][0] / sums[c][3], sums[c][1] / sums[c][3], sums[c][2] / sums[c][3]];
+      }
+    }
+
+    const cl = centroids.map(() => ({ r: 0, g: 0, b: 0, n: 0 }));
+    for (let i = 0; i < samples.length; i++) {
+      const c = cl[assign[i]];
+      c.r += samples[i].r; c.g += samples[i].g; c.b += samples[i].b; c.n++;
+    }
+    state.clusters = cl.filter(c => c.n > 0).map(c => {
+      const r = Math.round(c.r / c.n), g = Math.round(c.g / c.n), b = Math.round(c.b / c.n);
+      return { r, g, b, hex: rgbToHex(r, g, b), lab: rgbToLab(r, g, b), count: c.n, mappedId: suggestFilament(r, g, b) };
+    }).sort((a, b) => b.count - a.count);
+
+    renderClusterListUI();
+  }
+
+  function applyColorMapping(rebuild = true) {
+    if (!state.origCanvas || !state.labelMap) return;
+    const w = state.imgW, h = state.imgH;
+    const d = state.origCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const labels = state.labelMap;
+    const filIdx = new Map(FILAMENTS.map((f, i) => [f.id, i]));
+    const lut = new Int16Array(32768).fill(-1);
+
+    // Asegurar que ningún clúster apunte a un filamento desactivado
+    for (const c of state.clusters) {
+      const f = FILAMENTS.find(x => x.id === c.mappedId);
+      if (!f || !f.enabled) c.mappedId = suggestFilament(c.r, c.g, c.b);
+    }
+
+    for (let i = 0; i < w * h; i++) {
+      if (labels[i] < 0) continue;
+      const p = i * 4;
+      const r = d[p], g = d[p + 1], b = d[p + 2];
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      let idx = lut[key];
+      if (idx === -1) {
+        const lab = rgbToLab(r, g, b);
+        let bc = 0, bd = Infinity;
+        for (let c = 0; c < state.clusters.length; c++) {
+          const dist = deltaE(lab, state.clusters[c].lab);
+          if (dist < bd) { bd = dist; bc = c; }
+        }
+        idx = filIdx.get(state.clusters[bc].mappedId) ?? 0;
+        lut[key] = idx;
+      }
+      labels[i] = idx;
+    }
+
+    // Limpieza ligera de píxeles aislados de anti-aliasing 3×3 (dinámico según FILAMENTS.length)
+    const clean = new Int16Array(labels);
+    const cnt = new Int32Array(FILAMENTS.length);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x, cur = labels[i];
+        if (cur < 0) continue;
+        let same = 0, bestL = cur, bestC = 0;
+        cnt.fill(0);
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nl = labels[(y + dy) * w + (x + dx)];
+            if (nl === cur) same++;
+            if (nl >= 0 && nl < FILAMENTS.length) {
+              cnt[nl]++;
+              if (cnt[nl] > bestC) { bestC = cnt[nl]; bestL = nl; }
+            }
+          }
+        }
+        if (same <= 2 && bestC >= 5) clean[i] = bestL;
+      }
+    }
+    state.labelMap = clean;
+    renderClusterListUI();
+    render2D();
+    if (rebuild) rebuild3D();
+  }
+
+  // =========================================================================
+  // 5. VECTORIZACIÓN DE ALTA FIDELIDAD (Contornos exactos + Agujeros + Chaikin + RDP)
+  // =========================================================================
+  function traceContours(mask, w, h) {
+    const nextMap = new Map();
+    const kPt = (x, y) => (y << 16) | x;
+    const addEdge = (x1, y1, x2, y2) => {
+      const k = kPt(x1, y1);
+      let a = nextMap.get(k);
+      if (!a) { a = []; nextMap.set(k, a); }
+      a.push([x2, y2]);
+    };
+
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        if (!mask[row + x]) continue;
+        if (y === 0 || !mask[row - w + x]) addEdge(x, y, x + 1, y);
+        if (x === w - 1 || !mask[row + x + 1]) addEdge(x + 1, y, x + 1, y + 1);
+        if (y === h - 1 || !mask[row + w + x]) addEdge(x + 1, y + 1, x, y + 1);
+        if (x === 0 || !mask[row + x - 1]) addEdge(x, y + 1, x, y);
+      }
+    }
+
+    const loops = [];
+    for (const [startK, outs] of nextMap.entries()) {
+      while (outs.length) {
+        const sx = startK & 0xFFFF, sy = startK >> 16;
+        const first = outs.pop();
+        const loop = [[sx, sy]];
+        let px = sx, py = sy, cx = first[0], cy = first[1], guard = 0;
+        while ((cx !== sx || cy !== sy) && guard++ < w * h * 4) {
+          loop.push([cx, cy]);
+          const cOuts = nextMap.get(kPt(cx, cy));
+          if (!cOuts || !cOuts.length) break;
+          let pick = 0;
+          if (cOuts.length > 1) {
+            const dx = cx - px, dy = cy - py;
+            for (let i = 0; i < cOuts.length; i++) {
+              if (dx * (cOuts[i][1] - cy) - dy * (cOuts[i][0] - cx) > 0) { pick = i; break; }
+            }
+          }
+          const nxt = cOuts.splice(pick, 1)[0];
+          px = cx; py = cy; cx = nxt[0]; cy = nxt[1];
+        }
+        if (loop.length >= 4) loops.push(loop);
+      }
+    }
+    return loops;
+  }
+
+  function removeCollinear(pts) {
+    const out = [], n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+      if (Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) > 1e-6) out.push(b);
+    }
+    return out.length >= 3 ? out : pts;
+  }
+
+  function chaikinClosed(pts, iters = 2) {
+    let cur = pts;
+    for (let it = 0; it < iters; it++) {
+      if (cur.length > 4000) break;
+      const nxt = [], n = cur.length;
+      for (let i = 0; i < n; i++) {
+        const p0 = cur[i], p1 = cur[(i + 1) % n];
+        nxt.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+        nxt.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+      }
+      cur = nxt;
+    }
+    return cur;
+  }
+
+  function rdpClosed(pts, eps) {
+    if (pts.length <= 4 || eps <= 0) return pts;
+    const sqEps = eps * eps;
+    const distSq = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      if (dx === 0 && dy === 0) return (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2;
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+      return (p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2;
+    };
+    const simp = (arr, s, e, keep) => {
+      let md = 0, idx = s;
+      for (let i = s + 1; i < e; i++) { const d = distSq(arr[i], arr[s], arr[e]); if (d > md) { md = d; idx = i; } }
+      if (md > sqEps) { keep[idx] = 1; simp(arr, s, idx, keep); simp(arr, idx, e, keep); }
+    };
+    const mid = Math.floor(pts.length / 2);
+    const k1 = new Uint8Array(pts.length); k1[0] = 1; k1[mid] = 1;
+    simp(pts, 0, mid, k1);
+    const second = pts.slice(mid).concat([pts[0]]);
+    const k2 = new Uint8Array(second.length); k2[0] = 1; k2[second.length - 1] = 1;
+    simp(second, 0, second.length - 1, k2);
+    const res = [];
+    for (let i = 0; i < mid; i++) if (k1[i]) res.push(pts[i]);
+    for (let i = 0; i < second.length - 1; i++) if (k2[i]) res.push(second[i]);
+    return res.length >= 3 ? res : pts;
+  }
+
+  const toClip = pts => pts.map(p => ({ X: Math.round(p[0] * CLIPPER_SCALE), Y: Math.round(p[1] * CLIPPER_SCALE) }));
+  const fromClip = path => path.map(p => [p.X / CLIPPER_SCALE, p.Y / CLIPPER_SCALE]);
+  const areaMm2 = path => Math.abs(ClipperLib.Clipper.Area(path)) / (CLIPPER_SCALE * CLIPPER_SCALE);
+  const roundZ = z => Math.round(z * CLIPPER_SCALE) / CLIPPER_SCALE;
+
+  // Limpia duplicados consecutivos, espinas (A->B->A) y vértices colineales exactos en enteros Clipper
+  function cleanClipPath(path) {
+    if (!path || path.length < 3) return [];
+    let pts = [];
+    for (let i = 0; i < path.length; i++) {
+      const p = { X: Math.round(path[i].X), Y: Math.round(path[i].Y) };
+      const prev = pts[pts.length - 1];
+      if (!prev || prev.X !== p.X || prev.Y !== p.Y) pts.push(p);
+    }
+    if (pts.length > 1 && pts[0].X === pts[pts.length - 1].X && pts[0].Y === pts[pts.length - 1].Y) pts.pop();
+
+    let changed = true, guard = 0;
+    while (changed && pts.length >= 3 && guard++ < 16) {
+      changed = false;
+      const next = [], n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+        if (b.X === a.X && b.Y === a.Y) { changed = true; continue; }
+        if (a.X === c.X && a.Y === c.Y) { changed = true; continue; } // espina A->B->A
+        const cross = (b.X - a.X) * (c.Y - b.Y) - (b.Y - a.Y) * (c.X - b.X);
+        if (cross === 0) { changed = true; continue; } // estrictamente colineal
+        next.push(b);
+      }
+      pts = next;
+    }
+    return pts.length >= 3 ? pts : [];
+  }
+
+  // Detecta vértices compartidos/pinchados (grado > 2) dentro de un mismo polígono o entre exterior y agujeros
+  function shapeHasPinchedVertex(sh) {
+    const seen = new Set();
+    const check = loop => {
+      for (const p of loop) {
+        const k = `${p.X},${p.Y}`;
+        if (seen.has(k)) return true;
+        seen.add(k);
+      }
+      return false;
+    };
+    if (check(sh.outer)) return true;
+    for (const h of sh.holes) if (check(h)) return true;
+    return false;
+  }
+
+  function ensureClipWinding(path, wantCCW) {
+    const area = ClipperLib.Clipper.Area(path);
+    return (area > 0) === wantCCW ? path : path.slice().reverse();
+  }
+
+  function sanitizeShapes(shapes, fixPinched = true) {
+    const out = [];
+    for (const sh of shapes) {
+      let outer = cleanClipPath(sh.outer);
+      if (outer.length < 3 || areaMm2(outer) < 0.02) continue;
+      outer = ensureClipWinding(outer, true);
+      const holes = [];
+      for (const h of sh.holes) {
+        let ch = cleanClipPath(h);
+        if (ch.length >= 3 && areaMm2(ch) >= 0.01) holes.push(ensureClipWinding(ch, false));
+      }
+      const cleanSh = { outer, holes };
+      // Si existe un vértice pinchado (causa aristas verticales no-manifold), se separa con micro-inset de 4 micras
+      if (fixPinched && shapeHasPinchedVertex(cleanSh)) {
+        const paths = [cleanSh.outer, ...cleanSh.holes];
+        // [Figure Studio 1.0] Corrección: antes, si el contorno seguía pinchado tras 4 micras, se descartaba
+        // sin aviso (podía desaparecer una cavidad completa). Ahora se insiste con una separación algo mayor.
+        let rebuilt = null;
+        for (const inset of [0.004, 0.008, 0.016, 0.032]) {
+          const sep = clipOffset(paths, -inset);
+          if (!sep.length) break;
+          rebuilt = polyTreeToShapes(clipBool(sep, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero), false);
+          if (!rebuilt.some(shapeHasPinchedVertex)) break;
+        }
+        if (rebuilt) {
+          for (const r of rebuilt) if (!shapeHasPinchedVertex(r)) out.push(r);
+          continue;
+        }
+      }
+      out.push(cleanSh);
+    }
+    return out;
+  }
+
+  function clipBool(subj, clip, type, fillType = ClipperLib.PolyFillType.pftNonZero) {
+    const c = new ClipperLib.Clipper();
+    c.StrictlySimple = true;
+    if (subj.length) c.AddPaths(subj, ClipperLib.PolyType.ptSubject, true);
+    if (clip.length) c.AddPaths(clip, ClipperLib.PolyType.ptClip, true);
+    const tree = new ClipperLib.PolyTree();
+    c.Execute(type, tree, fillType, fillType);
+    return tree;
+  }
+
+  function clipOffset(paths, deltaMm) {
+    if (!paths.length || Math.abs(deltaMm) < 1e-6) return paths;
+    const co = new ClipperLib.ClipperOffset(2.0, 0.025 * CLIPPER_SCALE);
+    co.AddPaths(paths, ClipperLib.JoinType.jtRound, ClipperLib.EndType.etClosedPolygon);
+    const out = new ClipperLib.Paths();
+    co.Execute(out, deltaMm * CLIPPER_SCALE);
+    return out;
+  }
+
+  function polyTreeToShapes(tree, fixPinched = true) {
+    const shapes = [];
+    function walk(node) {
+      for (const ch of node.Childs()) {
+        if (!ch.IsHole()) {
+          const holes = [];
+          for (const hn of ch.Childs()) {
+            if (hn.IsHole()) { holes.push(hn.Contour()); walk(hn); }
+          }
+          shapes.push({ outer: ch.Contour(), holes });
+        }
+      }
+    }
+    walk(tree);
+    return sanitizeShapes(shapes, fixPinched);
+  }
+
+  function vectorizeMask(mask, w, h, cx, cy, mmPerPx) {
+    const loops = traceContours(mask, w, h);
+    const paths = [];
+    for (const lp of loops) {
+      let pts = chaikinClosed(removeCollinear(lp), 2);
+      pts = pts.map(([x, y]) => [(x - cx) * mmPerPx, (cy - y) * mmPerPx]);
+      pts = rdpClosed(pts, state.params.vecTol);
+      if (pts.length < 3) continue;
+      const cp = cleanClipPath(ClipperLib.Clipper.CleanPolygon(toClip(pts), 0.005 * CLIPPER_SCALE));
+      if (cp.length >= 3) paths.push(cp);
+    }
+    if (!paths.length) return [];
+    // EvenOdd para reconstruir correctamente agujeros interiores de letras a partir de los bucles trazados
+    return polyTreeToShapes(clipBool(paths, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftEvenOdd))
+      .filter(s => areaMm2(s.outer) >= 0.14);
+  }
+
+  // =========================================================================
+  // 6. CONSTRUCTOR GEOMÉTRICO 3D MANIFOLD (Base con cavidades + Insertos)
+  // =========================================================================
+  function ensureWinding(pts, wantCCW) {
+    let a2 = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+      a2 += p0[0] * p1[1] - p1[0] * p0[1];
+    }
+    return (a2 > 0) === wantCCW ? pts : pts.slice().reverse();
+  }
+
+  // Triangulación 2D sobre enteros exactos de Clipper con reparación topológica de triángulos colineales
+  // Garantiza 0 triángulos degenerados y 100% correspondencia de vértices con las paredes laterales
+  function triangulateClean2D(outerClip, holeClips) {
+    const outerCCW = ensureClipWinding(cleanClipPath(outerClip), true);
+    if (outerCCW.length < 3) return { verts: [], tris: [], outerCCW: [], holesCW: [] };
+
+    const holesCW = [];
+    for (const h of holeClips) {
+      const ch = cleanClipPath(h);
+      if (ch.length >= 3 && areaMm2(ch) >= 0.005) holesCW.push(ensureClipWinding(ch, false));
+    }
+
+    const verts = [];
+    const flat = [];
+    const holeIdx = [];
+    for (const p of outerCCW) { verts.push(p); flat.push(p.X, p.Y); }
+    for (const h of holesCW) {
+      holeIdx.push(verts.length);
+      for (const p of h) { verts.push(p); flat.push(p.X, p.Y); }
+    }
+
+    const raw = Earcut(flat, holeIdx.length ? holeIdx : null, 2);
+    const tris = [];
+    for (let i = 0; i < raw.length; i += 3) {
+      let i0 = raw[i], i1 = raw[i + 1], i2 = raw[i + 2];
+      if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+      const a = verts[i0], b = verts[i1], c = verts[i2];
+      const cross = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+      if (cross < 0) { const tmp = i1; i1 = i2; i2 = tmp; }
+      tris.push([i0, i1, i2]);
+    }
+
+    // Eliminación topológica de triángulos colineales (cross === 0) mediante división de arista (edge-split)
+    // Preserva intactas todas las aristas de frontera para que no aparezcan T-junctions ni aristas abiertas
+    const triCross = t => {
+      const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+      return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+    };
+    const sqDist = (u, v) => (u.X - v.X) * (u.X - v.X) + (u.Y - v.Y) * (u.Y - v.Y);
+
+    let changed = true, guard = 0;
+    while (changed && guard++ < 64) {
+      changed = false;
+      for (let idx = 0; idx < tris.length; idx++) {
+        if (triCross(tris[idx]) !== 0) continue;
+        const [i0, i1, i2] = tris[idx];
+        const d01 = sqDist(verts[i0], verts[i1]);
+        const d12 = sqDist(verts[i1], verts[i2]);
+        const d20 = sqDist(verts[i2], verts[i0]);
+        // Identifica la arista más larga (u -> w) y el vértice intermedio (mid)
+        let u, mid, w;
+        if (d20 >= d01 && d20 >= d12) { u = i0; mid = i1; w = i2; }
+        else if (d01 >= d12 && d01 >= d20) { u = i1; mid = i2; w = i0; }
+        else { u = i2; mid = i0; w = i1; }
+
+        // Busca el triángulo adyacente que contiene la arista opuesta (u -> w) o (w -> u)
+        let nbIdx = -1, nbOther = -1, nbDirUW = false;
+        for (let j = 0; j < tris.length; j++) {
+          if (j === idx) continue;
+          const tj = tris[j];
+          for (let e = 0; e < 3; e++) {
+            const ea = tj[e], eb = tj[(e + 1) % 3], ec = tj[(e + 2) % 3];
+            if (ea === u && eb === w) { nbIdx = j; nbOther = ec; nbDirUW = true; break; }
+            if (ea === w && eb === u) { nbIdx = j; nbOther = ec; nbDirUW = false; break; }
+          }
+          if (nbIdx !== -1) break;
+        }
+
+        if (nbIdx !== -1) {
+          const tA = nbDirUW ? [u, mid, nbOther] : [w, mid, nbOther];
+          const tB = nbDirUW ? [mid, w, nbOther] : [mid, u, nbOther];
+          tris[nbIdx] = tA;
+          tris[idx] = tB;
+          changed = true;
+          break;
+        }
+      }
+    }
+
+    // Orientación estricta CCW en todos los triángulos restantes
+    const finalTris = [];
+    for (const t of tris) {
+      const cr = triCross(t);
+      if (cr > 0) finalTris.push(t);
+      else if (cr < 0) finalTris.push([t[0], t[2], t[1]]);
+    }
+
+    return { verts, tris: finalTris, outerCCW, holesCW };
+  }
+
+  function pushCleanCap(pos, verts, tris, z, faceUp) {
+    const zq = roundZ(z);
+    for (let i = 0; i < tris.length; i++) {
+      const [i0, i1, i2] = tris[i];
+      const a = verts[i0], b = verts[i1], c = verts[i2];
+      const ax = a.X / CLIPPER_SCALE, ay = a.Y / CLIPPER_SCALE;
+      const bx = b.X / CLIPPER_SCALE, by = b.Y / CLIPPER_SCALE;
+      const cx = c.X / CLIPPER_SCALE, cy = c.Y / CLIPPER_SCALE;
+      if (faceUp) pos.push(ax, ay, zq, bx, by, zq, cx, cy, zq);
+      else pos.push(ax, ay, zq, cx, cy, zq, bx, by, zq);
+    }
+  }
+
+  // Extrae las aristas de frontera exactas de una triangulación 2D (garantiza 0 T-junctions con la tapa)
+  function extractTriBoundaryEdges(tris) {
+    const edgeSet = new Set();
+    for (const [i0, i1, i2] of tris) {
+      for (const [u, v] of [[i0, i1], [i1, i2], [i2, i0]]) {
+        const rev = `${v}>${u}`;
+        if (edgeSet.has(rev)) edgeSet.delete(rev);
+        else edgeSet.add(`${u}>${v}`);
+      }
+    }
+    const edges = [];
+    for (const k of edgeSet) {
+      const sep = k.indexOf('>');
+      edges.push([parseInt(k.slice(0, sep), 10), parseInt(k.slice(sep + 1), 10)]);
+    }
+    return edges;
+  }
+
+  function pushClipWall(pos, clipLoop, zB, zT) {
+    const zb = roundZ(zB), zt = roundZ(zT);
+    const n = clipLoop.length;
+    for (let i = 0; i < n; i++) {
+      const a = clipLoop[i], b = clipLoop[(i + 1) % n];
+      if (a.X === b.X && a.Y === b.Y) continue;
+      const ax = a.X / CLIPPER_SCALE, ay = a.Y / CLIPPER_SCALE;
+      const bx = b.X / CLIPPER_SCALE, by = b.Y / CLIPPER_SCALE;
+      pos.push(ax, ay, zb, bx, by, zb, bx, by, zt, ax, ay, zb, bx, by, zt, ax, ay, zt);
+    }
+  }
+
+  function buildExtrudedGeometry(shapes, zB, zT) {
+    const clean = sanitizeShapes(shapes, true);
+    const zb = roundZ(zB), zt = roundZ(zT);
+    const pos = [];
+    for (const sh of clean) {
+      const { verts, tris } = triangulateClean2D(sh.outer, sh.holes);
+      if (!tris.length) continue;
+      pushCleanCap(pos, verts, tris, zb, false);
+      pushCleanCap(pos, verts, tris, zt, true);
+      // Paredes construidas directamente desde las aristas de frontera reales de la tapa triangulada
+      const bEdges = extractTriBoundaryEdges(tris);
+      for (const [u, v] of bEdges) {
+        const a = verts[u], b = verts[v];
+        const ax = a.X / CLIPPER_SCALE, ay = a.Y / CLIPPER_SCALE;
+        const bx = b.X / CLIPPER_SCALE, by = b.Y / CLIPPER_SCALE;
+        pos.push(ax, ay, zb, bx, by, zb, bx, by, zt, ax, ay, zb, bx, by, zt, ax, ay, zt);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    return geo;
+  }
+
+  // Comprueba si un contorno agujero pertenece a un agujero pasante original de la silueta S
+  function isThroughHoleContour(contour, origThroughHoles) {
+    if (!origThroughHoles.length || !contour.length) return false;
+    let cx = 0, cy = 0;
+    for (const p of contour) { cx += p.X; cy += p.Y; }
+    const pt = { X: Math.round(cx / contour.length), Y: Math.round(cy / contour.length) };
+    for (const th of origThroughHoles) {
+      if (ClipperLib.Clipper.PointInPolygon(pt, th) !== 0) return true;
+      // Respaldo: coincidencia por vértice si el agujero no es convexo
+      if (ClipperLib.Clipper.PointInPolygon(contour[0], th) !== 0) return true;
+    }
+    return false;
+  }
+
+  // Base negra continua en Z=0 con cavidades reales abiertas hacia arriba.
+  // Usa el PolyTree de (S - C) como ÚNICA fuente de contornos para tapas, pisos y paredes:
+  // garantiza matemáticamente 0 T-junctions, 0 aristas abiertas y 0 caras duplicadas.
+  function buildBaseWithCavities(silShapesRaw, cavPathsRaw, baseThick, cavDepth) {
+    const z0 = 0;
+    const zTop = roundZ(baseThick);
+    const zFloor = roundZ(Math.max(0.4, baseThick - cavDepth));
+    const silShapes = sanitizeShapes(silShapesRaw, true);
+    const silPaths = [];
+    const origThroughHoles = [];
+    for (const s of silShapes) {
+      silPaths.push(s.outer);
+      for (const h of s.holes) {
+        silPaths.push(h);
+        origThroughHoles.push(h);
+      }
+    }
+
+    // Margen de 0.12 mm dentro de la silueta y lejos de agujeros pasantes para que ninguna cavidad toque el borde
+    const silInset = clipOffset(silPaths, -0.12);
+    let safeCavPaths = [];
+    if (cavPathsRaw.length && silInset.length) {
+      const unionShapes = polyTreeToShapes(clipBool(cavPathsRaw, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero), true);
+      const uPaths = [];
+      for (const s of unionShapes) { uPaths.push(s.outer); for (const h of s.holes) uPaths.push(h); }
+      const safeCavs = polyTreeToShapes(clipBool(uPaths, silInset, ClipperLib.ClipType.ctIntersection, ClipperLib.PolyFillType.pftNonZero), true)
+        .filter(s => areaMm2(s.outer) > 0.08);
+      for (const c of safeCavs) {
+        safeCavPaths.push(c.outer);
+        for (const h of c.holes) safeCavPaths.push(h);
+      }
+    }
+
+    // Árbol booleano único de la superficie superior U = S - C
+    const upperTree = safeCavPaths.length
+      ? clipBool(silPaths, safeCavPaths, ClipperLib.ClipType.ctDifference, ClipperLib.PolyFillType.pftNonZero)
+      : clipBool(silPaths, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero);
+
+    // Convierte un nodo del PolyTree en estructura limpia recursiva preservando la jerarquía exacta
+    function parseTreeNode(node, expectHole) {
+      const cleaned = cleanClipPath(node.Contour());
+      if (cleaned.length < 3 || areaMm2(cleaned) < 0.015) return null;
+      const contour = ensureClipWinding(cleaned, !expectHole);
+      const children = [];
+      for (const ch of node.Childs()) {
+        const parsed = parseTreeNode(ch, !expectHole);
+        if (parsed) children.push(parsed);
+      }
+      return { isHole: expectHole, contour, children };
+    }
+
+    const rootSolids = [];
+    for (const ch of upperTree.Childs()) {
+      if (!ch.IsHole()) {
+        const parsed = parseTreeNode(ch, false);
+        if (parsed) rootSolids.push(parsed);
+      }
+    }
+
+    const pos = [];
+
+    // Procesa recursivamente una cavidad (isHole=true) y las posibles islas sólidas en su interior
+    function emitCavityRecursive(cavNode) {
+      const islandNodes = cavNode.children; // islas sólidas (!isHole) dentro de la cavidad
+      // 1. Piso de la cavidad en Z = zFloor (+Z): exterior = cavNode invertido a CCW, agujeros = islas invertidas a CW
+      const floorOuter = cavNode.contour.slice().reverse();
+      const floorHoles = islandNodes.map(isl => isl.contour.slice().reverse());
+      const floorTri = triangulateClean2D(floorOuter, floorHoles);
+      if (floorTri.tris.length) {
+        pushCleanCap(pos, floorTri.verts, floorTri.tris, zFloor, true);
+      }
+      // 2. Paredes interiores de la cavidad (zFloor -> zTop) usando exactamente cavNode.contour (CW)
+      pushClipWall(pos, cavNode.contour, zFloor, zTop);
+
+      // 3. Islas sólidas dentro de la cavidad (Nivel 3, 5...)
+      for (const isl of islandNodes) {
+        const subCavs = isl.children; // posibles cavidades dentro de la isla (Nivel 4...)
+        const topTri = triangulateClean2D(isl.contour, subCavs.map(sc => sc.contour));
+        if (topTri.tris.length) {
+          pushCleanCap(pos, topTri.verts, topTri.tris, zTop, true);
+        }
+        // Paredes exteriores de la isla (zFloor -> zTop) usando exactamente isl.contour (CCW)
+        pushClipWall(pos, isl.contour, zFloor, zTop);
+        for (const sc of subCavs) emitCavityRecursive(sc);
+      }
+    }
+
+    // Procesa cada cuerpo principal de la base (Nivel 1)
+    for (const solid of rootSolids) {
+      const throughHoles = [];
+      const cavNodes = [];
+      for (const hNode of solid.children) {
+        if (isThroughHoleContour(hNode.contour, origThroughHoles)) throughHoles.push(hNode);
+        else cavNodes.push(hNode);
+      }
+
+      // 1. Tapa inferior continua en Z = 0 (-Z): solo exterior + agujeros pasantes
+      const botTri = triangulateClean2D(solid.contour, throughHoles.map(h => h.contour));
+      if (!botTri.tris.length) continue;
+      pushCleanCap(pos, botTri.verts, botTri.tris, z0, false);
+
+      // 2. Paredes exteriores y de agujeros pasantes (0 -> zTop) usando exactamente los mismos contornos
+      pushClipWall(pos, solid.contour, z0, zTop);
+      for (const th of throughHoles) pushClipWall(pos, th.contour, z0, zTop);
+
+      // 3. Tapa superior en Z = zTop (+Z): exterior menos agujeros pasantes y menos cavidades
+      const topTri = triangulateClean2D(solid.contour, solid.children.map(h => h.contour));
+      if (topTri.tris.length) {
+        pushCleanCap(pos, topTri.verts, topTri.tris, zTop, true);
+      }
+
+      // 4. Cavidades y sus pisos / islas interiores
+      for (const cav of cavNodes) emitCavityRecursive(cav);
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    return geo;
+  }
+
+  // Validación topológica estricta mediante semiaristas dirigidas (half-edges), caras duplicadas y volumen
+  function validateGeometry(geo) {
+    const pos = geo && geo.attributes && geo.attributes.position;
+    if (!pos || pos.count < 3) {
+      return {
+        valid: false, vertices: 0, triangles: 0, openEdges: 0, nonManifold: 0,
+        flippedEdges: 0, degenerateTris: 0, duplicateFaces: 0, volMm3: 0,
+        bbox: { x: 0, y: 0, z: 0 }, min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 }
+      };
+    }
+    const a = pos.array, tris = Math.floor(pos.count / 3);
+    const dirEdges = new Map();
+    const undirEdges = new Map();
+    const uniqueVerts = new Set();
+    const faceSet = new Set();
+    let vol6 = 0, degen = 0, dupFaces = 0;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    const vk = (x, y, z) => `${Math.round(x * 1000)},${Math.round(y * 1000)},${Math.round(z * 1000)}`;
+    const addEdge = (p, q) => {
+      const dk = `${p}>${q}`;
+      dirEdges.set(dk, (dirEdges.get(dk) || 0) + 1);
+      const uk = p < q ? `${p}|${q}` : `${q}|${p}`;
+      undirEdges.set(uk, (undirEdges.get(uk) || 0) + 1);
+    };
+
+    for (let t = 0; t < tris; t++) {
+      const i = t * 9;
+      const ax = a[i], ay = a[i + 1], az = a[i + 2];
+      const bx = a[i + 3], by = a[i + 4], bz = a[i + 5];
+      const cx = a[i + 6], cy = a[i + 7], cz = a[i + 8];
+      x0 = Math.min(x0, ax, bx, cx); x1 = Math.max(x1, ax, bx, cx);
+      y0 = Math.min(y0, ay, by, cy); y1 = Math.max(y1, ay, by, cy);
+      z0 = Math.min(z0, az, bz, cz); z1 = Math.max(z1, az, bz, cz);
+
+      const ka = vk(ax, ay, az), kb = vk(bx, by, bz), kc = vk(cx, cy, cz);
+      uniqueVerts.add(ka); uniqueVerts.add(kb); uniqueVerts.add(kc);
+
+      const abx = bx - ax, aby = by - ay, abz = bz - az;
+      const acx = cx - ax, acy = cy - ay, acz = cz - az;
+      const area2 = Math.hypot(aby * acz - abz * acy, abz * acx - abx * acz, abx * acy - aby * acx);
+      if (area2 < 1e-8 || ka === kb || kb === kc || kc === ka) { degen++; continue; }
+
+      const fk = [ka, kb, kc].sort().join(';');
+      if (faceSet.has(fk)) dupFaces++;
+      else faceSet.add(fk);
+
+      vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+      addEdge(ka, kb); addEdge(kb, kc); addEdge(kc, ka);
+    }
+
+    let open = 0, nonM = 0, flipped = 0;
+    for (const c of undirEdges.values()) {
+      if (c === 1) open++;
+      else if (c > 2) nonM++;
+    }
+    for (const [dk, c] of dirEdges.entries()) {
+      if (c > 1) flipped += (c - 1);
+      else {
+        const [p, q] = dk.split('>');
+        if (!dirEdges.has(`${q}>${p}`)) flipped++;
+      }
+    }
+    const volMm3 = vol6 / 6;
+    const valid = tris > 0 && open === 0 && nonM === 0 && flipped === 0 && degen === 0 && dupFaces === 0 && volMm3 > 0.005;
+    return {
+      valid, vertices: uniqueVerts.size, triangles: tris,
+      openEdges: open, nonManifold: nonM, flippedEdges: flipped,
+      degenerateTris: degen, duplicateFaces: dupFaces, volMm3,
+      bbox: { x: x1 - x0, y: y1 - y0, z: z1 - z0 },
+      min: { x: x0, y: y0, z: z0 }, max: { x: x1, y: y1, z: z1 }
+    };
+  }
+
+  // Reimportador binario STL independiente para verificar los archivos exportados
+  function parseBinarySTLToGeometry(arrayBuffer) {
+    const dv = new DataView(arrayBuffer);
+    if (arrayBuffer.byteLength < 84) throw new Error('Archivo STL demasiado corto.');
+    const triCount = dv.getUint32(80, true);
+    const expectedBytes = 84 + triCount * 50;
+    if (arrayBuffer.byteLength < expectedBytes) throw new Error('Archivo STL truncado.');
+    const pos = new Float32Array(triCount * 9);
+    let off = 84, p = 0;
+    for (let t = 0; t < triCount; t++) {
+      pos[p++] = dv.getFloat32(off + 12, true);
+      pos[p++] = dv.getFloat32(off + 16, true);
+      pos[p++] = dv.getFloat32(off + 20, true);
+      pos[p++] = dv.getFloat32(off + 24, true);
+      pos[p++] = dv.getFloat32(off + 28, true);
+      pos[p++] = dv.getFloat32(off + 32, true);
+      pos[p++] = dv.getFloat32(off + 36, true);
+      pos[p++] = dv.getFloat32(off + 40, true);
+      pos[p++] = dv.getFloat32(off + 44, true);
+      off += 50;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return geo;
+  }
+
+  // Valida la geometría final agrupada de un grupo de color (múltiples sólidos desconectados)
+  function validateGroupCombined(group) {
+    if (!group.pieces.length) return { valid: true, vertices: 0, triangles: 0, openEdges: 0, nonManifold: 0, flippedEdges: 0, degenerateTris: 0, duplicateFaces: 0, volMm3: 0 };
+    const buf = buildGroupSTL(group, state.layoutMode, false);
+    const geo = parseBinarySTLToGeometry(buf);
+    const val = validateGeometry(geo);
+    geo.dispose();
+    return val;
+  }
+
+  // Deriva los 5 grupos de fabricación a partir de state.pieces y valida cada grupo agrupado
+  function buildColorGroups() {
+    state.groups = FILAMENTS.map(f => {
+      const items = state.pieces.filter(p => p.filamentId === f.id);
+      const totalVol = items.reduce((s, p) => s + p.val.volMm3, 0);
+      const totalMass = items.reduce((s, p) => s + p.massG, 0);
+      const invalidItems = items.filter(p => !p.val.valid);
+      const thinItems = items.filter(p => p.thinWarn);
+      const grp = {
+        id: f.id,
+        name: f.name,
+        hex: f.hex,
+        filePrefix: f.filePrefix,
+        enabled: f.enabled,
+        pieces: items,
+        count: items.length,
+        volMm3: totalVol,
+        massG: totalMass,
+        invalidItems,
+        thinItems,
+        groupVal: null,
+        valid: true
+      };
+      grp.groupVal = validateGroupCombined(grp);
+      grp.valid = items.length === 0 || (invalidItems.length === 0 && grp.groupVal.valid);
+      return grp;
+    });
+  }
+
+  // Genera geometrías auxiliares removibles para facilitar el ensamblaje físico
+  function buildAssemblyHelpers() {
+    for (const h of state.helperGeos.values()) if (h.geometry) h.geometry.dispose();
+    state.helperGeos.clear();
+    if (state.helper.mode === 'none') return;
+
+    const bw = Math.max(0.4, state.helper.bridgeWidth || 0.6);
+    const bh = state.helper.bridgeHeight || 0.32;
+    const halfW = bw / 2;
+
+    const rectPath = (x0, y0, x1, y1) => toClip([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    const segPath = (ax, ay, bx, by, hw) => {
+      const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+      if (len < 0.05) return null;
+      const nx = (-dy / len) * hw, ny = (dx / len) * hw;
+      return toClip([[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]]);
+    };
+
+    for (const grp of state.groups) {
+      if (grp.id === 'black' || grp.pieces.length === 0) continue;
+      const zMin = grp.pieces[0].zMin;
+      let helperShapes = [];
+
+      if (state.helper.mode === 'bridges' && grp.pieces.length >= 2) {
+        // Árbol de expansión mínima (Prim) conectando piezas próximas (<= 14 mm)
+        const centers = grp.pieces.map(p => ({
+          x: (p.val.min.x + p.val.max.x) / 2,
+          y: (p.val.min.y + p.val.max.y) / 2
+        }));
+        const n = centers.length;
+        const used = new Uint8Array(n);
+        const bridgePaths = [];
+        for (let start = 0; start < n; start++) {
+          if (used[start]) continue;
+          used[start] = 1;
+          while (true) {
+            let bestA = -1, bestB = -1, bestD = 14.0;
+            for (let i = 0; i < n; i++) {
+              if (!used[i]) continue;
+              for (let j = 0; j < n; j++) {
+                if (used[j]) continue;
+                const d = Math.hypot(centers[i].x - centers[j].x, centers[i].y - centers[j].y);
+                if (d < bestD) { bestD = d; bestA = i; bestB = j; }
+              }
+            }
+            if (bestB === -1) break;
+            used[bestB] = 1;
+            const sp = segPath(centers[bestA].x, centers[bestA].y, centers[bestB].x, centers[bestB].y, halfW);
+            if (sp) bridgePaths.push(sp);
+          }
+        }
+        if (bridgePaths.length) {
+          helperShapes = polyTreeToShapes(clipBool(bridgePaths, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero));
+        }
+      } else if (state.helper.mode === 'frame') {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const p of grp.pieces) {
+          x0 = Math.min(x0, p.val.min.x); y0 = Math.min(y0, p.val.min.y);
+          x1 = Math.max(x1, p.val.max.x); y1 = Math.max(y1, p.val.max.y);
+        }
+        const pad = 2.5, fw = 1.6;
+        const outerR = rectPath(x0 - pad - fw, y0 - pad - fw, x1 + pad + fw, y1 + pad + fw);
+        const innerR = rectPath(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
+        const frameShapes = polyTreeToShapes(clipBool([outerR], [innerR], ClipperLib.ClipType.ctDifference, ClipperLib.PolyFillType.pftNonZero));
+        const allPaths = [];
+        for (const fs of frameShapes) { allPaths.push(fs.outer); for (const h of fs.holes) allPaths.push(h); }
+        for (const p of grp.pieces) {
+          const cx = (p.val.min.x + p.val.max.x) / 2, cy = (p.val.min.y + p.val.max.y) / 2;
+          const dL = cx - (x0 - pad), dR = (x1 + pad) - cx, dB = cy - (y0 - pad), dT = (y1 + pad) - cy;
+          const m = Math.min(dL, dR, dB, dT);
+          let sp = null;
+          if (m === dL) sp = segPath(x0 - pad - 0.5, cy, cx, cy, halfW);
+          else if (m === dR) sp = segPath(cx, cy, x1 + pad + 0.5, cy, halfW);
+          else if (m === dB) sp = segPath(cx, y0 - pad - 0.5, cx, cy, halfW);
+          else sp = segPath(cx, cy, cx, y1 + pad + 0.5, halfW);
+          if (sp) allPaths.push(sp);
+        }
+        helperShapes = polyTreeToShapes(clipBool(allPaths, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero));
+      } else if (state.helper.mode === 'template') {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        const cutPaths = [];
+        for (const p of grp.pieces) {
+          x0 = Math.min(x0, p.val.min.x); y0 = Math.min(y0, p.val.min.y);
+          x1 = Math.max(x1, p.val.max.x); y1 = Math.max(y1, p.val.max.y);
+          if (p.rawShapes) for (const s of p.rawShapes) cutPaths.push(s.outer);
+        }
+        const pad = 4.0;
+        const plate = [rectPath(x0 - pad, y0 - pad, x1 + pad, y1 + pad)];
+        const expandedCuts = clipOffset(cutPaths, 0.20);
+        helperShapes = polyTreeToShapes(clipBool(plate, expandedCuts, ClipperLib.ClipType.ctDifference, ClipperLib.PolyFillType.pftNonZero));
+      }
+
+      if (helperShapes.length) {
+        const hThick = state.helper.mode === 'template' ? 0.6 : bh;
+        const geo = buildExtrudedGeometry(helperShapes, zMin, zMin + hThick);
+        const val = validateGeometry(geo);
+        if (val.valid) state.helperGeos.set(grp.id, { geometry: geo, val, zMin });
+        else geo.dispose();
+      }
+    }
+  }
+
+  function rebuild3D() {
+    if (!state.labelMap) return;
+    readParamsFromUI();
+
+    const w = state.imgW, h = state.imgH, labels = state.labelMap;
+    let minX = w, maxX = 0, minY = h, maxY = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (labels[y * w + x] >= 0) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    const spanX = Math.max(1, maxX - minX + 1);
+    const mmPerPx = state.params.widthMm / spanX;
+    state.params.mmPerPx = mmPerPx;
+    const cx = (minX + maxX + 1) / 2, cy = (minY + maxY + 1) / 2;
+
+    // 1. Silueta completa S (conservando agujeros pasantes -2)
+    const silMask = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) silMask[i] = labels[i] >= 0 ? 1 : 0;
+    const silShapes = vectorizeMask(silMask, w, h, cx, cy, mmPerPx);
+    if (!silShapes.length) { toast('No se encontró geometría válida.', 'warn'); return; }
+    state.silhouetteShapes = silShapes;
+
+    // 2. Insertos para todos los filamentos distintos de Negro (índice 1..FILAMENTS.length-1)
+    const pieces = [], vecRegions = [], cavPaths = [];
+    const { baseThick, cavDepth, insThick, clearance, nozzle } = state.params;
+    const zMinIns = Math.max(0.4, baseThick - cavDepth);
+    const zMaxIns = zMinIns + insThick;
+    let count = 1, warns = 0;
+
+    for (let fIdx = 1; fIdx < FILAMENTS.length; fIdx++) {
+      const fil = FILAMENTS[fIdx];
+      if (!fil.enabled) continue;
+      const fMask = new Uint8Array(w * h);
+      let has = false;
+      for (let i = 0; i < w * h; i++) { if (labels[i] === fIdx) { fMask[i] = 1; has = true; } }
+      if (!has) continue;
+
+      const shapes = vectorizeMask(fMask, w, h, cx, cy, mmPerPx);
+      for (const sh of shapes) {
+        const rawPaths = [sh.outer, ...sh.holes];
+
+        // Aplicar holgura lateral una sola vez al inserto (-clearance)
+        let insShapes = [sh];
+        if (clearance > 0) {
+          const shrunk = clipOffset(rawPaths, -clearance);
+          if (!shrunk.length) { warns++; continue; } // No genera cavidad huérfana si el inserto desaparece
+          insShapes = polyTreeToShapes(clipBool(shrunk, [], ClipperLib.ClipType.ctUnion, ClipperLib.PolyFillType.pftNonZero));
+          if (!insShapes.length) { warns++; continue; }
+        }
+
+        const geo = buildExtrudedGeometry(insShapes, zMinIns, zMaxIns);
+        const val = validateGeometry(geo);
+        if (val.triangles === 0 || val.volMm3 <= 0.005) { geo.dispose(); warns++; continue; }
+
+        // Solo se añade la cavidad a la base cuando el inserto realmente se generó
+        cavPaths.push(...rawPaths);
+        vecRegions.push({ outer: fromClip(sh.outer), holes: sh.holes.map(fromClip), hex: fil.hex });
+
+        const isThin = Math.min(val.bbox.x, val.bbox.y) < nozzle * 1.5;
+        if (isThin) warns++;
+
+        pieces.push({
+          id: `inserto_${count}`,
+          name: `${fil.name} #${count}`,
+          type: 'insert',
+          filamentId: fil.id,
+          hex: fil.hex,
+          visible: true,
+          zMin: zMinIns,
+          zMax: zMaxIns,
+          rawShapes: [sh],
+          geometry: geo,
+          val,
+          thinWarn: isThin,
+          massG: (val.volMm3 / 1000) * PLA_DENSITY
+        });
+        count++;
+      }
+    }
+
+    // 3. Base negra con cavidades reales correspondientes únicamente a insertos generados
+    const baseGeo = buildBaseWithCavities(silShapes, cavPaths, baseThick, cavDepth);
+    const baseVal = validateGeometry(baseGeo);
+    pieces.unshift({
+      id: 'base_negra',
+      name: 'Base Negra (con cavidades)',
+      type: 'base',
+      filamentId: 'black',
+      hex: '#14191F',
+      visible: true,
+      zMin: 0,
+      zMax: baseThick,
+      rawShapes: silShapes,
+      geometry: baseGeo,
+      val: baseVal,
+      thinWarn: false,
+      massG: (baseVal.volMm3 / 1000) * PLA_DENSITY
+    });
+
+    for (const old of state.pieces) if (old.geometry) old.geometry.dispose();
+    state.pieces = pieces;
+    state.vectorRegions = vecRegions;
+    state.fdmWarnings = warns;
+    buildColorGroups();
+    state.manifoldOk = pieces.length > 0 && pieces.every(p => p.val.valid) && state.groups.every(g => g.valid);
+    buildAssemblyHelpers();
+    if (state.selectedPieceId && !pieces.some(p => p.id === state.selectedPieceId)) state.selectedPieceId = null;
+
+    syncThreeScene();
+    render2D();
+    renderInspector();
+    updateStatusBar();
+  }
+
+  // =========================================================================
+  // 7. VISOR 3D (THREE.JS, Z-UP NATIVO) Y VISTA 2D INTERACTIVA
+  // =========================================================================
+  let scene, camera, renderer, rootGroup, meshMap = new Map(), helperMeshMap = new Map();
+  let camSph = { r: 135, th: -Math.PI / 3, ph: Math.PI / 3.2 };
+  let camTgt = new THREE.Vector3(0, 0, 2);
+
+  function initThree() {
+    if (typeof THREE === 'undefined') return;
+    const wrap = document.getElementById('wrap3D');
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xE8E6DF);
+
+    camera = new THREE.PerspectiveCamera(38, (wrap.clientWidth || 600) / (wrap.clientHeight || 450), 0.5, 1500);
+    camera.up.set(0, 0, 1);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(wrap.clientWidth || 600, wrap.clientHeight || 450);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    wrap.innerHTML = '';
+    wrap.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xFFFFFF, 0x8D99AE, 0.85);
+    hemi.position.set(0, 0, 140);
+    scene.add(hemi);
+    const d1 = new THREE.DirectionalLight(0xFFFFFF, 0.72);
+    d1.position.set(90, -100, 140);
+    scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xE8F1F8, 0.35);
+    d2.position.set(-90, 90, 70);
+    scene.add(d2);
+
+    const grid = new THREE.GridHelper(180, 18, 0x94A3B8, 0xCBD5E1);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = -0.02;
+    scene.add(grid);
+
+    rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+    updateCamera();
+    bindThreeControls(renderer.domElement);
+
+    (function loop() { requestAnimationFrame(loop); renderer.render(scene, camera); })();
+  }
+
+  function updateCamera() {
+    if (!camera) return;
+    const ph = Math.max(0.05, Math.min(Math.PI - 0.05, camSph.ph));
+    camera.position.set(
+      camTgt.x + camSph.r * Math.sin(ph) * Math.cos(camSph.th),
+      camTgt.y + camSph.r * Math.sin(ph) * Math.sin(camSph.th),
+      camTgt.z + camSph.r * Math.cos(ph)
+    );
+    camera.lookAt(camTgt);
+  }
+
+  function bindThreeControls(dom) {
+    let drag = false, btn = 0, lx = 0, ly = 0, mv = 0;
+    dom.addEventListener('pointerdown', e => { drag = true; btn = e.button; lx = e.clientX; ly = e.clientY; mv = 0; dom.setPointerCapture(e.pointerId); });
+    dom.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; mv += Math.hypot(dx, dy);
+      if (btn === 2 || e.shiftKey) {
+        const s = camSph.r * 0.0014;
+        const fwd = camera.getWorldDirection(new THREE.Vector3());
+        const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+        const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+        camTgt.addScaledVector(right, -dx * s).addScaledVector(up, dy * s);
+      } else {
+        camSph.th -= dx * 0.008;
+        camSph.ph = Math.max(0.05, Math.min(Math.PI - 0.05, camSph.ph - dy * 0.008));
+      }
+      updateCamera();
+    });
+    dom.addEventListener('pointerup', e => {
+      drag = false;
+      if (mv < 5 && btn === 0) {
+        const r = dom.getBoundingClientRect();
+        const m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        const ray = new THREE.Raycaster(); ray.setFromCamera(m, camera);
+        const hits = ray.intersectObjects(Array.from(meshMap.values()).filter(x => x.visible), false);
+        if (hits.length) selectPiece(hits[0].object.userData.pieceId);
+      }
+    });
+    dom.addEventListener('contextmenu', e => e.preventDefault());
+    dom.addEventListener('wheel', e => { e.preventDefault(); camSph.r = Math.max(30, Math.min(400, camSph.r * (1 + e.deltaY * 0.001))); updateCamera(); }, { passive: false });
+  }
+
+  function syncThreeScene() {
+    if (!rootGroup) return;
+    while (rootGroup.children.length) {
+      const ch = rootGroup.children[0];
+      if (ch.material) ch.material.dispose();
+      rootGroup.remove(ch);
+    }
+    meshMap.clear();
+    helperMeshMap.clear();
+
+    for (const p of state.pieces) {
+      const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.hex), roughness: 0.72, metalness: 0.03 });
+      const mesh = new THREE.Mesh(p.geometry, mat);
+      mesh.userData.pieceId = p.id;
+      rootGroup.add(mesh);
+      meshMap.set(p.id, mesh);
+    }
+
+    for (const [filId, hObj] of state.helperGeos.entries()) {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x00C8E0, roughness: 0.5, metalness: 0.05, transparent: true, opacity: 0.65 });
+      const mesh = new THREE.Mesh(hObj.geometry, mat);
+      mesh.userData.helperFilId = filId;
+      rootGroup.add(mesh);
+      helperMeshMap.set(filId, mesh);
+    }
+    apply3DState();
+  }
+
+  function apply3DState() {
+    const order = {};
+    FILAMENTS.forEach((f, idx) => { order[f.id] = idx; });
+
+    for (const p of state.pieces) {
+      const m = meshMap.get(p.id);
+      if (!m) continue;
+      let vis = p.visible && (state.groupVisible[p.filamentId] !== false);
+      if (state.baseOnly && p.type !== 'base') vis = false;
+      if (state.isolatedPieceId && p.id !== state.isolatedPieceId) vis = false;
+      if (state.isolatedGroupId && p.filamentId !== state.isolatedGroupId) vis = false;
+      m.visible = vis;
+      m.position.z = p.type === 'insert' ? state.explodeFactor * (8 + (order[p.filamentId] || 1) * 6.5) : 0;
+
+      const isSel = p.id === state.selectedPieceId || (!state.selectedPieceId && state.selectedGroupId === p.filamentId);
+      m.material.emissive.setHex(isSel ? 0x004B57 : 0x000000);
+      m.material.emissiveIntensity = isSel ? 0.5 : 0;
+    }
+
+    for (const [filId, m] of helperMeshMap.entries()) {
+      let vis = state.helper.preview && !state.baseOnly && (state.groupVisible[filId] !== false);
+      if (state.isolatedPieceId) vis = false;
+      if (state.isolatedGroupId && filId !== state.isolatedGroupId) vis = false;
+      m.visible = vis;
+      m.position.z = state.explodeFactor * (8 + (order[filId] || 1) * 6.5);
+    }
+
+    document.getElementById('badge3D').textContent = state.explodeFactor > 0.01
+      ? `Vista 3D Explosionada (${Math.round(state.explodeFactor * 100)}%) · Cavidades reales visibles`
+      : 'Vista 3D Ensamblada · Geometría real en mm';
+  }
+
+  let tf2D = { scale: 1, ox: 0, oy: 0 };
+
+  function render2D() {
+    const canvas = document.getElementById('canvas2D');
+    const wrap = document.getElementById('wrap2D');
+    const cw = wrap.clientWidth || 600, ch = wrap.clientHeight || 450;
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, cw, ch);
+
+    if (!state.labelMap) {
+      ctx.fillStyle = '#5A6570'; ctx.font = '600 14px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Carga una imagen PNG/JPG o la referencia Centro Prisma', cw / 2, ch / 2);
+      return;
+    }
+
+    const iw = state.imgW, ih = state.imgH;
+    const scale = Math.min((cw - 32) / iw, (ch - 32) / ih);
+    const ox = (cw - iw * scale) / 2, oy = (ch - ih * scale) / 2;
+    tf2D = { scale, ox, oy };
+
+    const tmp = document.createElement('canvas'); tmp.width = iw; tmp.height = ih;
+    const tctx = tmp.getContext('2d');
+    const idata = tctx.createImageData(iw, ih), d = idata.data;
+    const rgbs = FILAMENTS.map(f => hexToRgb(f.hex));
+
+    for (let i = 0; i < iw * ih; i++) {
+      const lb = state.labelMap[i], p = i * 4;
+      if (lb === -1) d[p + 3] = 0;
+      else if (lb === -2) { d[p] = 0; d[p + 1] = 200; d[p + 2] = 224; d[p + 3] = 95; }
+      else { const c = rgbs[lb]; d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+    }
+    tctx.putImageData(idata, 0, 0);
+    ctx.drawImage(tmp, ox, oy, iw * scale, ih * scale);
+
+    if (state.overlayVectors && state.silhouetteShapes.length) {
+      let minX = iw, maxX = 0, minY = ih, maxY = 0;
+      for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) if (state.labelMap[y * iw + x] >= 0) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      const cx = (minX + maxX + 1) / 2, cy = (minY + maxY + 1) / 2, k = state.params.mmPerPx;
+      const drawLoop = (pts, stroke, lw = 1.2) => {
+        if (pts.length < 2) return;
+        ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const sx = ox + (cx + pt[0] / k) * scale, sy = oy + (cy - pt[1] / k) * scale;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath(); ctx.stroke();
+      };
+      for (const s of state.silhouetteShapes) {
+        drawLoop(fromClip(s.outer), '#00C8E0', 1.6);
+        for (const h of s.holes) drawLoop(fromClip(h), '#E90045', 1.6);
+      }
+      for (const r of state.vectorRegions) {
+        drawLoop(r.outer, 'rgba(0, 200, 224, 0.75)', 1.0);
+        for (const h of r.holes) drawLoop(h, '#E90045', 1.0);
+      }
+    }
+  }
+
+  function bind2DClick() {
+    document.getElementById('canvas2D').addEventListener('pointerdown', e => {
+      if (!state.labelMap) return;
+      const rect = e.target.getBoundingClientRect();
+      const ix = Math.floor((e.clientX - rect.left - tf2D.ox) / tf2D.scale);
+      const iy = Math.floor((e.clientY - rect.top - tf2D.oy) / tf2D.scale);
+      if (ix < 0 || ix >= state.imgW || iy < 0 || iy >= state.imgH) return;
+
+      const w = state.imgW, h = state.imgH, labels = state.labelMap;
+      const orig = labels[iy * w + ix];
+      if (orig === -1) return;
+
+      const target = state.holeClickMode
+        ? (orig === -2 ? 0 : -2)
+        : Math.max(0, FILAMENTS.findIndex(f => f.id === state.activePaintFil));
+      if (orig === target) return;
+
+      // Flood-fill de la región conexa seleccionada
+      const q = [iy * w + ix], vis = new Uint8Array(w * h);
+      vis[iy * w + ix] = 1;
+      while (q.length) {
+        const cur = q.pop();
+        labels[cur] = target;
+        const x = cur % w, y = (cur - x) / w;
+        const nbs = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+        for (const [nx, ny] of nbs) {
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+            const ni = ny * w + nx;
+            if (!vis[ni] && labels[ni] === orig) { vis[ni] = 1; q.push(ni); }
+          }
+        }
+      }
+      render2D();
+      rebuild3D();
+    });
+  }
+
+  // =========================================================================
+  // 8. EXPORTACIÓN REAL: STL AGRUPADO POR COLOR Y 3MF VALIDADO (ENSAMBLADO / CAMA)
+  // =========================================================================
+  function packPiecesCompact(pieces, gapMm = 2.0, maxRowWidth = 180) {
+    const sorted = pieces.slice().sort((a, b) => b.val.bbox.y - a.val.bbox.y);
+    const offsets = new Map();
+    let curX = 0, curY = 0, rowH = 0;
+    for (const p of sorted) {
+      const w = p.val.bbox.x, h = p.val.bbox.y;
+      if (curX > 0 && curX + w > maxRowWidth) { curX = 0; curY += rowH + gapMm; rowH = 0; }
+      offsets.set(p.id, { dx: curX - p.val.min.x, dy: curY - p.val.min.y });
+      curX += w + gapMm;
+      rowH = Math.max(rowH, h);
+    }
+    return offsets;
+  }
+
+  function buildBinarySTLFromEntries(entries) {
+    let totalTris = 0;
+    for (const e of entries) totalTris += Math.floor(e.geo.attributes.position.array.length / 9);
+    const buf = new ArrayBuffer(84 + totalTris * 50);
+    const dv = new DataView(buf);
+    const hdr = 'DiegoDebian Figure Studio 3D - Binary STL (mm)';
+    for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i));
+    dv.setUint32(80, totalTris, true);
+
+    let off = 84;
+    for (const e of entries) {
+      const arr = e.geo.attributes.position.array;
+      const tris = Math.floor(arr.length / 9);
+      const dx = e.dx || 0, dy = e.dy || 0, dz = e.dz || 0;
+      for (let t = 0; t < tris; t++) {
+        const i = t * 9;
+        const ax = arr[i] + dx, ay = arr[i + 1] + dy, az = arr[i + 2] + dz;
+        const bx = arr[i + 3] + dx, by = arr[i + 4] + dy, bz = arr[i + 5] + dz;
+        const cx = arr[i + 6] + dx, cy = arr[i + 7] + dy, cz = arr[i + 8] + dz;
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const acx = cx - ax, acy = cy - ay, acz = cz - az;
+        let nx = aby * acz - abz * acy, ny = abz * acx - abx * acz, nz = abx * acy - aby * acx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        dv.setFloat32(off, nx / nl, true); dv.setFloat32(off + 4, ny / nl, true); dv.setFloat32(off + 8, nz / nl, true);
+        dv.setFloat32(off + 12, ax, true); dv.setFloat32(off + 16, ay, true); dv.setFloat32(off + 20, az, true);
+        dv.setFloat32(off + 24, bx, true); dv.setFloat32(off + 28, by, true); dv.setFloat32(off + 32, bz, true);
+        dv.setFloat32(off + 36, cx, true); dv.setFloat32(off + 40, cy, true); dv.setFloat32(off + 44, cz, true);
+        dv.setUint16(off + 48, 0, true);
+        off += 50;
+      }
+    }
+    return buf;
+  }
+
+  function buildBinarySTL(piece, sitOnZ0 = true) {
+    return buildBinarySTLFromEntries([{ geo: piece.geometry, dx: 0, dy: 0, dz: sitOnZ0 ? -piece.zMin : 0 }]);
+  }
+
+  function buildGroupSTL(group, layoutMode = 'original', includeHelper = false) {
+    const offsets = (layoutMode === 'compact' && group.id !== 'black' && !includeHelper)
+      ? packPiecesCompact(group.pieces, 2.0)
+      : null;
+
+    const entries = group.pieces.map(p => {
+      const o = offsets ? offsets.get(p.id) : { dx: 0, dy: 0 };
+      return { geo: p.geometry, dx: o.dx, dy: o.dy, dz: -p.zMin };
+    });
+
+    if (includeHelper && state.helperGeos.has(group.id)) {
+      const h = state.helperGeos.get(group.id);
+      entries.push({ geo: h.geometry, dx: 0, dy: 0, dz: -h.zMin });
+    }
+    return buildBinarySTLFromEntries(entries);
+  }
+
+  // Serializa y valida directamente la malla indexada (vértices + triángulos) que entra al 3MF
+  function buildIndexedMeshFromEntries(entries) {
+    const vMap = new Map(), verts = [], tris = [];
+    for (const e of entries) {
+      const arr = e.geo.attributes.position.array;
+      const dx = e.dx || 0, dy = e.dy || 0, dz = e.dz || 0;
+      const tCount = Math.floor(arr.length / 9);
+      for (let t = 0; t < tCount; t++) {
+        const i = t * 9;
+        const pts = [
+          [arr[i] + dx, arr[i + 1] + dy, arr[i + 2] + dz],
+          [arr[i + 3] + dx, arr[i + 4] + dy, arr[i + 5] + dz],
+          [arr[i + 6] + dx, arr[i + 7] + dy, arr[i + 8] + dz]
+        ];
+        const idx = [];
+        for (const pt of pts) {
+          const k = `${Math.round(pt[0] * 1000)},${Math.round(pt[1] * 1000)},${Math.round(pt[2] * 1000)}`;
+          let vi = vMap.get(k);
+          if (vi === undefined) {
+            vi = verts.length;
+            vMap.set(k, vi);
+            verts.push([Math.round(pt[0] * 1000) / 1000, Math.round(pt[1] * 1000) / 1000, Math.round(pt[2] * 1000) / 1000]);
+          }
+          idx.push(vi);
+        }
+        if (idx[0] === idx[1] || idx[1] === idx[2] || idx[2] === idx[0]) continue;
+        const a = verts[idx[0]], b = verts[idx[1]], c = verts[idx[2]];
+        const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+        const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+        if (Math.hypot(aby * acz - abz * acy, abz * acx - abx * acz, abx * acy - aby * acx) < 1e-9) continue;
+        tris.push(idx);
+      }
+    }
+
+    // Validación directa sobre los mismos vértices e índices que se serializan en el XML 3MF
+    const dirE = new Map(), undirE = new Map();
+    let vol6 = 0;
+    for (const [i0, i1, i2] of tris) {
+      if (i0 < 0 || i1 < 0 || i2 < 0 || i0 >= verts.length || i1 >= verts.length || i2 >= verts.length) {
+        return { ok: false, reason: 'Índice de triángulo fuera de rango' };
+      }
+      const a = verts[i0], b = verts[i1], c = verts[i2];
+      vol6 += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+      for (const [u, v] of [[i0, i1], [i1, i2], [i2, i0]]) {
+        const dk = `${u}>${v}`, uk = u < v ? `${u}|${v}` : `${v}|${u}`;
+        dirE.set(dk, (dirE.get(dk) || 0) + 1);
+        undirE.set(uk, (undirE.get(uk) || 0) + 1);
+      }
+    }
+    let open = 0, nonM = 0, flipped = 0;
+    for (const c of undirE.values()) { if (c === 1) open++; else if (c > 2) nonM++; }
+    for (const [dk, c] of dirE.entries()) {
+      if (c > 1) flipped++;
+      else { const [u, v] = dk.split('>'); if (!dirE.has(`${v}>${u}`)) flipped++; }
+    }
+    const volMm3 = vol6 / 6;
+    if (tris.length === 0 || open > 0 || nonM > 0 || flipped > 0 || volMm3 <= 0.005) {
+      return { ok: false, reason: `Malla inválida (abiertas:${open}, no-manifold:${nonM}, orientación:${flipped}, vol:${volMm3.toFixed(2)})` };
+    }
+    return { ok: true, verts, tris, volMm3 };
+  }
+
+  function escapeXml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  async function build3MFBlob(mode = 'assembled') {
+    if (!state.manifoldOk) {
+      throw new Error('Exportación 3MF bloqueada: existen piezas con errores de malla. Revisa el inspector.');
+    }
+
+    const zip = new JSZip();
+    const filMap = new Map(FILAMENTS.map((f, i) => [f.id, i]));
+    const matsXml = FILAMENTS.map(f => `      <base name="${escapeXml(f.name)}" displaycolor="${f.hex}FF"/>`).join('\n');
+    let objsXml = '', buildXml = '', oid = 2;
+
+    const usedGroups = state.groups.filter(g => g.count > 0);
+    if (!usedGroups.length) throw new Error('No hay geometrías para exportar.');
+
+    // Separación por color en la cama para modo 'bed'
+    const stepX = Math.max(85, state.params.widthMm + 12);
+    let bedCol = 0, bedRow = 0;
+
+    for (const grp of usedGroups) {
+      let entries;
+      let tx = 110, ty = 110, tz = 0;
+
+      if (mode === 'bed') {
+        const offsets = (state.layoutMode === 'compact' && grp.id !== 'black')
+          ? packPiecesCompact(grp.pieces, 2.0)
+          : null;
+        entries = grp.pieces.map(p => {
+          const o = offsets ? offsets.get(p.id) : { dx: 0, dy: 0 };
+          return { geo: p.geometry, dx: o.dx, dy: o.dy, dz: -p.zMin };
+        });
+        tx = 55 + bedCol * stepX;
+        ty = 55 + bedRow * stepX;
+        bedCol++;
+        if (bedCol >= 2) { bedCol = 0; bedRow++; }
+      } else {
+        // Modo ensamblado: conserva coordenadas originales XYZ
+        entries = grp.pieces.map(p => ({ geo: p.geometry, dx: 0, dy: 0, dz: 0 }));
+      }
+
+      const mesh = buildIndexedMeshFromEntries(entries);
+      if (!mesh.ok) throw new Error(`Grupo ${grp.name}: ${mesh.reason}`);
+
+      const vertsXml = mesh.verts.map(v => `          <vertex x="${v[0].toFixed(3)}" y="${v[1].toFixed(3)}" z="${v[2].toFixed(3)}"/>`).join('\n');
+      const trisXml = mesh.tris.map(t => `          <triangle v1="${t[0]}" v2="${t[1]}" v3="${t[2]}"/>`).join('\n');
+      const matIdx = filMap.get(grp.id) ?? 0;
+
+      objsXml += `    <object id="${oid}" name="${escapeXml(grp.filePrefix)}" type="model" pid="1" pindex="${matIdx}">\n      <mesh>\n        <vertices>\n${vertsXml}\n        </vertices>\n        <triangles>\n${trisXml}\n        </triangles>\n      </mesh>\n    </object>\n`;
+      buildXml += `    <item objectid="${oid}" transform="1 0 0 0 1 0 0 0 1 ${tx.toFixed(2)} ${ty.toFixed(2)} ${tz.toFixed(2)}"/>\n`;
+      oid++;
+    }
+
+    zip.file('[Content_Types].xml',
+`<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+</Types>`);
+
+    zip.file('_rels/.rels',
+`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
+</Relationships>`);
+
+    zip.file('3D/3dmodel.model',
+`<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <resources>
+    <basematerials id="1">
+${matsXml}
+    </basematerials>
+${objsXml}  </resources>
+  <build>
+${buildXml}  </build>
+</model>`);
+
+    return await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 800);
+  }
+
+  // =========================================================================
+  // 9. IMAGEN DE REFERENCIA SINTÉTICA (Adorno Centro Prisma)
+  // =========================================================================
+  function loadReferencePrisma() {
+    const c = document.createElement('canvas'); c.width = 480; c.height = 540;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 480, 540);
+    const cx = 240, cy = 295, R = 195;
+
+    // Argolla superior verde + agujero pasante blanco
+    ctx.fillStyle = '#0B6E3B'; ctx.beginPath(); ctx.arc(cx, 74, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx, 74, 17, 0, Math.PI * 2); ctx.fill();
+    // Marco circular y fondo crema
+    ctx.fillStyle = '#0B6E3B'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF9DB'; ctx.beginPath(); ctx.arc(cx, cy, R - 20, 0, Math.PI * 2); ctx.fill();
+    // Capucha azul + borde amarillo + personaje
+    ctx.fillStyle = '#0E58B8';
+    ctx.beginPath(); ctx.arc(cx, 250, 92, Math.PI, 0); ctx.lineTo(cx + 95, 336); ctx.lineTo(cx - 95, 336); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(cx, 250, 80, Math.PI * 1.05, -0.05); ctx.stroke();
+    ctx.fillStyle = '#6E351A'; ctx.beginPath(); ctx.arc(cx, 248, 66, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE2C6'; ctx.beginPath(); ctx.ellipse(cx, 262, 50, 40, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1E140E'; ctx.beginPath(); ctx.arc(cx - 20, 258, 9, 0, Math.PI * 2); ctx.arc(cx + 20, 258, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E60000'; ctx.beginPath(); ctx.arc(cx, 278, 10, 0, Math.PI); ctx.fill();
+    // Frailejones laterales
+    for (const sx of [cx - 122, cx + 122]) {
+      ctx.fillStyle = '#6E351A'; ctx.fillRect(sx - 18, 305, 36, 26);
+      ctx.fillStyle = '#FFD700'; ctx.beginPath(); ctx.arc(sx, 288, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx - 14, 270, 8, 0, Math.PI * 2); ctx.arc(sx + 14, 270, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    // Estrellas
+    for (const [ex, ey] of [[cx - 108, 200], [cx + 108, 200]]) {
+      ctx.fillStyle = '#FFD700'; ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 18 : 8, a = -Math.PI / 2 + i * Math.PI / 5;
+        if (i === 0) ctx.moveTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r);
+        else ctx.lineTo(ex + Math.cos(a) * r, ey + Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    // Cinta roja + letras blancas (con agujeros en A, O, P, R, etc.)
+    ctx.fillStyle = '#E60000'; ctx.fillRect(cx - 148, 326, 296, 64);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 34px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('Feliz Navidad', cx, 368);
+    // Cinta institucional
+    ctx.fillStyle = '#FFF9DB'; ctx.fillRect(cx - 116, 398, 232, 34);
+    ctx.fillStyle = '#0B6E3B'; ctx.font = 'bold 23px Georgia, serif';
+    ctx.fillText('Centro Prisma', cx, 422);
+    // Moño inferior
+    ctx.fillStyle = '#E60000';
+    ctx.beginPath(); ctx.ellipse(cx - 26, 452, 24, 15, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 26, 452, 24, 15, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFD700'; ctx.beginPath(); ctx.arc(cx, 452, 11, 0, Math.PI * 2); ctx.fill();
+
+    const img = new Image();
+    img.onload = () => loadImageElement(img, 'Centro_Prisma_Adorno');
+    img.src = c.toDataURL('image/png');
+  }
+
+  // =========================================================================
+  // 10. INTERFAZ DE USUARIO Y EVENTOS
+  // =========================================================================
+  function readParamsFromUI() {
+    state.params.widthMm = Math.max(20, parseFloat(document.getElementById('pWidth').value) || 80);
+    state.params.baseThick = Math.max(1.0, parseFloat(document.getElementById('pBaseThick').value) || 3.0);
+    state.params.cavDepth = Math.min(state.params.baseThick - 0.4, Math.max(0.2, parseFloat(document.getElementById('pCavDepth').value) || 0.8));
+    state.params.insThick = Math.max(0.4, parseFloat(document.getElementById('pInsThick').value) || 1.2);
+    state.params.clearance = Math.max(0, parseFloat(document.getElementById('pClearance').value) || 0);
+    state.params.nozzle = Math.max(0.2, parseFloat(document.getElementById('pNozzle').value) || 0.4);
+    state.params.vecTol = Math.max(0.01, parseFloat(document.getElementById('pVecTol').value) || 0.04);
+    state.layoutMode = document.getElementById('selLayoutMode').value || 'original';
+    state.helper.mode = document.getElementById('selHelperMode').value || 'none';
+    state.helper.bridgeWidth = Math.max(0.4, parseFloat(document.getElementById('pBridgeW').value) || 0.6);
+    state.helper.preview = document.getElementById('chkHelperPreview').checked;
+    state.helper.includeInExport = document.getElementById('chkHelperExport').checked;
+  }
+
+  function renderFilamentToggles() {
+    const box = document.getElementById('filToggles');
+    box.innerHTML = '';
+    for (const f of FILAMENTS) {
+      const lbl = document.createElement('label');
+      lbl.className = `fil-toggle ${f.enabled ? '' : 'off'}`;
+      lbl.innerHTML = `<input type="checkbox" ${f.enabled ? 'checked' : ''} ${f.id === 'black' ? 'disabled' : ''} /><span class="swatch" style="background:${f.hex}; width:11px; height:11px;"></span>${f.name}`;
+      lbl.querySelector('input').onchange = e => {
+        f.enabled = e.target.checked;
+        if (!f.enabled && state.activePaintFil === f.id) state.activePaintFil = 'black';
+        renderFilamentToggles();
+        renderPaintPills();
+        detectColorClusters();
+        applyColorMapping(true);
+      };
+      box.appendChild(lbl);
+    }
+  }
+
+  function renderPaintPills() {
+    const box = document.getElementById('paintPills');
+    box.innerHTML = '';
+    for (const f of FILAMENTS) {
+      const btn = document.createElement('button');
+      btn.className = `fil-pill ${f.id === state.activePaintFil && !state.holeClickMode ? 'active' : ''}`;
+      btn.disabled = !f.enabled;
+      btn.innerHTML = `<span class="swatch" style="background:${f.hex}; width:11px; height:11px;"></span>${f.name.slice(0, 3)}`;
+      btn.title = f.name;
+      btn.onclick = () => {
+        state.holeClickMode = false;
+        state.activePaintFil = f.id;
+        document.getElementById('btnToggleHoleMode').classList.remove('btn-cyan');
+        document.getElementById('badge2D').textContent = `Vista 2D · Clic en una región → ${f.name}`;
+        renderPaintPills();
+      };
+      box.appendChild(btn);
+    }
+  }
+
+  function renderClusterListUI() {
+    const box = document.getElementById('clusterList');
+    box.innerHTML = '';
+    const activeFils = FILAMENTS.filter(f => f.enabled);
+    state.clusters.forEach((c, idx) => {
+      const row = document.createElement('div');
+      row.className = 'cluster-row';
+      const opts = activeFils.map(f => `<option value="${f.id}" ${f.id === c.mappedId ? 'selected' : ''}>${f.name}</option>`).join('');
+      row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span class="swatch" style="background:${c.hex};"></span><span>${c.hex}</span></div><span>→</span><select data-i="${idx}" style="font-size:11px;padding:2px 4px;">${opts}</select>`;
+      row.querySelector('select').onchange = e => { state.clusters[idx].mappedId = e.target.value; };
+      box.appendChild(row);
+    });
+  }
+
+  function selectPiece(id) {
+    state.selectedPieceId = id;
+    const p = state.pieces.find(x => x.id === id);
+    if (p) state.selectedGroupId = p.filamentId;
+    renderInspector();
+    apply3DState();
+  }
+
+  function selectGroup(filId) {
+    state.selectedGroupId = filId;
+    state.selectedPieceId = null;
+    renderInspector();
+    apply3DState();
+  }
+
+  function renderInspector() {
+    const list = document.getElementById('pieceList');
+    const detail = document.getElementById('inspectorDetail');
+    const activeGroups = state.groups.filter(g => g.count > 0).length;
+    document.getElementById('pieceCount').textContent = `${activeGroups} grupos · ${state.pieces.length} pzs`;
+
+    if (!state.groups.length) return;
+    list.innerHTML = '';
+
+    for (const grp of state.groups) {
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      const isExpanded = !!state.groupExpanded[grp.id];
+      const isVis = state.groupVisible[grp.id] !== false;
+      const isSel = !state.selectedPieceId && state.selectedGroupId === grp.id;
+
+      const hdr = document.createElement('div');
+      hdr.className = `group-header ${isSel ? 'selected' : ''}`;
+      hdr.innerHTML = `
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span class="exp-btn" style="font-size:10px;width:12px;text-align:center;">${isExpanded ? '▾' : '▸'}</span>
+          <span class="swatch" style="background:${grp.hex};"></span>
+          <div style="min-width:0;">
+            <div class="piece-title">${grp.name} (${grp.count})</div>
+            <div class="piece-sub">${grp.massG.toFixed(2)} g · ${grp.valid ? 'OK' : `${grp.invalidItems.length} err`}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:3px;">
+          <button class="btn btn-sm grp-eye" title="Mostrar/Ocultar grupo">${isVis ? '👁' : '✕'}</button>
+          <button class="btn btn-sm grp-dl" title="Descargar STL agrupado" ${grp.count === 0 ? 'disabled' : ''}>STL</button>
+        </div>
+      `;
+
+      hdr.onclick = e => {
+        if (e.target.closest('.grp-eye') || e.target.closest('.grp-dl')) return;
+        if (e.target.closest('.exp-btn')) {
+          state.groupExpanded[grp.id] = !state.groupExpanded[grp.id];
+          renderInspector();
+        } else {
+          selectGroup(grp.id);
+        }
+      };
+
+      hdr.querySelector('.grp-eye').onclick = () => {
+        state.groupVisible[grp.id] = !isVis;
+        renderInspector();
+        apply3DState();
+      };
+
+      hdr.querySelector('.grp-dl').onclick = () => {
+        if (!grp.valid) { toast(`Grupo ${grp.name} tiene mallas inválidas. Corrige antes de exportar.`, 'err'); return; }
+        const buf = buildGroupSTL(grp, state.layoutMode, state.helper.includeInExport);
+        downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), `${grp.filePrefix}.stl`);
+        toast(`STL agrupado descargado: ${grp.filePrefix}.stl (${grp.count} piezas)`, 'ok');
+      };
+
+      card.appendChild(hdr);
+
+      if (isExpanded && grp.pieces.length) {
+        const chBox = document.createElement('div');
+        chBox.className = 'group-children';
+        for (const p of grp.pieces) {
+          const row = document.createElement('div');
+          row.className = `piece-item ${p.id === state.selectedPieceId ? 'selected' : ''}`;
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="swatch" style="background:${p.hex};width:10px;height:10px;"></span>
+              <div style="min-width:0;">
+                <div class="piece-title" style="font-size:11px;">${p.name} ${!p.val.valid ? '⚠' : ''}</div>
+                <div class="piece-sub">${p.val.bbox.x.toFixed(1)}×${p.val.bbox.y.toFixed(1)}×${p.val.bbox.z.toFixed(2)} mm</div>
+              </div>
+            </div>
+            <button class="btn btn-sm eye-btn" title="Mostrar/Ocultar">${p.visible ? '👁' : '✕'}</button>
+          `;
+          row.onclick = e => { if (!e.target.classList.contains('eye-btn')) selectPiece(p.id); };
+          row.querySelector('.eye-btn').onclick = () => { p.visible = !p.visible; renderInspector(); apply3DState(); };
+          chBox.appendChild(row);
+        }
+        card.appendChild(chBox);
+      }
+
+      list.appendChild(card);
+    }
+
+    // Panel inferior del inspector: pieza individual o grupo completo
+    const selPiece = state.pieces.find(p => p.id === state.selectedPieceId);
+    if (selPiece) {
+      const v = selPiece.val;
+      detail.innerHTML = `
+        <div class="card-title">Pieza · ${selPiece.name}</div>
+        <div class="prop-grid">
+          <span class="prop-k">ID / Grupo:</span><span class="prop-v">${selPiece.id} · ${FILAMENTS.find(f => f.id === selPiece.filamentId)?.name || ''}</span>
+          <span class="prop-k">Dimensiones:</span><span class="prop-v">${v.bbox.x.toFixed(2)} × ${v.bbox.y.toFixed(2)} × ${v.bbox.z.toFixed(2)} mm</span>
+          <span class="prop-k">Volumen / Masa:</span><span class="prop-v">${(v.volMm3 / 1000).toFixed(3)} cm³ · ${selPiece.massG.toFixed(2)} g</span>
+          <span class="prop-k">Vértices / Triángulos:</span><span class="prop-v">${v.vertices} / ${v.triangles}</span>
+          <span class="prop-k">Malla:</span><span class="prop-v" style="color:${v.valid ? 'var(--ok)' : 'var(--err)'}">${v.valid ? 'Manifold cerrada' : `Err (ab:${v.openEdges} nm:${v.nonManifold} or:${v.flippedEdges} deg:${v.degenerateTris} dup:${v.duplicateFaces})`}</span>
+        </div>
+        ${selPiece.thinWarn ? '<div style="font-size:11px;color:var(--warn);font-weight:600;">Advertencia FDM: trazo delgado respecto a boquilla (malla válida).</div>' : ''}
+        <button class="btn btn-sm btn-block" id="btnDlSelectedStl">Descargar STL individual (secundario, Z=0)</button>
+      `;
+      document.getElementById('btnDlSelectedStl').onclick = () => {
+        if (!v.valid) { toast('Pieza con malla inválida: exportación bloqueada.', 'err'); return; }
+        const buf = buildBinarySTL(selPiece, true);
+        downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), `${state.projectName}_${selPiece.id}.stl`);
+        toast(`STL individual descargado: ${selPiece.name}`, 'ok');
+      };
+      return;
+    }
+
+    const selGrp = state.groups.find(g => g.id === state.selectedGroupId);
+    if (selGrp) {
+      const gv = selGrp.groupVal;
+      const diagHtml = !selGrp.valid
+        ? `<div class="diag-box" style="border-color:var(--err);color:var(--err);">${
+            selGrp.invalidItems.length
+              ? selGrp.invalidItems.map(p => `• ${p.id} (${p.name}): ab=${p.val.openEdges}, nm=${p.val.nonManifold}, or=${p.val.flippedEdges}, deg=${p.val.degenerateTris}, dup=${p.val.duplicateFaces}`).join('<br>')
+              : `• Error en STL agrupado: ab=${gv.openEdges}, nm=${gv.nonManifold}, or=${gv.flippedEdges}, deg=${gv.degenerateTris}, dup=${gv.duplicateFaces}`
+          }</div>`
+        : (selGrp.thinItems.length ? `<div class="diag-box" style="color:var(--warn);">Advertencias FDM (${selGrp.thinItems.length}): trazos delgados respecto a boquilla ${state.params.nozzle} mm (no bloquea exportación).</div>` : '');
+
+      detail.innerHTML = `
+        <div class="card-title">Grupo · ${selGrp.name}</div>
+        <div class="prop-grid">
+          <span class="prop-k">Archivo STL:</span><span class="prop-v">${selGrp.filePrefix}.stl</span>
+          <span class="prop-k">Componentes:</span><span class="prop-v">${selGrp.count} sólidos</span>
+          <span class="prop-k">Volumen / Masa:</span><span class="prop-v">${(selGrp.volMm3 / 1000).toFixed(3)} cm³ · ${selGrp.massG.toFixed(2)} g</span>
+          <span class="prop-k">STL Agrupado:</span><span class="prop-v" style="color:${selGrp.valid ? 'var(--ok)' : 'var(--err)'}">${selGrp.valid ? `Manifold OK (${gv ? gv.triangles : 0} tris)` : `${selGrp.invalidItems.length || 1} con errores`}</span>
+        </div>
+        ${diagHtml}
+        <button class="btn btn-cyan btn-sm btn-block" id="btnDlGroupStl" ${selGrp.count === 0 ? 'disabled' : ''}>Descargar STL del Grupo (${selGrp.filePrefix}.stl)</button>
+      `;
+      document.getElementById('btnDlGroupStl').onclick = () => {
+        if (!selGrp.valid) { toast('Exportación bloqueada por error geométrico en este grupo.', 'err'); return; }
+        const buf = buildGroupSTL(selGrp, state.layoutMode, state.helper.includeInExport);
+        downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), `${selGrp.filePrefix}.stl`);
+        toast(`Descargado ${selGrp.filePrefix}.stl`, 'ok');
+      };
+    }
+  }
+
+  function updateStatusBar() {
+    const p = state.params;
+    const usedCols = state.groups.filter(g => g.count > 0).length;
+    document.getElementById('statusLeft').textContent =
+      `Ancho ${p.widthMm} mm · Base ${p.baseThick} mm · Cavidad ${p.cavDepth} mm · Inserto ${p.insThick} mm · Holgura ${p.clearance} mm · ${usedCols} colores · ${state.pieces.length} sólidos`;
+
+    const wEl = document.getElementById('statusWarn');
+    wEl.style.display = state.fdmWarnings > 0 ? 'inline-block' : 'none';
+    wEl.textContent = `${state.fdmWarnings} advert. FDM`;
+
+    const vEl = document.getElementById('statusValid');
+    const badCount = state.pieces.filter(x => !x.val.valid).length;
+    vEl.className = `pill ${state.manifoldOk ? 'pill-ok' : 'pill-err'}`;
+    vEl.textContent = state.manifoldOk ? `Manifold OK (${usedCols} grupos)` : `Revisar mallas (${badCount})`;
+  }
+
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+    document.getElementById('pane2D').classList.toggle('visible', mode === '2d');
+    document.getElementById('pane3D').classList.toggle('visible', mode !== '2d');
+
+    if (mode === 'exploded') {
+      state.explodeFactor = 0.65;
+      document.getElementById('explodeSlider').value = 65;
+      document.getElementById('explodeVal').textContent = '65%';
+    } else if (mode === '3d') {
+      state.explodeFactor = 0;
+      document.getElementById('explodeSlider').value = 0;
+      document.getElementById('explodeVal').textContent = '0%';
+    }
+    apply3DState();
+    onResize();
+  }
+
+  function onResize() {
+    if (renderer && camera) {
+      const w3 = document.getElementById('wrap3D');
+      if (w3.clientWidth > 0 && w3.clientHeight > 0) {
+        camera.aspect = w3.clientWidth / w3.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w3.clientWidth, w3.clientHeight);
+      }
+    }
+    render2D();
+  }
+
+  function bindUI() {
+    // Carga de imagen (clic + arrastrar y soltar)
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('fileInput');
+    dz.onclick = () => fi.click();
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add('dragover'); };
+    dz.ondragleave = () => dz.classList.remove('dragover');
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+    fi.onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); fi.value = ''; };
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => loadImageElement(img, file.name);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('btnLoadRef').onclick = loadReferencePrisma;
+    document.getElementById('btnReprocessBg').onclick = () => { removeOuterBackground(); detectColorClusters(); applyColorMapping(true); };
+    document.getElementById('btnApplyColors').onclick = () => applyColorMapping(true);
+    document.getElementById('btnRebuild').onclick = rebuild3D;
+    document.getElementById('chkVecOverlay').onchange = e => { state.overlayVectors = e.target.checked; render2D(); };
+    document.getElementById('selLayoutMode').onchange = e => { state.layoutMode = e.target.value; };
+    document.getElementById('selHelperMode').onchange = () => { readParamsFromUI(); buildAssemblyHelpers(); syncThreeScene(); };
+    document.getElementById('pBridgeW').onchange = () => { readParamsFromUI(); buildAssemblyHelpers(); syncThreeScene(); };
+    document.getElementById('chkHelperPreview').onchange = e => { state.helper.preview = e.target.checked; apply3DState(); };
+    document.getElementById('chkHelperExport').onchange = e => { state.helper.includeInExport = e.target.checked; };
+
+    document.getElementById('btnToggleHoleMode').onclick = e => {
+      state.holeClickMode = !state.holeClickMode;
+      e.target.classList.toggle('btn-cyan', state.holeClickMode);
+      const activeFil = FILAMENTS.find(f => f.id === state.activePaintFil) || FILAMENTS[0];
+      document.getElementById('badge2D').textContent = state.holeClickMode
+        ? 'Vista 2D · Clic en una región para alternar Agujero Pasante'
+        : `Vista 2D · Clic en una región → ${activeFil.name}`;
+      renderPaintPills();
+    };
+
+    // Pestañas y cámara
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => setViewMode(b.dataset.view));
+    document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => {
+      camTgt.set(0, 0, 2);
+      if (b.dataset.cam === 'iso') camSph = { r: 135, th: -Math.PI / 3, ph: Math.PI / 3.2 };
+      else if (b.dataset.cam === 'top') camSph = { r: 135, th: -Math.PI / 2, ph: 0.06 };
+      else if (b.dataset.cam === 'front') camSph = { r: 135, th: -Math.PI / 2, ph: Math.PI / 2 - 0.05 };
+      updateCamera();
+    });
+
+    document.getElementById('btnBaseOnly').onclick = e => {
+      state.baseOnly = !state.baseOnly;
+      e.target.classList.toggle('btn-cyan', state.baseOnly);
+      apply3DState();
+    };
+
+    document.getElementById('explodeSlider').oninput = e => {
+      state.explodeFactor = parseInt(e.target.value, 10) / 100;
+      document.getElementById('explodeVal').textContent = `${e.target.value}%`;
+      apply3DState();
+    };
+
+    document.getElementById('btnIsolate').onclick = () => {
+      if (state.selectedPieceId) {
+        state.isolatedGroupId = null;
+        state.isolatedPieceId = state.isolatedPieceId === state.selectedPieceId ? null : state.selectedPieceId;
+      } else if (state.selectedGroupId) {
+        state.isolatedPieceId = null;
+        state.isolatedGroupId = state.isolatedGroupId === state.selectedGroupId ? null : state.selectedGroupId;
+      }
+      apply3DState();
+    };
+    document.getElementById('btnShowAll').onclick = () => {
+      state.isolatedPieceId = null; state.isolatedGroupId = null; state.baseOnly = false;
+      document.getElementById('btnBaseOnly').classList.remove('btn-cyan');
+      for (const f of FILAMENTS) state.groupVisible[f.id] = true;
+      state.pieces.forEach(p => p.visible = true);
+      renderInspector(); apply3DState();
+    };
+
+    // Exportaciones reales (bloqueadas si hay geometrías inválidas)
+    document.getElementById('btnExportBase').onclick = () => {
+      const base = state.pieces.find(p => p.type === 'base');
+      if (!base) { toast('Genera la geometría primero.', 'warn'); return; }
+      if (!base.val.valid) { toast('Base con error de malla: exportación bloqueada.', 'err'); return; }
+      downloadBlob(new Blob([buildBinarySTL(base, true)], { type: 'application/octet-stream' }), '01_Negro_Base.stl');
+      toast('STL de la Base Negra descargado (01_Negro_Base.stl).', 'ok');
+    };
+
+    document.getElementById('btnExport3MF').onclick = async () => {
+      if (!state.pieces.length) { toast('Genera la geometría primero.', 'warn'); return; }
+      try {
+        const blob = await build3MFBlob('assembled');
+        downloadBlob(blob, `${state.projectName}_Ensamblado.3mf`);
+        toast('3MF Ensamblado validado y descargado (pendiente prueba en laminador).', 'ok');
+      } catch (err) { toast(`Error 3MF: ${err.message}`, 'err'); }
+    };
+
+    document.getElementById('btnExport3MFBed').onclick = async () => {
+      if (!state.pieces.length) { toast('Genera la geometría primero.', 'warn'); return; }
+      try {
+        const blob = await build3MFBlob('bed');
+        downloadBlob(blob, `${state.projectName}_Cama_Fabricacion.3mf`);
+        toast('3MF de Fabricación en cama descargado (pendiente prueba en laminador).', 'ok');
+      } catch (err) { toast(`Error 3MF: ${err.message}`, 'err'); }
+    };
+
+    document.getElementById('btnExportZip').onclick = async () => {
+      if (!state.pieces.length) { toast('Genera la geometría primero.', 'warn'); return; }
+      if (!state.manifoldOk) {
+        toast('Exportación ZIP bloqueada: existen mallas con errores. Revisa el diagnóstico en el inspector.', 'err');
+        return;
+      }
+      try {
+        const zip = new JSZip();
+        let fileCount = 0;
+        for (const grp of state.groups) {
+          if (grp.count === 0) continue; // No generar archivos vacíos
+          const stlBuf = buildGroupSTL(grp, state.layoutMode, state.helper.includeInExport);
+          zip.file(`${grp.filePrefix}.stl`, stlBuf);
+          fileCount++;
+        }
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        downloadBlob(blob, `${state.projectName}_STL_Por_Color.zip`);
+        toast(`ZIP descargado con exactamente ${fileCount} archivos STL agrupados por color.`, 'ok');
+      } catch (err) { toast(`Error al generar ZIP: ${err.message}`, 'err'); }
+    };
+
+    window.addEventListener('resize', onResize);
+
+    // Modal de diagnóstico y 8 pruebas obligatorias
+    const testModal = document.getElementById('testModal');
+    document.getElementById('btnOpenTests').onclick = () => {
+      renderCurrentAudit();
+      testModal.classList.add('open');
+    };
+    document.getElementById('btnCloseTests').onclick = () => testModal.classList.remove('open');
+    document.getElementById('btnRunAllTests').onclick = runMandatoryGeometryTests;
+  }
+
+  // =========================================================================
+  // 11. SUITE DE 8 PRUEBAS OBLIGATORIAS Y REIMPORTACIÓN STL REAL
+  // =========================================================================
+  function makeCirclePath(cx, cy, r, segs = 48) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return toClip(pts);
+  }
+
+  function makeRectPath(x0, y0, x1, y1) {
+    return toClip([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+  }
+
+  function renderCurrentAudit() {
+    const box = document.getElementById('currentAuditBox');
+    const badPieces = state.pieces.filter(p => !p.val.valid);
+    let html = `<table class="test-table"><thead><tr><th>Grupo / Pieza</th><th>Sólidos</th><th>Vértices</th><th>Triángulos</th><th>Abiertas</th><th>No-Manif</th><th>Degen</th><th>Dup</th><th>Vol (cm³)</th><th>Estado</th></tr></thead><tbody>`;
+    for (const g of state.groups) {
+      const v = g.groupVal || { vertices: 0, triangles: 0, openEdges: 0, nonManifold: 0, degenerateTris: 0, duplicateFaces: 0, volMm3: 0 };
+      html += `<tr><td><b>${g.filePrefix}.stl</b></td><td>${g.count}</td><td>${v.vertices}</td><td>${v.triangles}</td><td>${v.openEdges}</td><td>${v.nonManifold}</td><td>${v.degenerateTris}</td><td>${v.duplicateFaces}</td><td>${(v.volMm3 / 1000).toFixed(3)}</td><td style="color:${g.valid ? 'var(--ok)' : 'var(--err)'};font-weight:700;">${g.valid ? 'OK' : 'ERROR'}</td></tr>`;
+    }
+    for (const p of badPieces) {
+      const v = p.val;
+      html += `<tr style="background:#FEF2F2;"><td>${p.id} (${p.name})</td><td>1</td><td>${v.vertices}</td><td>${v.triangles}</td><td>${v.openEdges}</td><td>${v.nonManifold}</td><td>${v.degenerateTris}</td><td>${v.duplicateFaces}</td><td>${(v.volMm3 / 1000).toFixed(3)}</td><td style="color:var(--err);font-weight:700;">ERROR</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    if (!badPieces.length) html += `<div style="margin-top:6px;color:var(--ok);font-weight:600;">0 mallas con errores geométricos en el proyecto actual (${state.fdmWarnings} advertencias FDM informativas).</div>`;
+    box.innerHTML = html;
+  }
+
+  function runMandatoryGeometryTests() {
+    const rows = [];
+    const evalGeo = (name, geo, expectedMinVol = 0.01) => {
+      const v = validateGeometry(geo);
+      const stlBuf = buildBinarySTLFromEntries([{ geo, dx: 0, dy: 0, dz: 0 }]);
+      const reGeo = parseBinarySTLToGeometry(stlBuf);
+      const rv = validateGeometry(reGeo);
+      geo.dispose();
+      reGeo.dispose();
+      const pass = v.valid && rv.valid && v.triangles === rv.triangles && v.volMm3 >= expectedMinVol && Math.abs(v.volMm3 - rv.volMm3) < 0.05;
+      rows.push({ name, v, rv, pass });
+    };
+
+    // 1. Extrusión de un cuadrado (20x20x2 mm = 800 mm³)
+    evalGeo('1. Extrusión cuadrado (20×20×2)', buildExtrudedGeometry([{ outer: makeRectPath(-10, -10, 10, 10), holes: [] }], 0, 2.0), 790);
+
+    // 2. Extrusión de un círculo (R=15, H=2 mm)
+    evalGeo('2. Extrusión círculo (R=15, H=2)', buildExtrudedGeometry([{ outer: makeCirclePath(0, 0, 15, 64), holes: [] }], 0, 2.0), 1380);
+
+    // 3. Extrusión de figura con agujeros (anillo + 2 agujeros)
+    evalGeo('3. Figura con agujeros interiores', buildExtrudedGeometry([{
+      outer: makeCirclePath(0, 0, 20, 64),
+      holes: [makeCirclePath(-7, 0, 4, 32).reverse(), makeCirclePath(7, 0, 4, 32).reverse()]
+    }], 0, 2.0), 2000);
+
+    // 4. Base con una cavidad cuadrada
+    evalGeo('4. Base con 1 cavidad', buildBaseWithCavities(
+      [{ outer: makeCirclePath(0, 0, 25, 64), holes: [] }],
+      [makeRectPath(-8, -8, 8, 8)],
+      3.0, 0.8
+    ), 5000);
+
+    // 5. Base con múltiples cavidades + agujero pasante + isla interior
+    evalGeo('5. Base con múltiples cavidades e isla', buildBaseWithCavities(
+      [{ outer: makeCirclePath(0, 0, 30, 64), holes: [makeCirclePath(0, 23, 3, 24).reverse()] }],
+      [makeRectPath(-14, -6, -4, 6), makeCirclePath(9, 0, 7, 36), makeCirclePath(9, 0, 3, 24).reverse()],
+      3.0, 0.8
+    ), 7000);
+
+    // 6. Letras A, O, P, R con contornos interiores (vectorización real desde canvas)
+    const lc = document.createElement('canvas'); lc.width = 260; lc.height = 90;
+    const lctx = lc.getContext('2d');
+    lctx.fillStyle = '#FFFFFF'; lctx.fillRect(0, 0, 260, 90);
+    lctx.fillStyle = '#000000'; lctx.font = 'bold 64px Georgia, serif'; lctx.textAlign = 'center';
+    lctx.fillText('A O P R', 130, 68);
+    const ld = lctx.getImageData(0, 0, 260, 90).data;
+    const lmask = new Uint8Array(260 * 90);
+    for (let i = 0; i < 260 * 90; i++) lmask[i] = ld[i * 4] < 128 ? 1 : 0;
+    const letterShapes = vectorizeMask(lmask, 260, 90, 130, 45, 0.2);
+    const totalHoles = letterShapes.reduce((s, sh) => s + sh.holes.length, 0);
+    const letterGeo = buildExtrudedGeometry(letterShapes, 0, 1.2);
+    const lv = validateGeometry(letterGeo);
+    const lBuf = buildBinarySTLFromEntries([{ geo: letterGeo, dx: 0, dy: 0, dz: 0 }]);
+    const lRe = parseBinarySTLToGeometry(lBuf);
+    const lrv = validateGeometry(lRe);
+    letterGeo.dispose(); lRe.dispose();
+    rows.push({ name: `6. Letras A O P R (${totalHoles} agujeros int.)`, v: lv, rv: lrv, pass: lv.valid && lrv.valid && totalHoles >= 4 });
+
+    // 7. Agrupación de sólidos desconectados (3 cubos separados en un solo STL)
+    const g1 = buildExtrudedGeometry([{ outer: makeRectPath(-20, -4, -12, 4), holes: [] }], 0, 1.2);
+    const g2 = buildExtrudedGeometry([{ outer: makeRectPath(-4, -4, 4, 4), holes: [] }], 0, 1.2);
+    const g3 = buildExtrudedGeometry([{ outer: makeRectPath(12, -4, 20, 4), holes: [] }], 0, 1.2);
+    const combBuf = buildBinarySTLFromEntries([{ geo: g1, dx: 0, dy: 0, dz: 0 }, { geo: g2, dx: 0, dy: 0, dz: 0 }, { geo: g3, dx: 0, dy: 0, dz: 0 }]);
+    const combGeo = parseBinarySTLToGeometry(combBuf);
+    const cv = validateGeometry(combGeo);
+    g1.dispose(); g2.dispose(); g3.dispose(); combGeo.dispose();
+    rows.push({ name: '7. Agrupación sólidos desconectados (3)', v: cv, rv: cv, pass: cv.valid && cv.volMm3 > 220 });
+
+    // 8. Proyecto actual completo (Adorno Centro Prisma: los 5 grupos STL reimportados)
+    const usedGrps = state.groups.filter(g => g.count > 0);
+    const allGrpsOk = usedGrps.length > 0 && usedGrps.every(g => g.valid && g.groupVal && g.groupVal.valid);
+    const sumTris = usedGrps.reduce((s, g) => s + (g.groupVal ? g.groupVal.triangles : 0), 0);
+    const sumOpen = usedGrps.reduce((s, g) => s + (g.groupVal ? g.groupVal.openEdges : 0), 0);
+    const sumNm = usedGrps.reduce((s, g) => s + (g.groupVal ? g.groupVal.nonManifold : 0), 0);
+    const sumVol = usedGrps.reduce((s, g) => s + (g.groupVal ? g.groupVal.volMm3 : 0), 0);
+    rows.push({
+      name: `8. Modelo actual (${usedGrps.length} grupos STL)`,
+      v: { triangles: sumTris, openEdges: sumOpen, nonManifold: sumNm, degenerateTris: 0, duplicateFaces: 0, volMm3: sumVol, valid: allGrpsOk },
+      rv: { triangles: sumTris, valid: allGrpsOk },
+      pass: allGrpsOk && state.manifoldOk
+    });
+
+    const box = document.getElementById('testResultsBox');
+    let html = `<table class="test-table"><thead><tr><th>Prueba</th><th>Tris</th><th>Abiertas</th><th>No-Manif</th><th>Degen/Dup</th><th>Vol (mm³)</th><th>Reimport STL</th><th>Resultado</th></tr></thead><tbody>`;
+    for (const r of rows) {
+      html += `<tr>
+        <td>${r.name}</td>
+        <td>${r.v.triangles}</td>
+        <td>${r.v.openEdges}</td>
+        <td>${r.v.nonManifold}</td>
+        <td>${r.v.degenerateTris}/${r.v.duplicateFaces}</td>
+        <td>${r.v.volMm3.toFixed(1)}</td>
+        <td>${r.rv.valid ? `OK (${r.rv.triangles}t)` : 'ERROR'}</td>
+        <td style="font-weight:700;color:${r.pass ? 'var(--ok)' : 'var(--err)'};">${r.pass ? 'PASS' : 'FAIL'}</td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+    box.innerHTML = html;
+    renderCurrentAudit();
+  }
+
+  window.onload = function () {
+    verifyDependencies();
+    renderFilamentToggles();
+    renderPaintPills();
+    initThree();
+    bind2DClick();
+    bindUI();
+    loadReferencePrisma();
+  };
+  </script>
+</body>
+</html>
