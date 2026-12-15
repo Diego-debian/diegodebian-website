@@ -17,10 +17,11 @@ interface Props {
   class?: string;
   /** Una tarjeta a la vez, con indicador «1 de N» (móvil). */
   counter?: boolean;
+  keyboard?: boolean;
 }
-const { title, icon, slides, moreHref, moreLabel, class: className, counter = false } = Astro.props;
+const { title, icon, slides, moreHref, moreLabel, class: className, counter = false, keyboard = false } = Astro.props;
 ---
-<section class:list={['car', className, { counter }]} aria-label={title} aria-roledescription="carrusel" data-carousel>
+<section class:list={['car', className, { counter }]} aria-label={title} aria-roledescription="carrusel" data-carousel data-keyboard={keyboard ? '' : undefined}>
   <div class="car-head">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {icon === 'tag'
@@ -33,6 +34,7 @@ const { title, icon, slides, moreHref, moreLabel, class: className, counter = fa
   <div class="car-body">
     <button type="button" class="car-arrow prev" data-prev aria-label={`Anterior en ${title}`} hidden>‹</button>
     <ul class="car-track" data-track>
+      <slot name="slides" />
       {slides.map((slide) => (
         <li>
           <span class="car-media">

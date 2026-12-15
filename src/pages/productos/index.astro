@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogBrowser from '../../components/design-d/CatalogBrowser.astro';
+import NebulaPromo from '../../components/design-d/NebulaPromo.astro';
 import ModelQuery from '../../components/design-d/ModelQuery.astro';
 import { deliveryTerms } from '../../data/commercial';
 import { accessories, accessoriesImageNote } from '../../data/accessories';
@@ -18,6 +19,7 @@ const needs = [
     </header>
 
     <CatalogBrowser />
+    <NebulaPromo />
 
     <details class="product-help">
       <summary>Consulta de modelo y envíos</summary>
