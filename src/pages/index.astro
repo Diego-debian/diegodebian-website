@@ -51,8 +51,13 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
 
     <section class="services" aria-labelledby="home-services">
       <div class="services-intro">
-        <h2 id="home-services"><a href="/servicios/">Servicios</a></h2>
-        <p>Soluciones tecnológicas para personas, proyectos y equipos.</p>
+        <a id="home-services" class="services-button" href="/servicios/" aria-labelledby="home-services-title" aria-describedby="home-services-description">
+          <span class="services-button-copy">
+            <strong id="home-services-title" class="services-button-title">Servicios</strong>
+            <span id="home-services-description" class="services-button-description">Conoce lo que hacemos.</span>
+          </span>
+          <span class="services-button-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
       <ul>
         {services.map((service) => (
@@ -87,13 +92,28 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
   .showcase { flex: 1 1 0; min-height: 220px; max-height: 430px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
   .showcase :global(.only-narrow) { display: none; }
 
-  .services { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 4fr); gap: var(--s4); align-items: center; }
-  .view .services h2 { margin: 0; font-size: 1.7rem; }
-  .services h2 a { color: var(--text); text-decoration: none; }
-  .view .services-intro p { margin: 2px 0 0; padding-left: var(--s3); border-left: 3px solid var(--action); color: var(--text-soft); font-size: .9rem; line-height: 1.25; }
+  .services { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 4fr); gap: var(--s4); align-items: center; }
+  .services-button { box-sizing: border-box; display: flex; width: 100%; height: 60px; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--graphite-800); border-left: 4px solid var(--action); border-radius: 8px; background: var(--inverse); color: var(--on-inverse); text-decoration: none; }
+  .services-button:hover { border-color: var(--action); background: var(--inverse-alt); }
+  .services-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .services-button-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+  .services-button-title { font-family: var(--display); font-size: 1rem; font-weight: 750; line-height: 1.1; }
+  .services-button-description { color: var(--on-inverse-soft); font-size: .78rem; line-height: 1.15; }
+  .services-button-arrow { flex: 0 0 auto; color: var(--action); font-family: var(--display); font-size: 1.25rem; font-weight: 750; line-height: 1; }
   .view .services ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
   .services li a { display: flex; align-items: center; gap: var(--s3); height: 100%; min-height: 62px; padding: 6px var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; font-family: var(--display); font-weight: 700; line-height: 1.15; font-size: .98rem; }
   .services li a:hover { border-color: var(--text); }
+
+  @media (min-width: 880px) {
+    .services-button { background: var(--ivory-50); color: var(--graphite-950); }
+    .services-button:hover { background: var(--white); }
+    .services-button-description { color: var(--graphite-600); }
+    .services-button-arrow { color: var(--action); }
+    .services li:nth-child(1) a { background: var(--ivory-50); }
+    .services li:nth-child(2) a { background: var(--titanium-100); }
+    .services li:nth-child(3) a { background: var(--graphite-600); border-color: var(--steel-500); color: var(--on-inverse); --draw-line: var(--on-inverse); --accent: var(--crimson-300); --measure: var(--green-300); }
+    .services li:nth-child(4) a { background: var(--graphite-950); border-color: var(--graphite-600); color: var(--on-inverse); --draw-line: var(--on-inverse); --accent: var(--crimson-300); --measure: var(--green-300); }
+  }
 
   .promo { position: relative; display: grid; grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: var(--s5); min-height: 76px; margin-top: var(--s2); padding: 6px var(--s5) 6px 0; background: var(--inverse); border-radius: 10px; color: var(--on-inverse); --focus: var(--green-300); }
   .phone { align-self: end; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; height: 88px; margin: -18px 0 -6px var(--s6); padding-top: 9px; background: #000; border: 3px solid var(--action); border-bottom: 0; border-radius: 14px 14px 0 0; transform: rotate(-9deg); }
@@ -109,15 +129,14 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
 
   @media (min-width: 880px) and (max-width: 1199px) {
     .services { grid-template-columns: minmax(0, .9fr) minmax(0, 4fr); }
-    .view .services-intro p { display: none; }
     .services li a { gap: var(--s2); font-size: .9rem; padding-inline: var(--s2); }
     .promo { gap: var(--s4); }
     .view .promo-title { font-size: 1.05rem; }
   }
 
   @media (min-width: 880px) and (max-height: 640px) {
-    .home { gap: 2px; padding-block: 6px; }
-    .promo { margin-top: 0; }
+    .home { gap: 2px; padding-block: 2px; }
+    .promo { margin-top: 8px; }
     .services li a { min-height: 54px; }
     .promo { min-height: 70px; }
     .phone { height: 84px; margin-top: -14px; }
@@ -127,13 +146,16 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
     .home-hero { grid-template-columns: 1fr; gap: 4px; }
     .view.home h1 { font-size: clamp(1.15rem, 5.4vw, 1.8rem); }
     .view .home-hero p { padding: 0; border: 0; font-size: .95rem; }
-    .home-hero .wide, .promo .wide, .promo-text, .services-intro p { display: none; }
+    .home-hero .wide, .promo .wide, .promo-text { display: none; }
     .showcase { grid-template-columns: minmax(0, 1fr); min-height: 250px; max-height: 420px; }
     .showcase :global(.only-wide) { display: none; }
     .showcase :global(.only-narrow) { display: flex; }
     .services { grid-template-columns: 1fr; gap: 4px; }
-    .view .services h2 { font-size: 1.2rem; display: flex; align-items: center; gap: var(--s2); }
-    .services h2::before { content: ''; width: 18px; height: 4px; background: var(--action); }
+    .services-button { height: 22px; padding: 0 8px; gap: 6px; border-left-width: 3px; border-radius: 7px; }
+    .services-button-copy { flex-direction: row; align-items: baseline; gap: 7px; white-space: nowrap; }
+    .services-button-title { font-size: .95rem; line-height: 1; }
+    .services-button-description { font-size: .76rem; line-height: 1; }
+    .services-button-arrow { font-size: 1rem; }
     .view .services ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
     .services li a { min-height: 56px; gap: var(--s2); padding: 4px var(--s2); font-size: .86rem; }
     .promo { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); padding-right: var(--s3); }
