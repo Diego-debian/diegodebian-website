@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+const applicationStructuredData = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Keychain Studio', applicationCategory: 'DesignApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, description: 'Diseña llaveros personalizados y descarga archivos STL o 3MF.', url: 'https://diegodebian.online/herramientas/keychain-studio/', publisher: { '@id': 'https://diegodebian.online/#organization' } };
 const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:llavero')}&detalle=${encodeURIComponent('Quiero solicitar una cotización de fabricación personalizada de un llavero.')}`;
 ---
-<BaseLayout title="Diseña tu llavero personalizado — DiegoDebian" description="Personaliza en 3D un llavero con tu nombre, elige forma y colores, y descarga STL o 3MF gratis.">
+<BaseLayout title="Diseña tu llavero personalizado — DiegoDebian" description="Personaliza en 3D un llavero con tu nombre, elige forma y colores, y descarga STL o 3MF gratis." structuredData={applicationStructuredData}>
   <div class="keychain-page" data-tabs>
     <div class="keychain-bar">
       <div class="wrap view-head">

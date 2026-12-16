@@ -25,7 +25,9 @@ const statusMessage =
     ? 'Disponibilidad confirmada.'
     : item.availability === 'made-to-order'
       ? 'Se fabrica bajo pedido; confirmamos medidas, material y valor en COP antes de iniciar.'
-      : 'Disponibilidad y valor por confirmar según referencia o modelo.';
+      : item.id === 'resina'
+        ? 'Esta línea está en preparación y por ahora no recibe solicitudes de fabricación.'
+        : 'Consulta disponibilidad y cotización para tu referencia o modelo.';
 
 const related = [
   ...catalogItems.filter((other) => other.id !== item.id && other.group === item.group),
@@ -47,8 +49,25 @@ const note = item.digitalPreview
     : item.diagram
       ? 'Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.'
       : '';
+const productUrl = `https://diegodebian.online/productos/${item.id}/`;
+const productStructuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Product', '@id': `${productUrl}#product`, name: item.name, sku: item.sku,
+      description: item.description, category: item.category,
+      image: item.images?.map((image) => new URL(image.src, 'https://diegodebian.online').href),
+      brand: { '@id': 'https://diegodebian.online/#organization' }, url: productUrl,
+    },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://diegodebian.online/' },
+      { '@type': 'ListItem', position: 2, name: 'Productos', item: 'https://diegodebian.online/productos/' },
+      { '@type': 'ListItem', position: 3, name: item.name, item: productUrl },
+    ] },
+  ],
+};
 ---
-<BaseLayout title={`${item.name} — DiegoDebian`} description={`${item.shortDescription} ${item.availabilityLabel}.`}>
+<BaseLayout title={`${item.name} — DiegoDebian`} description={`${item.shortDescription} ${item.availabilityLabel}.`} structuredData={productStructuredData}>
   <div class="wrap view">
     <div class="pdp" data-pdp data-sku={item.sku} data-name={item.name} data-action={item.commercialActionLabel} data-wa-base={contact.whatsappUrl} data-form-topic={formTopic} data-form-subject={formSubject}>
       <div class="pdp-media">
@@ -168,7 +187,7 @@ const note = item.digitalPreview
         </div>
         <div class="pdp-panel" id="condiciones">
           <p>{statusMessage}</p>
-          {swatches && <p>El color solo orienta: los disponibles dependen de existencias por confirmar.</p>}
+          {swatches && <p>El color de la vista es orientativo; las opciones se confirman al cotizar.</p>}
           <p>{deliveryTerms}</p>
         </div>
         <div class="pdp-panel" id="relacionados">

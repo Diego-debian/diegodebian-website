@@ -145,14 +145,14 @@ const priceFor = (item: (typeof catalogItems)[number]) => {
       items.forEach((item) => { item.hidden = !visible.has(item); });
       if (count) count.textContent = `${results.length} ${results.length === 1 ? 'producto' : 'productos'}`;
       if (empty) empty.hidden = results.length > 0;
-      carousel.hidden = results.length === 0;
-      carousel.dispatchEvent(new Event('carousel:refresh'));
+      carousel!.hidden = results.length === 0;
+      carousel!.dispatchEvent(new Event('carousel:refresh'));
       if (!updateUrl) return;
       const url = new URL(location.href);
       for (const key of ['buscar', 'tipo', 'coleccion', 'pagina']) url.searchParams.delete(key);
-      if (search.value.trim()) url.searchParams.set('buscar', search.value.trim());
-      if (type.value !== 'all') url.searchParams.set('tipo', type.value);
-      if (collection.value !== 'all') url.searchParams.set('coleccion', collection.value);
+      if (search!.value.trim()) url.searchParams.set('buscar', search!.value.trim());
+      if (type!.value !== 'all') url.searchParams.set('tipo', type!.value);
+      if (collection!.value !== 'all') url.searchParams.set('coleccion', collection!.value);
       history.replaceState(null, '', url);
     }
     const pause = () => carousel.dispatchEvent(new Event('carousel:pause'));

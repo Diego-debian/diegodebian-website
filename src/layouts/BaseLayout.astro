@@ -8,11 +8,22 @@ interface Props {
   canonicalPath?: string;
   noIndex?: boolean;
   mobileMenu?: boolean;
+  structuredData?: Record<string, unknown>;
 }
-const { title, description, canonicalPath = Astro.url.pathname, noIndex = false, mobileMenu = false } = Astro.props;
+const { title, description, canonicalPath = Astro.url.pathname, noIndex = false, mobileMenu = false, structuredData } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site ?? 'https://diegodebian.online');
 const ogImage = new URL('/brand/og-diegodebian.png', Astro.site ?? 'https://diegodebian.online');
 const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
+const organizationJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': 'https://diegodebian.online/#organization',
+  name: 'DiegoDebian',
+  url: 'https://diegodebian.online/',
+  logo: 'https://diegodebian.online/brand/logo-horizontal-claro.png',
+  sameAs: ['https://www.instagram.com/diegodebian.online/'],
+}).replace(/</g, '\\u003c');
+const pageJsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g, '\\u003c') : undefined;
 ---
 <!doctype html>
 <html lang="es">
@@ -30,10 +41,10 @@ const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
     <link rel="icon" href="/brand/favicon-64.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_CO" />
     <meta property="og:site_name" content="DiegoDebian" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_CO" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:type" content="image/png" />
@@ -41,7 +52,11 @@ const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="DiegoDebian" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={organizationJsonLd} />
+    {pageJsonLd && <script type="application/ld+json" set:html={pageJsonLd} />}
     <title>{title}</title>
     <link rel="stylesheet" href="/design-d/base.css" />
     <link rel="stylesheet" href="/design-d/tokens.css" />

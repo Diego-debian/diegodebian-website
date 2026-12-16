@@ -2,9 +2,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { nebula } from '../../data/commercial';
 import NebulaViewer from '../../components/design-d/NebulaViewer.astro';
+const applicationStructuredData = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+  name: 'Nebula Sync', applicationCategory: 'MusicApplication', operatingSystem: 'Android',
+  description: 'Reproduce archivos MP3 y escucha emisoras de radio por Internet.',
+  url: 'https://diegodebian.online/nebula/', installUrl: nebula.playUrl,
+  publisher: { '@id': 'https://diegodebian.online/#organization' },
+};
 ---
 
-<BaseLayout mobileMenu title="Nebula Sync — Tu música. Tu universo. — DiegoDebian" description="Reproduce tus archivos MP3 y descubre emisoras de radio por Internet desde Android.">
+<BaseLayout mobileMenu title="Nebula Sync — Tu música. Tu universo. — DiegoDebian" description="Reproduce tus archivos MP3 y descubre emisoras de radio por Internet desde Android." structuredData={applicationStructuredData}>
   <div class="wrap view neb-page" data-tabs>
     <section class="nebula-panel" aria-labelledby="nebula-title">
       <div class="nebula-copy">

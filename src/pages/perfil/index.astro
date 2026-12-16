@@ -1,34 +1,209 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { profile } from '../../data/commercial';
+import Carousel from '../../components/design-d/Carousel.astro';
+import { academicProfiles, publications } from '../../data/publications';
+
+const personId = 'https://diegodebian.online/perfil/#persona';
+const publicationGraph = [
+  {
+    '@type': 'Person', '@id': personId, name: profile.name, url: 'https://diegodebian.online/perfil/',
+    jobTitle: ['Fundador de DiegoDebian', 'Investigador independiente', 'Desarrollador de software'],
+    knowsAbout: profile.experience,
+    sameAs: academicProfiles.map((item) => item.href),
+  },
+  ...publications.filter((item) => item.kind === 'book').map((item) => ({
+    '@type': 'Book', '@id': `https://diegodebian.online/perfil/#${item.id}`, name: item.title,
+    author: { '@id': personId }, datePublished: String(item.year),
+    isbn: item.identifiers.find((entry) => entry.label === 'ISBN colombiano')?.value,
+    identifier: item.identifiers.filter((entry) => entry.label !== 'ISBN colombiano').map((entry) => ({ '@type': 'PropertyValue', name: entry.label, value: entry.value })),
+    publisher: { '@type': 'Organization', name: 'Publicación académica independiente' },
+  })),
+  {
+    '@type': 'ScholarlyArticle', '@id': 'https://doi.org/10.1177/00302228261505683',
+    headline: publications.find((item) => item.kind === 'article')?.title, author: { '@id': personId },
+    datePublished: '2026-11-11', isPartOf: { '@type': 'Periodical', name: 'OMEGA – Journal of Death and Dying' },
+    identifier: [
+      { '@type': 'PropertyValue', name: 'DOI', value: '10.1177/00302228261505683' },
+      { '@type': 'PropertyValue', name: 'PubMed PMID', value: '43012651' },
+    ], sameAs: ['https://pubmed.ncbi.nlm.nih.gov/43012651/'],
+  },
+  {
+    '@type': 'CreativeWork', '@id': 'https://diegodebian.online/perfil/#tesis-maestria-educacion',
+    name: 'Tesis de Maestría en Educación', author: { '@id': personId }, award: 'Tesis laureada',
+  },
+];
+const profileStructuredData = { '@context': 'https://schema.org', '@graph': publicationGraph };
 ---
-<BaseLayout title="Perfil profesional — DiegoDebian" description="Perfil profesional de DiegoDebian, desarrollador de software con formación en Física y Educación.">
-  <div class="wrap view profile">
-    <div class="split">
-      <div class="col col-center">
-        <h1>Perfil profesional</h1>
-        <p class="lead">{profile.summary}</p>
-        <p><a class="btn btn-primary" href="/contacto/">Conversemos sobre tu caso</a></p>
-      </div>
-      <div class="col col-center" data-tabs>
+<BaseLayout mobileMenu title="Perfil profesional — DiegoDebian" description="Diego Alberto Parra Garzón, fundador e investigador independiente en DiegoDebian. Ciencia, educación, software y tecnología." structuredData={profileStructuredData}>
+  <div class="wrap view profile-page">
+    <div class="profile-layout">
+      <section class="profile-card" aria-labelledby="profile-title">
+        <div class="profile-mark"><img src="/brand/logo-horizontal-claro.png" width="600" height="130" alt="Logotipo corporativo de DiegoDebian" /></div>
+        <p class="profile-role">{profile.role}</p>
+        <h1 id="profile-title">{profile.name}</h1>
+        <p class="profile-lead">{profile.bio}</p>
+        <p class="profile-foundation">{profile.statement}</p>
+        <a class="btn btn-primary profile-contact" href="/contacto/">Conversemos sobre tu proyecto <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="profile-info" data-tabs aria-label="Trayectoria y proyectos">
         <div class="tabs" data-tablist aria-label="Secciones del perfil">
-          <button type="button" data-tab="enfoque">Enfoque</button>
           <button type="button" data-tab="formacion">Formación</button>
           <button type="button" data-tab="experiencia">Experiencia</button>
+          <button type="button" data-tab="proyectos">Proyectos</button>
           <button type="button" data-tab="publicaciones">Publicaciones</button>
         </div>
-        <section id="enfoque" class="panel" aria-label="Enfoque"><p class="statement">{profile.statement}</p></section>
-        <section id="formacion" class="panel" aria-labelledby="t-formacion"><h2 id="t-formacion">Formación</h2><p class="pending">{profile.education}</p></section>
-        <section id="experiencia" class="panel" aria-labelledby="t-experiencia"><h2 id="t-experiencia">Experiencia</h2><p class="pending">{profile.experience}</p></section>
-        <section id="publicaciones" class="panel" aria-labelledby="t-publicaciones"><h2 id="t-publicaciones">Libros y publicaciones</h2><p class="pending">{profile.publications}</p></section>
-      </div>
+
+        <section id="formacion" class="profile-panel" aria-labelledby="formation-title">
+          <h2 id="formation-title">Formación</h2>
+          <ul class="profile-education">
+            {profile.education.map((item) => <li><strong>{item.title}</strong><span>{item.detail}</span></li>)}
+          </ul>
+        </section>
+
+        <section id="experiencia" class="profile-panel" aria-labelledby="experience-title">
+          <h2 id="experience-title">Experiencia y capacidades</h2>
+          <ul class="profile-capabilities">
+            {profile.experience.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section id="proyectos" class="profile-panel" aria-labelledby="projects-title">
+          <h2 id="projects-title">Proyectos propios</h2>
+          <ul class="profile-projects">
+            {profile.projects.map((project) => (
+              <li>
+                <div><strong>{project.name}</strong><span>{project.description}</span></div>
+                <span class="project-status">{project.status}</span>
+                {project.href && <a href={project.href} aria-label={`Conocer ${project.name}`}>Ver proyecto <span aria-hidden="true">→</span></a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="publicaciones" class="profile-panel" aria-labelledby="publications-title">
+          <h2 id="publications-title">Publicaciones y trabajo académico</h2>
+          <Carousel title="Publicaciones" icon="tag" slides={[]} class="profile-publications-carousel" counter keyboard>
+            {publications.map((publication) => (
+              <li slot="slides" class={`publication-slide publication-${publication.kind}`} id={publication.id}>
+                <div class="publication-cover">
+                  <span>{publication.kind === 'book' ? 'LIBRO' : publication.kind === 'article' ? 'ARTÍCULO CIENTÍFICO' : 'TRABAJO ACADÉMICO'}</span>
+                  <strong>{publication.title}</strong>
+                </div>
+                <div class="publication-copy">
+                  <p class="publication-type">{publication.kind === 'book' ? 'Publicación académica independiente' : publication.kind === 'article' ? 'Artículo científico · PubMed' : 'Tesis de Maestría en Educación'}</p>
+                  <p>{publication.author} · {publication.year}</p>
+                  <p>{publication.description}</p>
+                  {publication.identifiers.length > 0 && <dl class="publication-identifiers">{publication.identifiers.map((identifier) => <div><dt>{identifier.label}</dt><dd>{identifier.value}</dd></div>)}</dl>}
+                  {publication.links.length > 0 && <nav class="publication-actions" aria-label={`Enlaces para ${publication.title}`}>{publication.links.map((link) => <a href={link.href} aria-label={link.ariaLabel ?? link.label} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}</nav>}
+                </div>
+              </li>
+            ))}
+          </Carousel>
+          <nav class="academic-profiles" aria-label="Perfiles académicos y profesionales">
+            {academicProfiles.map((item) => <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label} <span aria-hidden="true">↗</span></a>)}
+          </nav>
+        </section>
+      </section>
     </div>
   </div>
 </BaseLayout>
 
 <style>
-  .panel { padding-top: var(--s4); }
-  @media (min-width: 880px) { .is-ready .panel { min-height: 14rem; } }
+  .profile-page { width: min(100%, 1440px); flex: 1 0 auto; min-height: 0; padding-block: clamp(10px, 2dvh, 18px); }
+  .profile-layout { display: grid; min-height: 0; grid-template-columns: minmax(270px, .82fr) minmax(0, 1.18fr); align-items: stretch; gap: clamp(14px, 2vw, 24px); }
+  .profile-card, .profile-info { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .profile-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(16px, 2.2vw, 28px); }
+  .profile-mark { display: grid; width: 100%; min-height: 84px; place-items: center start; margin-bottom: 8px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .profile-mark img { display: block; width: min(100%, 250px); height: auto; }
+  .profile-role { margin: 0 0 4px; color: var(--accent); font-family: var(--display); font-size: .88rem; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+  .view .profile-card h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.55rem); line-height: 1.04; }
+  .profile-lead { margin: 0 0 12px; color: var(--text-soft); font-size: clamp(1rem, 1.25vw, 1.15rem); font-weight: 650; line-height: 1.35; }
+  .profile-foundation { margin: 0; color: var(--text-soft); line-height: 1.45; }
+  .profile-contact { margin-top: auto; }
+  .profile-info { display: flex; min-height: 0; flex-direction: column; padding: clamp(10px, 1.4vw, 18px); }
+  .profile-info .tabs { flex-wrap: nowrap; gap: 2px; }
+  .profile-info .tabs button { min-height: 42px; padding-inline: clamp(8px, 1.4vw, 18px); white-space: nowrap; }
+  .profile-panel { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; justify-content: center; padding: clamp(10px, 1.5vw, 18px) 4px 4px; }
+  .profile-panel[hidden] { display: none; }
+  .profile-panel h2 { margin: 0 0 12px; font-size: clamp(1.15rem, 1.65vw, 1.45rem); }
+  .profile-education, .profile-capabilities, .profile-projects, .profile-publications { margin: 0; padding: 0; list-style: none; }
+  .profile-education { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .profile-education li, .profile-publications li { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+  .profile-education li:last-child { grid-column: 1 / -1; }
+  .profile-education span, .profile-projects li div span, .profile-publications li > span:last-child { color: var(--text-soft); font-size: .9rem; line-height: 1.32; }
+  .profile-capabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .profile-capabilities li { display: flex; min-height: 54px; align-items: center; padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg); font-weight: 650; line-height: 1.25; }
+  .profile-projects { display: grid; gap: 6px; }
+  .profile-projects li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .profile-projects li div { display: grid; gap: 2px; }
+  .project-status { grid-column: 2; grid-row: 1; color: var(--text-soft); font-size: .8rem; text-align: right; }
+  .profile-projects li a { grid-column: 2; grid-row: 2; color: var(--confirm); font-size: .86rem; font-weight: 700; text-align: right; text-decoration: none; }
+  .profile-publications-carousel { flex: 1 1 auto; min-height: 0; }
+  :global(.profile-publications-carousel .car-head) { display: none; }
+  :global(.profile-publications-carousel .car-body) { min-height: 300px; }
+  :global(.profile-publications-carousel .car-track) { margin-inline: 28px; }
+  :global(.profile-publications-carousel .car-track li.publication-slide) { flex-basis: calc((100% - var(--s2)) / 2); align-items: stretch; gap: 7px; text-align: left; }
+  .publication-cover { display: flex; min-height: 86px; flex: 0 0 86px; flex-direction: column; justify-content: center; gap: 5px; padding: 9px; border-radius: 6px; background: var(--inverse); color: var(--on-inverse); text-align: left; }
+  .publication-cover span { color: var(--accent); font-size: .62rem; font-weight: 800; letter-spacing: .06em; }
+  .publication-cover strong { font-family: var(--display); font-size: .9rem; line-height: 1.12; }
+  .publication-copy { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 3px; }
+  :global(.publication-slide .publication-copy p) { margin: 2px 0; font-size: .74rem; line-height: 1.2; text-align: left; }
+  .publication-type { color: var(--accent) !important; font-weight: 750; }
+  .publication-identifiers { display: grid; gap: 2px; margin: 5px 0; font-size: .69rem; line-height: 1.18; }
+  .publication-identifiers div { display: flex; gap: 4px; }
+  .publication-identifiers dt { color: var(--text-soft); }
+  .publication-identifiers dd { margin: 0; font-weight: 700; }
+  .publication-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+  .publication-actions a, .academic-profiles a { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; gap: 4px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 7px; color: var(--crimson-700); font-size: .68rem; font-weight: 750; line-height: 1.14; text-align: center; text-decoration: none; }
+  .publication-actions a { padding-inline: 4px; font-size: .65rem; }
+  .publication-actions a:hover, .academic-profiles a:hover { border-color: var(--accent); background: var(--bg); }
+  .academic-profiles { display: flex; justify-content: center; gap: 6px; margin-top: 5px; }
+  .academic-profiles a { min-height: 30px; padding-inline: 12px; }
+  @media (max-width: 879px) {
+    .profile-page { width: 100%; padding-block: 8px; }
+    .profile-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .profile-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 10px 12px; }
+    .profile-mark { grid-row: 1 / span 3; min-height: 64px; margin: 0; padding: 8px; }
+    .profile-mark img { width: 84px; }
+    .profile-role { font-size: .7rem; }
+    .view .profile-card h1 { margin: 0; font-size: clamp(1.2rem, 5vw, 1.5rem); }
+    .profile-lead { margin: 0; font-size: .82rem; line-height: 1.25; }
+    .profile-foundation { grid-column: 1 / -1; font-size: .82rem; line-height: 1.3; }
+    .profile-contact { grid-column: 1 / -1; min-height: 40px; justify-self: start; margin-top: 2px; padding-block: 6px; font-size: .84rem; }
+    .profile-info { padding: 6px 8px; }
+    .profile-info .tabs { justify-content: space-between; gap: 0; }
+    .profile-info .tabs button { min-height: 40px; padding-inline: 6px; font-size: clamp(.73rem, 3.1vw, .84rem); }
+    .profile-panel { padding: 6px 2px 2px; }
+    .profile-panel h2 { margin-bottom: 4px; font-size: 1.02rem; }
+    .profile-education, .profile-capabilities { gap: 5px; }
+    .profile-education li { gap: 2px; padding: 8px; font-size: .82rem; line-height: 1.22; }
+    .profile-education span { font-size: .75rem; }
+    .profile-capabilities li { min-height: 42px; padding: 6px 8px; font-size: .79rem; }
+    .profile-projects { gap: 2px; }
+    .profile-projects li { gap: 1px 6px; padding: 5px 4px; font-size: .8rem; }
+    .profile-projects li div span { font-size: .72rem; }
+    .project-status { max-width: 112px; font-size: .68rem; line-height: 1.1; }
+    .profile-projects li a { font-size: .73rem; }
+    .profile-publications li { padding: 10px; font-size: .85rem; }
+    .profile-publications-carousel { min-height: 0; }
+    :global(.profile-publications-carousel .car-body), :global(.profile-publications-carousel .car-track) { min-height: 266px; }
+    :global(.profile-publications-carousel .car-track) { margin: 0; }
+    :global(.profile-publications-carousel .car-track li.publication-slide) { flex-basis: 100%; flex-direction: column; gap: 6px; padding: 8px; }
+    .publication-cover { min-height: 64px; flex-basis: 64px; padding: 7px; }
+    .publication-cover strong { font-size: .84rem; }
+    .publication-cover span { font-size: .55rem; }
+    :global(.publication-slide .publication-copy p) { font-size: .69rem; }
+    .publication-identifiers { font-size: .62rem; }
+    .publication-actions a { min-height: 34px; font-size: .67rem; }
+    .academic-profiles { gap: 3px; margin-top: 3px; }
+    .academic-profiles a { min-height: 30px; padding-inline: 9px; font-size: .72rem; }
+  }
+  @media (min-width: 880px) and (max-height: 590px) {
+    .profile-page { padding-block: 6px; }
+    .profile-card, .profile-info { padding-block: 12px; }
+  }
 </style>
 
 <script>

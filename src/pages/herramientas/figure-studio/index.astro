@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { contact } from '../../../data/commercial';
+const applicationStructuredData = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Figure Studio', applicationCategory: 'DesignApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, description: 'Convierte una imagen en una figura 3D imprimible y descarga sus archivos.', url: 'https://diegodebian.online/herramientas/figure-studio/', publisher: { '@id': 'https://diegodebian.online/#organization' } };
 
 const quote = new URL(contact.whatsappUrl);
 quote.searchParams.set('text', 'Hola, quiero solicitar una cotización para fabricar una figura personalizada diseñada en Figure Studio. Adjuntaré manualmente el archivo que descargue.');
 const fabricationHref = quote.toString();
 ---
-<BaseLayout title="Figure Studio — convierte tu imagen en una figura 3D" description="Convierte una imagen en una figura imprimible en 3D, personaliza sus colores, adapta sus medidas y descarga tus modelos gratis.">
+<BaseLayout title="Figure Studio — convierte tu imagen en una figura 3D" description="Convierte una imagen en una figura imprimible en 3D, personaliza sus colores, adapta sus medidas y descarga tus modelos gratis." structuredData={applicationStructuredData}>
   <div class="wrap view figure-page" data-tabs>
     <div class="view-head">
       <nav class="crumbs" aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Figure Studio</span></nav>

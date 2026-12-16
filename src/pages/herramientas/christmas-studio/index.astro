@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+const applicationStructuredData = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Christmas Studio', applicationCategory: 'DesignApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, description: 'Diseña adornos navideños personalizados y descarga archivos STL o 3MF.', url: 'https://diegodebian.online/herramientas/christmas-studio/', publisher: { '@id': 'https://diegodebian.online/#organization' } };
 
 const quoteHref = `/contacto/?tema=${encodeURIComponent('producto:christmas-studio')}&detalle=${encodeURIComponent('Quiero solicitar una cotización para fabricar un adorno navideño personalizado diseñado en Christmas Studio.')}`;
 ---
-<BaseLayout title="Christmas Studio Beta — Diseña un adorno con tu nombre" description="Diseña gratis un adorno navideño personalizado. Descarga STL o 3MF multicolor y solicita fabricación por cotización.">
+<BaseLayout title="Christmas Studio Beta — Diseña un adorno con tu nombre" description="Diseña gratis un adorno navideño personalizado. Descarga STL o 3MF multicolor y solicita fabricación por cotización." structuredData={applicationStructuredData}>
   <div class="wrap view christmas-page" data-tabs>
     <div class="view-head">
       <nav class="crumbs" aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Christmas Studio</span></nav>

@@ -69,6 +69,9 @@ export function formatCop(amount: number): string {
   }).format(amount);
 }
 
+const stableSku = (family: 'ACC' | 'DIS' | '3D', id: string) =>
+  `DD-${family}-${id.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
+
 const default3dColors: CatalogVariant[] = [
   { id: 'titanio', label: 'Titanio', colorVar: '--titanium-100' },
   { id: 'grafito', label: 'Grafito', colorVar: '--graphite-600' },
@@ -77,9 +80,9 @@ const default3dColors: CatalogVariant[] = [
   { id: 'marfil', label: 'Marfil', colorVar: '--white' },
 ];
 
-const accessoryItems: CatalogItem[] = accessories.map((item, idx) => ({
+const accessoryItems: CatalogItem[] = accessories.map((item) => ({
   id: item.id,
-  sku: `DD-ACC-${String(idx + 1).padStart(3, '0')}`,
+  sku: stableSku('ACC', item.id),
   name: item.name,
   category: 'Accesorios para celulares',
   group: 'Accesorios',
@@ -113,9 +116,9 @@ const accessoryItems: CatalogItem[] = accessories.map((item, idx) => ({
   quoteNeeds: ['Marca y modelo exacto del celular'],
 }));
 
-const product3dItems: CatalogItem[] = products.map((product, idx) => ({
+const product3dItems: CatalogItem[] = products.map((product) => ({
   id: product.id,
-  sku: `DD-3D-${String(idx + 1).padStart(3, '0')}`,
+  sku: stableSku('3D', product.id),
   name: product.name,
   category: product.category,
   group: 'Piezas 3D',
@@ -167,9 +170,9 @@ function designCollections(category: string, id: string): string[] {
   return [];
 }
 
-const designItems: CatalogItem[] = designs.map((design, idx) => ({
+const designItems: CatalogItem[] = designs.map((design) => ({
   id: design.id,
-  sku: `DD-DIS-${String(idx + 1).padStart(3, '0')}`,
+  sku: stableSku('DIS', design.id),
   name: design.name,
   category: design.category,
   group: design.category,

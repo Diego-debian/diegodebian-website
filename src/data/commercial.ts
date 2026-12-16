@@ -50,8 +50,8 @@ export const services: Service[] = [
   {
     id: "impresion-3d", title: "Diseño e impresión 3D", need: "Diseñar y fabricar",
     short: "Repuestos, soportes y piezas a medida", lead: "De una medida o una idea a una pieza que encaje.",
-    summary: "Modelado de piezas e impresión en PLA para repuestos, soportes, cajas y objetos personalizados.", diagram: "pieza",
-    includes: ["Piezas de reemplazo que ya no se consiguen", "Soportes y organizadores a tu medida", "Cajas para proyectos electrónicos", "Objetos personalizados con nombre o forma propia"],
+    summary: "Diseño e impresión 3D de repuestos, soportes, carcasas electrónicas, llaveros, adornos y piezas personalizadas.", diagram: "pieza",
+    includes: ["Repuestos y soportes a medida", "Carcasas para proyectos electrónicos", "Llaveros y adornos personalizados", "Acceso gratuito a Figure Studio, Keychain Studio y Christmas Studio"],
     prepare: ["Para qué sirve la pieza", "Medidas en milímetros o una foto con regla", "Cantidad", "Color preferido"],
     tools: ["Impresión 3D", "Filamentos PLA sujetos a disponibilidad"],
     limit: "El PLA no soporta calor alto ni todos los esfuerzos. Antes de imprimir revisamos si el material sirve para el uso.",
@@ -65,8 +65,8 @@ export const services: Service[] = [
   {
     id: "software", title: "Software, automatización e IA", need: "Crear soluciones digitales",
     short: "Web, aplicaciones y procesos", lead: "Software para una tarea concreta y que se pueda mantener.",
-    summary: "Sitios y aplicaciones web, aplicaciones móviles, integraciones, automatización y uso justificado de IA.", diagram: "sistema",
-    includes: ["Sitios web y aplicaciones", "Aplicaciones Android y multiplataforma", "Automatización de tareas", "Integración de APIs e inteligencia artificial cuando tenga sentido"],
+    summary: "Desarrollo, producción, publicación y mantenimiento de software web y móvil, automatización e inteligencia artificial.", diagram: "sistema",
+    includes: ["Desarrollo de aplicaciones web y móviles", "Producción, publicación y mantenimiento de software", "Integración de APIs y automatización", "Inteligencia artificial, entrenamiento o ajuste de modelos según viabilidad técnica"],
     prepare: ["El problema en pocas líneas", "Herramientas que ya usas", "Quién lo va a usar", "Fechas relevantes, si las hay"],
     tools: ["Desarrollo web", "Flutter y Dart", "Python y n8n", "APIs REST"],
     limit: "Si una herramienta existente resuelve el caso, conviene usarla antes que programar una nueva.",
@@ -80,10 +80,10 @@ export const services: Service[] = [
   {
     id: "formacion", title: "Clases y formación tecnológica", need: "Aprender y experimentar",
     short: "Física, programación y tecnología", lead: "Clases a partir de lo que ya sabes y lo que quieres lograr.",
-    summary: "Clases particulares y formación en física, programación y tecnología.", diagram: "plano",
-    includes: ["Apoyo en física", "Programación desde cero", "Electrónica básica con ESP32 y sensores", "Diseño e impresión 3D para principiantes"],
+    summary: "Formación en física, programación, electrónica, robótica, IoT y fabricación digital mediante proyectos científicos y educativos.", diagram: "plano",
+    includes: ["Física y programación", "Arduino, ESP32 y electrónica", "Robótica e Internet de las cosas (IoT)", "Diseño e impresión 3D y proyectos científicos o educativos"],
     prepare: ["Tema", "Nivel actual", "Horarios posibles", "Edad del estudiante si es menor y acudiente responsable"],
-    tools: ["Sensores, ESP32 y pantallas OLED", "Impresión 3D", "Material de práctica por confirmar"],
+    tools: ["Sensores, ESP32 y pantallas OLED", "Impresión 3D", "Material de práctica según cada proyecto"],
     limit: "La formación acompaña el estudio; no incluye hacer tareas o evaluaciones por el estudiante.",
     steps: [
       { title: "Cuentas tu objetivo", description: "Qué quieres aprender, tu nivel y tu disponibilidad." },
@@ -119,12 +119,12 @@ export const deliveryTerms = "Domicilios en Bogotá y envíos nacionales sujetos
 export const productCategories =["Accesorios", "Piezas a medida", "Fabricación propia"] as const;
 
 export const products: Product[] = [
-  { id: "carcasa", name: "Carcasa impresa en 3D", category: "Piezas a medida", status: "example", statusLabel: "Referencia de ejemplo", summary: "Carcasa diseñada y fabricada por encargo para tu modelo. Es distinta de las fundas comerciales.", material: "Por confirmar según referencia", quoteNeeds: ["Marca y modelo exacto", "Color preferido"], diagram: "carcasa", tintable: true },
+  { id: "carcasa", name: "Carcasa impresa en 3D", category: "Piezas a medida", status: "example", statusLabel: "Referencia de ejemplo", summary: "Carcasa diseñada y fabricada por encargo para tu modelo. Es distinta de las fundas comerciales.", material: "Material y grosor se definen según la referencia y el uso.", quoteNeeds: ["Marca y modelo exacto", "Color preferido"], diagram: "carcasa", tintable: true },
   { id: "soporte-celular", name: "Soporte de escritorio para celular", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Base impresa según el tamaño del equipo y la inclinación que prefieras.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo del teléfono", "Si lo usas con carcasa", "Color preferido"], diagram: "soporte", tintable: true },
   { id: "repuesto", name: "Pieza de reemplazo a medida", category: "Piezas a medida", status: "made-to-order", statusLabel: "Por encargo", summary: "Perillas, clips, tapas y uniones modeladas a partir de una referencia.", material: "PLA, si el uso lo permite", quoteNeeds: ["Foto con regla", "Dónde va instalada", "Si recibe calor o fuerza"], diagram: "repuesto" },
   { id: "caja-electronica", name: "Caja para ESP32 con pantalla", category: "Piezas a medida", catalogTypes: ["Tecnología"], status: "made-to-order", statusLabel: "Por encargo", summary: "Caja ajustada a la placa, pantalla OLED y puntos de conexión del proyecto.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Modelo de la placa", "Medida de la pantalla", "Salidas de cables"], diagram: "caja", tintable: true },
   { id: "llavero", name: "Llavero con nombre", category: "Piezas a medida", catalogTypes: ["Llaveros"], status: "made-to-order", statusLabel: "Por encargo", summary: "Llavero o placa impresa con el texto que indiques.", material: "PLA, sujeto a disponibilidad", quoteNeeds: ["Texto exacto", "Cantidad", "Colores preferidos"], diagram: "llavero", tintable: true },
-  { id: "resina", name: "Objetos en resina con molde", category: "Fabricación propia", status: "example", statusLabel: "En preparación", summary: "Esta línea todavía no tiene referencias confirmadas para cotizar.", material: "Por confirmar", quoteNeeds: ["Qué tipo de objeto te interesa"], diagram: "resina" },
+  { id: "resina", name: "Objetos en resina con molde", category: "Fabricación propia", status: "example", statusLabel: "En preparación", summary: "Esta línea está en preparación y por ahora no recibe solicitudes de fabricación.", material: "Material y proceso se definirán cuando se habilite esta línea.", quoteNeeds: ["Qué tipo de objeto te interesa"], diagram: "resina" },
 ];
 
 export const nebula = {
@@ -146,12 +146,32 @@ export const contact = {
 };
 
 export const profile = {
-  name: "DiegoDebian",
+  name: "Diego Alberto Parra Garzón",
+  role: "Fundador de DiegoDebian",
   summary: "Desarrollador de software con formación en Física y Educación.",
-  statement: "La Física ayuda a separar un problema en partes y comprobar cada una. La Educación aporta herramientas para explicar lo que se hace. El software, la electrónica y la fabricación digital conectan esas formas de trabajo.",
-  education: "Formación en Física y Educación. Instituciones, títulos y periodos detallados por confirmar.",
-  experience: "Desarrollo de software y formación. Cargos y periodos detallados por confirmar.",
-  publications: "Libros y publicaciones: información por confirmar antes de publicar referencias.",
+  bio: "Fundador de DiegoDebian, Licenciado en Física, Magíster en Educación, investigador independiente y desarrollador de software.",
+  statement: "La ciencia, la educación y la tecnología son la base de DiegoDebian. Desde ellas trabajo en software, electrónica, formación y fabricación digital.",
+  education: [
+    { title: "Licenciatura en Física", detail: "Título profesional." },
+    { title: "Maestría en Educación", detail: "Distinción meritoria." },
+    { title: "Tesis de Maestría en Educación", detail: "Tesis laureada." },
+    { title: "Análisis y Desarrollo de Software · SENA", detail: "Etapa lectiva finalizada; etapa productiva pendiente de definición." },
+  ],
+  experience: [
+    "Docencia y educación STEM",
+    "Desarrollo de software",
+    "Inteligencia artificial y automatización",
+    "Electrónica con Arduino y ESP32",
+    "Fabricación digital e impresión 3D",
+    "Investigación y desarrollo tecnológico",
+  ],
+  projects: [
+    { name: "Nebula Sync", status: "Aplicación Android publicada", description: "Reproducción de archivos MP3 y radio por Internet.", href: "/nebula/" },
+    { name: "Figure Studio", status: "Herramienta web disponible", description: "Diseño y descarga de figuras 3D.", href: "/herramientas/figure-studio/" },
+    { name: "Keychain Studio y Christmas Studio", status: "Herramientas web en beta", description: "Diseñadores gratuitos de llaveros y adornos.", href: "/herramientas/" },
+    { name: "QUYCA", status: "Investigación y desarrollo", description: "Proyecto propio en evolución." },
+    { name: "Fagua3D", status: "Investigación y desarrollo", description: "Proyecto propio en evolución." },
+  ],
 };
 
 export const businessMode = `Atención coordinada por mensaje. ${deliveryTerms}`;
