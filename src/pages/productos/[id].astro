@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { catalogItems, formatCop, type CatalogItem } from '../../data/catalog';
 import { contact, deliveryTerms } from '../../data/commercial';
-import TechnicalDiagram from '../../components/design-d/TechnicalDiagram.astro';
+import ProductGallery from '../../components/design-d/ProductGallery.astro';
 
 export function getStaticPaths() {
   return catalogItems.map((item) => ({
@@ -42,13 +42,18 @@ const swatches = item.variants?.some((variant) => variant.colorVar);
 // La frase corta ya está arriba: la pestaña solo añade lo que no se ha dicho.
 const extraDescription = item.description.replace(item.shortDescription, '').trim();
 const hasDescription = Boolean(extraDescription || item.customizable?.helper);
-const note = item.digitalPreview
+const note = item.imageNote || (item.digitalPreview
   ? 'Vista digital del diseño; no es una fotografía de una pieza impresa.'
   : item.group === 'Accesorios' && item.images?.[0]
     ? 'Imagen ilustrativa, puede ser de IA. El modelo que muestra no confirma compatibilidad.'
     : item.diagram
       ? 'Diagrama ilustrativo. No es una fotografía ni un plano de fabricación.'
-      : '';
+      : '');
+const priceLabel = typeof item.priceCop === 'number'
+  ? price
+  : item.commercialAction === 'fabricar'
+    ? 'Precio por cotización'
+    : price;
 const productUrl = `https://diegodebian.online/productos/${item.id}/`;
 const productStructuredData = {
   '@context': 'https://schema.org',
@@ -70,45 +75,23 @@ const productStructuredData = {
 <BaseLayout title={`${item.name} — DiegoDebian`} description={`${item.shortDescription} ${item.availabilityLabel}.`} structuredData={productStructuredData}>
   <div class="wrap view">
     <div class="pdp" data-pdp data-sku={item.sku} data-name={item.name} data-action={item.commercialActionLabel} data-wa-base={contact.whatsappUrl} data-form-topic={formTopic} data-form-subject={formSubject}>
-      <div class="pdp-media">
-        <div class="pdp-stage">
-          {item.images && item.images.length > 1 && (
-            <div class="pdp-thumbs" role="group" aria-label="Imágenes del producto">
-              {item.images.map((image, index) => (
-                <button type="button" data-thumb data-src={image.src} data-srcset={image.srcset} data-alt={image.alt} aria-pressed={index === 0 ? 'true' : 'false'} aria-label={`Ver imagen ${index + 1}`}>
-                  <img src={image.src} width="48" height="48" alt="" />
-                </button>
-              ))}
-            </div>
-          )}
-          <figure class="media product-dg" style={item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : undefined}>
-            {item.images?.[0] ? (
-              <img
-                src={item.images[0].src}
-                srcset={item.images[0].srcset}
-                sizes="(min-width: 880px) 520px, 95vw"
-                width={item.images[0].width}
-                height={item.images[0].height}
-                alt={item.images[0].alt}
-                data-main-image
-              />
-            ) : item.diagram ? (
-              <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
-            ) : null}
-          </figure>
-        </div>
-        {note && <p class="media-note">{note}</p>}
-      </div>
+      <ProductGallery item={item} />
 
       <div class="pdp-info">
-        <div class="pdp-badges">
-          <nav class="crumbs" aria-label="Ruta"><a href="/productos/">← Productos</a></nav>
-          <span class={`tag ${statusClass}`}>{item.availabilityLabel}</span>
+        <nav class="crumbs" aria-label="Ruta"><a href="/productos/">← Productos</a></nav>
+        <div class="pdp-title-row">
+          <h1>{item.name}</h1>
+          <span class:list={['tag', statusClass, 'pdp-status-mobile']}>{item.availabilityLabel}</span>
+        </div>
+        <p class="pdp-summary">{item.shortDescription}</p>
+        <p class:list={['pdp-price', { 'is-confirmed': typeof item.priceCop === 'number' }]}>
+          <span class="pdp-price-desktop">{price}</span>
+          <span class="pdp-price-mobile">{priceLabel}</span>
+        </p>
+        <div class="pdp-meta">
+          <span class:list={['tag', statusClass, 'pdp-status-desktop']}>{item.availabilityLabel}</span>
           <span class="pdp-sku">SKU: {item.sku}</span>
         </div>
-        <h1>{item.name}</h1>
-        <p class="pdp-price">{price}</p>
-        <p class="pdp-summary">{item.shortDescription}</p>
 
         {item.variants && item.variants.length > 0 && (
           <fieldset class={swatches ? 'swatches' : 'choices'}>
@@ -128,9 +111,10 @@ const productStructuredData = {
             ))}
           </fieldset>
         )}
+        {swatches && <p class="pdp-color-note">Colores de referencia; se confirman al cotizar.</p>}
 
         <div class="pdp-order-controls">
-          <div class="pdp-field">
+          <div class="pdp-field pdp-quantity">
             <label for="pdp-qty-input">Cantidad</label>
             <input id="pdp-qty-input" type="number" min="1" max="500" value="1" data-pdp-qty />
           </div>
@@ -156,7 +140,7 @@ const productStructuredData = {
             Formulario de cotización
           </a>
           {item.toolHref && (
-            <a class="textlink" href={item.toolHref}>{item.toolCtaLabel || 'Abrir herramienta'}</a>
+            <a class="pdp-tool-link" href={item.toolHref}>{item.toolCtaLabel || 'Abrir herramienta'} <span aria-hidden="true">↗</span></a>
           )}
         </div>
       </div>
@@ -179,6 +163,7 @@ const productStructuredData = {
             <caption class="sr-only">Características de {item.name}</caption>
             <tbody>
               <tr><th scope="row">Categoría</th><td>{item.category}</td></tr>
+              <tr><th scope="row">SKU</th><td>{item.sku}</td></tr>
               {item.material && <tr><th scope="row">Material</th><td>{item.material}</td></tr>}
               {item.dimensions && <tr><th scope="row">Dimensiones</th><td>{item.dimensions}</td></tr>}
               {item.quoteNeeds && item.quoteNeeds.length > 0 && <tr><th scope="row">Para cotizar</th><td>{item.quoteNeeds.join(' · ')}</td></tr>}
@@ -187,7 +172,7 @@ const productStructuredData = {
         </div>
         <div class="pdp-panel" id="condiciones">
           <p>{statusMessage}</p>
-          {swatches && <p>El color de la vista es orientativo; las opciones se confirman al cotizar.</p>}
+          {note && <details class="pdp-visual-note"><summary>Sobre esta visualización</summary><p>{note}</p></details>}
           <p>{deliveryTerms}</p>
         </div>
         <div class="pdp-panel" id="relacionados">
@@ -298,42 +283,26 @@ const productStructuredData = {
 </script>
 
 <style>
-  /* Móvil: una columna. Escritorio: imagen | compra e información. Pantalla ancha: tres columnas. */
-  .pdp { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  /* Una ficha dinámica: galería e información en escritorio, lectura vertical en móvil. */
+  .pdp { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: start; }
   @media (min-width: 880px) {
-    .pdp { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; grid-template-areas: 'media info' 'media tabs'; column-gap: var(--s6); }
-    .pdp-media { grid-area: media; }
+    .pdp { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-rows: auto auto; grid-template-areas: 'media info' 'tabs tabs'; column-gap: clamp(24px, 4vw, 56px); row-gap: var(--s5); align-items: start; }
+    .pdp > :global(.pdp-media) { grid-area: media; }
     .pdp-info { grid-area: info; }
     .pdp-tabs { grid-area: tabs; }
   }
-  @media (min-width: 880px) and (max-width: 1199px) {
-    .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: 'media info' 'tabs info'; row-gap: var(--s2); }
-    .pdp .pdp-info { align-self: center; }
-    .pdp .pdp-stage { min-height: 170px; }
-  }
-  @media (min-width: 1200px) {
-    .pdp { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .9fr); grid-template-rows: 1fr; grid-template-areas: 'media info tabs'; column-gap: var(--s5); }
-    .pdp-info, .pdp-tabs { align-self: center; }
-    .pdp-tabs { border-left: 1px solid var(--line); padding-left: var(--s4); }
-  }
-  .pdp-media { display: flex; flex-direction: column; min-width: 0; max-height: 720px; }
-  .pdp-stage { flex: 1 1 0; display: flex; gap: var(--s2); min-height: 260px; }
-  .product-dg { flex: 1; height: auto; min-width: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-  .product-dg > img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
-  .product-dg > :global(.diagram-host) { inset: 16px; }
-  @media (max-width: 879px) {
-    .pdp-stage { flex: none; height: min(88vw, 40dvh); min-height: 240px; }
-    .product-dg { height: 100%; }
-  }
-  .pdp-thumbs { display: flex; flex-direction: column; gap: var(--s2); }
-  .pdp-thumbs button { padding: 2px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
-  .pdp-thumbs button[aria-pressed="true"] { border-color: var(--text); }
   .pdp-info, .pdp-tabs { min-width: 0; }
-  .view .pdp-info h1 { margin-bottom: var(--s1); }
-  .pdp-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-bottom: var(--s1); }
-  .pdp-sku { font-size: .82rem; color: var(--steel-500); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-  .view .pdp-price { font-family: var(--display); font-weight: 700; font-size: 1.1rem; margin: 0; }
-  .view .pdp-summary { color: var(--text-soft); line-height: 1.35; margin-bottom: var(--s2); }
+  .pdp-info { align-self: start; }
+  .pdp-info .crumbs { margin-bottom: var(--s3); }
+  .pdp-title-row { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: var(--s1); }
+  .view .pdp-title-row h1 { flex: 1 1 200px; max-width: 18ch; min-width: 0; margin: 0; font-size: clamp(1.8rem, 2.5vw, 2.55rem); line-height: 1.06; }
+  .pdp-title-row .tag { flex: 0 0 auto; font-size: .75rem; white-space: nowrap; }
+  .pdp-status-mobile, .pdp-price-mobile { display: none; }
+  .view .pdp-summary { max-width: 56ch; margin: 0 0 var(--s3); color: var(--text-soft); font-size: clamp(1.02rem, 1.25vw, 1.15rem); line-height: 1.45; }
+  .view .pdp-price { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--s3); padding: 9px 12px; border-left: 4px solid var(--action); border-radius: 0 7px 7px 0; background: var(--surface); color: var(--text); font-family: var(--display); font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .view .pdp-price.is-confirmed { font-size: 1.2rem; }
+  .pdp-meta { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 0 0 var(--s4); }
+  .pdp-sku { color: var(--steel-500); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .7rem; overflow-wrap: anywhere; }
   .swatches { gap: 10px; margin-bottom: var(--s2); }
   .swatches legend { margin-bottom: var(--s1); }
   .swatches label { width: 34px; height: 34px; }
@@ -344,11 +313,36 @@ const productStructuredData = {
   .choices label > span { display: flex; align-items: center; min-height: 38px; padding: 4px 14px; background: var(--surface); border: 1.5px solid var(--field-border); border-radius: var(--radius); font-weight: 700; }
   .choices input:checked + span { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
   .choices input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .pdp-order-controls { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s2); align-items: end; }
+  .pdp-order-controls { display: grid; grid-template-columns: minmax(72px, 82px) minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s3); align-items: end; }
   .pdp-field label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 2px; }
   .pdp-field input { width: 100%; min-height: 40px; padding: 5px 10px; border: 1.5px solid var(--field-border); border-radius: var(--radius); background: var(--surface); font-size: 1rem; }
-  .pdp-info .actions { gap: var(--s2); }
-  .pdp-info .actions .btn { padding-inline: 14px; }
+  .pdp-info .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: stretch; }
+  .pdp-info .actions .btn { display: inline-flex; min-width: 0; min-height: 48px; align-items: center; justify-content: center; padding: 10px 12px; text-align: center; line-height: 1.2; }
+  .pdp-tool-link { display: inline-flex; min-height: 44px; grid-column: 1 / -1; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--green-600); border-radius: var(--radius); background: rgb(21 125 112 / 6%); color: var(--green-700); font-weight: 700; text-align: center; text-decoration: none; }
+  .pdp-tool-link:hover { background: rgb(21 125 112 / 12%); }
+  .pdp-tool-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .pdp-color-note { display: none; margin: -5px 0 var(--s3); color: var(--text-soft); font-size: .85rem; line-height: 1.35; }
+  .pdp-visual-note { margin-top: var(--s2); }
+  .pdp-visual-note summary { min-height: 40px; padding: 8px 0; color: var(--text); cursor: pointer; font-weight: 650; }
+  .pdp-visual-note p { margin: 4px 0 var(--s2); }
+  @media (max-width: 767px) {
+    .pdp-info .actions { grid-template-columns: minmax(0, 1fr); }
+    .pdp-info .actions .btn, .pdp-tool-link { width: 100%; }
+    .pdp-order-controls { grid-template-columns: minmax(0, 1fr); }
+    .pdp-quantity input { max-width: 112px; }
+    .pdp-title-row { display: block; margin-bottom: var(--s2); }
+    .view .pdp-title-row h1 { max-width: 24ch; margin-bottom: 5px; }
+    .pdp-status-mobile { display: inline-flex; }
+    .pdp-status-desktop, .pdp-meta { display: none; }
+    .pdp-price-desktop { display: none; }
+    .pdp-price-mobile { display: inline; }
+    .pdp-color-note { display: block; }
+    .pdp-tabs { overflow: hidden; }
+    .pdp-tabs .tabs { display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; }
+    .pdp-tabs .tabs button { flex: 0 0 auto; min-height: 44px; padding-inline: 7px; white-space: normal; }
+    .view .pdp-price:not(.is-confirmed) { display: inline-block; margin-bottom: var(--s2); padding: 5px 8px; font-size: .9rem; white-space: nowrap; }
+  }
+  .pdp-tabs { min-width: 0; border-top: 1px solid var(--line); padding-top: var(--s3); }
   .pdp-panel { padding-top: var(--s2); font-size: .98rem; line-height: 1.4; }
   .spec { margin: 0; }
   .spec th, .spec td { padding: 5px 8px 5px 0; }

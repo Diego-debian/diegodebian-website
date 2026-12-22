@@ -16,12 +16,19 @@ body > main { flex: 1 0 auto; display: flex; flex-direction: column; }
 
 .menu-toggle { display: none; }
 @media (max-width: 879px) {
-  .head.has-menu .head-in { grid-template-columns: 1fr auto auto; grid-template-areas: 'brand cta menu' 'nav nav nav'; padding-block: var(--s1); }
+  .head.has-menu .head-in { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'brand cta menu' 'nav nav nav'; padding-block: var(--s1); }
+  .head.has-menu .logo { width: clamp(132px, 44vw, 176px); }
+  .head.has-menu .head-cta { min-width: 0; padding-inline: var(--s2); }
   .menu-toggle:not([hidden]) { grid-area: menu; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
   .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after { display: block; width: 24px; height: 3px; background: var(--text); border-radius: 2px; }
   .menu-toggle span::before, .menu-toggle span::after { content: ''; position: relative; }
   .menu-toggle span::before { top: -8px; }
   .menu-toggle span::after { top: 5px; }
+  .head.has-menu.is-open .nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: var(--s1) 0 0; }
+  .head.has-menu.is-open .nav a { justify-content: flex-start; min-height: 48px; padding-inline: var(--s2); }
+  .head.is-open .menu-toggle span { background: transparent; }
+  .head.is-open .menu-toggle span::before { top: 0; transform: rotate(45deg); }
+  .head.is-open .menu-toggle span::after { top: -3px; transform: rotate(-45deg); }
   .head.has-menu:not(.is-open) .nav { display: none; }
 }
 

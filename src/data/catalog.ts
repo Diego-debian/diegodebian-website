@@ -33,6 +33,9 @@ export interface CatalogItem {
   collections: string[];
   /** La imagen es la vista digital de un diseño, no una fotografía. */
   digitalPreview?: boolean | undefined;
+  /** Etiqueta y nota para imágenes comerciales de referencia. */
+  imageLabel?: string | undefined;
+  imageNote?: string | undefined;
   /** Sale primero en los destacados de Inicio. */
   featured?: boolean | undefined;
   variantLabel?: string | undefined;
@@ -116,6 +119,41 @@ const accessoryItems: CatalogItem[] = accessories.map((item) => ({
   quoteNeeds: ['Marca y modelo exacto del celular'],
 }));
 
+const productVisualImages: Record<string, CatalogImage[]> = {
+  llavero: [
+    {
+      src: '/images/products/llavero-diegodebian-960.webp',
+      srcset: '/images/products/llavero-diegodebian-480.webp 480w, /images/products/llavero-diegodebian-960.webp 960w, /images/products/llavero-diegodebian-1400.webp 1400w',
+      width: 960,
+      height: 640,
+      alt: 'Llavero 3D negro con el texto DiegoDebian como ejemplo de nombre personalizado.',
+    },
+  ],
+  carcasa: [
+    {
+      src: '/images/products/carcasa-redonda-frontal-960.webp',
+      srcset: '/images/products/carcasa-redonda-frontal-480.webp 480w, /images/products/carcasa-redonda-frontal-960.webp 960w',
+      width: 917,
+      height: 960,
+      alt: 'Vista frontal ilustrativa de una carcasa redonda; la imagen incluye cotas de ese ejemplo.',
+    },
+    {
+      src: '/images/products/carcasa-redonda-posterior-553.webp',
+      srcset: '/images/products/carcasa-redonda-posterior-480.webp 480w, /images/products/carcasa-redonda-posterior-553.webp 553w',
+      width: 553,
+      height: 341,
+      alt: 'Vista posterior ilustrativa de una carcasa redonda amarilla, negra y blanca.',
+    },
+    {
+      src: '/images/products/carcasa-cuadrada-posterior-553.webp',
+      srcset: '/images/products/carcasa-cuadrada-posterior-480.webp 480w, /images/products/carcasa-cuadrada-posterior-553.webp 553w',
+      width: 553,
+      height: 337,
+      alt: 'Vista posterior ilustrativa de una carcasa cuadrada blanca y negra.',
+    },
+  ],
+};
+
 const product3dItems: CatalogItem[] = products.map((product) => ({
   id: product.id,
   sku: stableSku('3D', product.id),
@@ -128,6 +166,13 @@ const product3dItems: CatalogItem[] = products.map((product) => ({
   ],
   collections: [],
   diagram: product.diagram as DiagramName,
+  images: productVisualImages[product.id],
+  imageLabel: productVisualImages[product.id] ? 'Visualización ilustrativa' : undefined,
+  imageNote: product.id === 'llavero'
+    ? 'Visualización ilustrativa. El texto DiegoDebian es un ejemplo; el nombre se define para cada pedido. Las cotas impresas corresponden solo a la imagen de ejemplo.'
+    : product.id === 'carcasa'
+      ? 'Visualización ilustrativa. Son ejemplos de carcasas; las cotas impresas corresponden solo a una de ellas. Medidas y compatibilidad se confirman para cada encargo.'
+      : undefined,
   priceNote: 'Se cotiza en COP según medidas y material',
   shortDescription: product.summary,
   description: product.summary,

@@ -66,7 +66,7 @@ const pageJsonLd = structuredData ? JSON.stringify(structuredData).replace(/</g,
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
-    <Header menu={mobileMenu} />
+    <Header />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer compact={mobileMenu} />
     <WhatsAppDialog />

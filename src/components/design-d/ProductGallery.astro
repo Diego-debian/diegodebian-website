@@ -1,0 +1,123 @@
+---
+import type { CatalogItem } from '../../data/catalog';
+import TechnicalDiagram from './TechnicalDiagram.astro';
+
+interface Props {
+  item: CatalogItem;
+}
+
+const { item } = Astro.props;
+const firstImage = item.images?.[0];
+const mediaLabel = item.imageLabel
+  || (item.digitalPreview ? 'Vista de diseño' : item.images?.length ? 'Imagen ilustrativa' : item.diagram ? 'Diagrama ilustrativo' : undefined);
+const aspectRatio = firstImage ? `${firstImage.width} / ${firstImage.height}` : '1.16 / 1';
+---
+
+<section class="pdp-media product-gallery" aria-label={`Galería de ${item.name}`}>
+  <div class="pdp-stage">
+    <figure
+      class="media product-dg"
+      style={`aspect-ratio:${aspectRatio};${item.tint ? `--piece-top:var(${item.tint.top});--piece-side:var(${item.tint.side})` : ''}`}
+    >
+      {firstImage ? (
+        <img
+          src={firstImage.src}
+          srcset={firstImage.srcset}
+          sizes="(min-width: 880px) min(50vw, 680px), calc(100vw - 32px)"
+          width={firstImage.width}
+          height={firstImage.height}
+          alt={firstImage.alt}
+          data-main-image
+        />
+      ) : item.diagram ? (
+        <TechnicalDiagram name={item.diagram} label={`Diagrama ilustrativo de ${item.name}`} />
+      ) : null}
+      {mediaLabel && <span class="gallery-label">{mediaLabel}</span>}
+      {firstImage && (
+        <button class="gallery-zoom" type="button" data-open-image aria-label={`Ampliar imagen de ${item.name}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5M10.8 7.5v6.6M7.5 10.8h6.6" /></svg>
+          <span>Ampliar</span>
+        </button>
+      )}
+    </figure>
+
+    {item.images && item.images.length > 1 && (
+      <div class="pdp-thumbs" role="group" aria-label={`Más imágenes de ${item.name}`}>
+        {item.images.map((image, index) => (
+          <button
+            type="button"
+            data-thumb
+            data-src={image.src}
+            data-srcset={image.srcset}
+            data-alt={image.alt}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            aria-label={`Ver imagen ${index + 1} de ${item.name}`}
+          >
+            <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  {firstImage && (
+    <dialog class="image-viewer" data-image-viewer aria-label={`Imagen ampliada de ${item.name}`}>
+      <div class="image-viewer-frame">
+        <button class="image-viewer-close" type="button" data-close-image aria-label="Cerrar imagen ampliada">Cerrar</button>
+        <img src={firstImage.src} srcset={firstImage.srcset} alt={firstImage.alt} data-viewer-image />
+      </div>
+    </dialog>
+  )}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.product-gallery').forEach((gallery) => {
+    const openButton = gallery.querySelector<HTMLButtonElement>('[data-open-image]');
+    const closeButton = gallery.querySelector<HTMLButtonElement>('[data-close-image]');
+    const viewer = gallery.querySelector<HTMLDialogElement>('[data-image-viewer]');
+    const viewerImage = gallery.querySelector<HTMLImageElement>('[data-viewer-image]');
+    const mainImage = gallery.querySelector<HTMLImageElement>('[data-main-image]');
+
+    if (openButton && viewer && viewerImage && mainImage) {
+      openButton.addEventListener('click', () => {
+        viewerImage.src = mainImage.currentSrc || mainImage.src;
+        viewerImage.srcset = mainImage.srcset;
+        viewerImage.alt = mainImage.alt;
+        viewer.showModal();
+      });
+      closeButton?.addEventListener('click', () => viewer.close());
+      viewer.addEventListener('click', (event) => {
+        if (event.target === viewer) viewer.close();
+      });
+    }
+  });
+</script>
+
+<style>
+  .product-gallery { display: flex; min-width: 0; max-width: 760px; flex-direction: column; gap: 10px; }
+  .pdp-stage { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+  .product-dg { position: relative; flex: none; width: 100%; height: auto; min-height: 0; max-height: 500px; overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .product-dg > img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+  .product-dg > :global(.diagram-host) { position: absolute; inset: 14px; }
+  .gallery-label { position: absolute; z-index: 1; top: 10px; left: 10px; max-width: calc(100% - 72px); padding: 5px 9px; border: 1px solid rgb(16 24 32 / 12%); border-radius: 999px; background: rgb(255 255 255 / 92%); color: var(--text-soft); font-size: .78rem; font-weight: 650; line-height: 1.15; }
+  .gallery-zoom { position: absolute; z-index: 1; top: 10px; right: 10px; display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; border: 1px solid rgb(16 24 32 / 16%); border-radius: 999px; background: rgb(255 255 255 / 94%); color: var(--text); cursor: pointer; font: 650 .82rem var(--sans); }
+  .gallery-zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .gallery-zoom:focus-visible, .pdp-thumbs button:focus-visible, .image-viewer-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .pdp-thumbs { display: flex; min-width: 0; max-width: 100%; gap: 8px; overflow-x: auto; padding: 2px 1px 6px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .pdp-thumbs button { display: grid; width: 64px; height: 64px; flex: 0 0 64px; place-items: center; overflow: hidden; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+  .pdp-thumbs button[aria-pressed="true"] { border: 2px solid var(--action); padding: 2px; }
+  .pdp-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+  .image-viewer { width: min(94vw, 1120px); max-width: none; max-height: 92dvh; overflow: hidden; padding: 12px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 14px; background: var(--graphite-950); }
+  .image-viewer::backdrop { background: rgb(10 15 20 / 82%); }
+  .image-viewer-frame { display: flex; max-height: calc(92dvh - 24px); flex-direction: column; gap: 8px; }
+  .image-viewer-close { min-height: 44px; align-self: flex-end; padding: 7px 15px; border: 1px solid var(--titanium-300); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; font: 650 .95rem var(--sans); }
+  .image-viewer img { display: block; width: 100%; height: min(80dvh, 820px); object-fit: contain; }
+  @media (max-width: 767px) {
+    .product-dg { max-height: none; overflow: hidden; border: 0; border-radius: 10px; background: transparent; }
+    .product-dg > img { inset: 0; width: 100%; height: 100%; }
+    .product-dg > :global(.diagram-host) { inset: 0; }
+    .gallery-zoom { top: 8px; right: 8px; min-width: 40px; min-height: 40px; padding: 8px; }
+    .gallery-zoom span { display: none; }
+    .pdp-thumbs button { width: 54px; height: 54px; flex-basis: 54px; }
+  }
+</style>

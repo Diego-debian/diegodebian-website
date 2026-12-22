@@ -1,6 +1,4 @@
 ---
-interface Props { menu?: boolean }
-const { menu = false } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
   { href: '/servicios/', label: 'Servicios', active: path.startsWith('/servicios/') },
@@ -19,11 +17,9 @@ const contactActive = path.startsWith('/contacto/');
     <nav class="nav" id="nav-main" aria-label="Navegación principal">
       {links.map((link) => <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>)}
     </nav>
-    {menu && (
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-main" aria-label="Menú" hidden>
-        <span></span>
-      </button>
-    )}
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-main" aria-label="Abrir menú" hidden>
+      <span></span>
+    </button>
     <a class="btn btn-primary head-cta" href="/contacto/" aria-current={contactActive ? 'page' : undefined}>Cotizar</a>
   </div>
 </header>
@@ -31,6 +27,7 @@ const contactActive = path.startsWith('/contacto/');
 <script>
   // Sin JavaScript el botón no aparece y la navegación queda visible.
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const navigation = document.querySelector<HTMLElement>('#nav-main');
   const head = toggle?.closest('.head');
   if (toggle && head) {
     toggle.hidden = false;
@@ -38,8 +35,12 @@ const contactActive = path.startsWith('/contacto/');
     const set = (open: boolean) => {
       head.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
     };
     toggle.addEventListener('click', () => set(!head.classList.contains('is-open')));
+    navigation?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) set(false);
+    });
     head.addEventListener('keydown', (event) => {
       if ((event as KeyboardEvent).key === 'Escape') { set(false); toggle.focus(); }
     });
