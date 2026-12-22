@@ -1,0 +1,249 @@
+{
+  "aplicacion": "DD Body Studio",
+  "origen": "experiments/BODY-CLOSURE-01",
+  "archivos": 48,
+  "bytes": 3845628,
+  "nota": "Sitio estático: sin servidor, cuentas ni base de datos. Servir con MIME application/wasm para .wasm.",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 299368,
+      "sha256": "9744ecb98c572d6feeba297d33ab4961e894b14e3082c6c4137145307349682a"
+    },
+    {
+      "path": "engine/build-codec.js",
+      "bytes": 2216,
+      "sha256": "b682e79a5307b3498ecd7c4e685fc161b84ad03747110c691c5d0c3feb80dcfb"
+    },
+    {
+      "path": "engine/build-pipeline.js",
+      "bytes": 8022,
+      "sha256": "84e37316df08efed01bb09e04f1b5e8b3368cee75ddc2e5073f405d94d9ce971"
+    },
+    {
+      "path": "engine/build-scheduler.js",
+      "bytes": 3926,
+      "sha256": "68b29fb4e02a823e418930e253f66444d477c524186787f20f18e89dbc267ef9"
+    },
+    {
+      "path": "engine/build-worker.js",
+      "bytes": 5161,
+      "sha256": "7418140c0f92f64f2bdc96fe65aa28f3200f14a56043b6f081f2757d671ff1ca"
+    },
+    {
+      "path": "engine/closure01.js",
+      "bytes": 44624,
+      "sha256": "4c6b9c90ce314eb171af3f6a49c00b914e5d114a6760561ded282315ce69b0d3"
+    },
+    {
+      "path": "engine/fastener-probetas.js",
+      "bytes": 18958,
+      "sha256": "d948341f97832e05d6d7236f9682dd9879a0e7131b9101e3502417a08577fbc3"
+    },
+    {
+      "path": "engine/flash-profile-ad5x.js",
+      "bytes": 21975,
+      "sha256": "ed4fe603fe5fabd796c25572dbecb1b5299ad73be79d9d28e79cc14cc09fdb66"
+    },
+    {
+      "path": "engine/geometry-engine.js",
+      "bytes": 23427,
+      "sha256": "4ad5cc5a5d13ee3a3c4557cf63c7701bc54bb520efd6b18ac218ae3063555841"
+    },
+    {
+      "path": "engine/guided-builder-ui.js",
+      "bytes": 27910,
+      "sha256": "d346b2acc372ca727df3419689f729dc56f1462f0f1a3c3a06dd285819c461b7"
+    },
+    {
+      "path": "engine/guided-editors.js",
+      "bytes": 42371,
+      "sha256": "247c8256126124c493b56751c3e09dc5fb8cb8f34c9b194f241904a3e32e8d96"
+    },
+    {
+      "path": "engine/guided-projects.js",
+      "bytes": 9256,
+      "sha256": "6bdbbadaa08d8a6872f32998532dfa397a7c4297a9b62ebbe5d8483cf8440340"
+    },
+    {
+      "path": "engine/guided-screens.js",
+      "bytes": 45399,
+      "sha256": "be22c6b9f54d99722b693f08a61854a89be34895576560fea2b68152a0ff28c9"
+    },
+    {
+      "path": "engine/guided-start.js",
+      "bytes": 8238,
+      "sha256": "4a7e58cafa4ca0c849b9e5ff0e1e201396169e4665155fc2ed4d5aa2cb0fba98"
+    },
+    {
+      "path": "engine/guided-theme.css",
+      "bytes": 34368,
+      "sha256": "862788c457cad297b1363dbe00dfbd36c3c87a7882e709976c14013e389ec83f"
+    },
+    {
+      "path": "engine/guided-viewer.js",
+      "bytes": 3315,
+      "sha256": "cf80ef31c90e38f20dc76d571cb52169866b0ac24bdbcbed383bf0321ef5c0b3"
+    },
+    {
+      "path": "engine/keyring-anchors.js",
+      "bytes": 14076,
+      "sha256": "d5d3015d05e7d19249227035e7c1e7f493a2d96b37fa8705c6bd63917a898ae3"
+    },
+    {
+      "path": "engine/mech02-led-and-clearance.js",
+      "bytes": 24984,
+      "sha256": "85d74d993ebc5cee5d2e484fce2c180ae75c1b2dd1533da28fcfec42b5cd2d4d"
+    },
+    {
+      "path": "engine/multicolor-3mf.js",
+      "bytes": 8845,
+      "sha256": "3be38a4f1511974f584b68ac416d36eff326ef01b53f7d0705b5207d2237c1cf"
+    },
+    {
+      "path": "engine/preview-guides.js",
+      "bytes": 6822,
+      "sha256": "311349b82faf618b466ca2b52a504538ad675d4655f25c01ca62901d9deb556e"
+    },
+    {
+      "path": "engine/rebuild01-core.js",
+      "bytes": 64116,
+      "sha256": "3c44a85a8c4183cd17820546686372f623b33f35d6bbd1c073e462fd8620bf3a"
+    },
+    {
+      "path": "engine/rebuild01-ui.js",
+      "bytes": 147286,
+      "sha256": "ca93a7855eee944043aec558105e090a476063690923c3f9a2ba191e6525ec2b"
+    },
+    {
+      "path": "engine/reference-models.js",
+      "bytes": 21971,
+      "sha256": "c78044fb96061a2a1fbe208882694504acf62a25a9806aac29b1df7a28773341"
+    },
+    {
+      "path": "engine/screwless-mounts.js",
+      "bytes": 38079,
+      "sha256": "7fd0db09f758c9d65a0e8908b36aca08e7f57cdd4ee34f2393b35f89ff38ef83"
+    },
+    {
+      "path": "engine/site-config.js",
+      "bytes": 843,
+      "sha256": "e4db4f22e98d814c1f9b2f21c513ea070e00efba0130341f592e8d7b8e036970"
+    },
+    {
+      "path": "engine/text-labels.js",
+      "bytes": 40995,
+      "sha256": "0f42b446d27b86c1a0756e6756fee2e06fa9f04255fa447dbab4349f13f066c2"
+    },
+    {
+      "path": "engine/universal-enclosure.js",
+      "bytes": 18527,
+      "sha256": "eea0c8bfc02676e2efca2d53aa4fcc8cd80372870fbc3a493e5aa517829ab2bf"
+    },
+    {
+      "path": "engine/universal-ui-fix.js",
+      "bytes": 17156,
+      "sha256": "c15d11bb529a509f309c08d1c8edc0c8e1e41d567d0734da59ff4b1dedd3817f"
+    },
+    {
+      "path": "engine/universal-ui.js",
+      "bytes": 11887,
+      "sha256": "3fbcefb0db7eb5af9678b71cc660bec45fdf3770701f652e87814048fb2b2768"
+    },
+    {
+      "path": "vendor/droid-fonts.typeface.js",
+      "bytes": 555858,
+      "sha256": "882776f3fa4705b77188b259fe89b683147aa70b4e584ac5577f1267082ad084"
+    },
+    {
+      "path": "vendor/droid-sans-bold.typeface.js",
+      "bytes": 329994,
+      "sha256": "df6d610073041f5287382375037d0024cacf426613c904a9583c0b3efdee8090"
+    },
+    {
+      "path": "vendor/GLTFLoader-r128.js",
+      "bytes": 96550,
+      "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
+    },
+    {
+      "path": "vendor/manifold-3d-3.5.5/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "vendor/manifold-3d-3.5.5/manifold-encapsulated-types.d.ts",
+      "bytes": 53576,
+      "sha256": "a0a059ef8feb755c63a31c4bd4c81d5cd96bb385dbdc170bad7281f445049b32"
+    },
+    {
+      "path": "vendor/manifold-3d-3.5.5/manifold.js",
+      "bytes": 82371,
+      "sha256": "ca3c8a88df63bb3083013d1eb7f700bf23216594f6e98a2566e34f55d7341ce8"
+    },
+    {
+      "path": "vendor/manifold-3d-3.5.5/manifold.wasm",
+      "bytes": 542744,
+      "sha256": "b172438703ef72dea983481a9a0328d43a9f09e224f6ab093e7bbc99f4372314"
+    },
+    {
+      "path": "vendor/manifold-3d-3.5.5/package.json",
+      "bytes": 5562,
+      "sha256": "3dd86ff88e1ffa7bae88e8ef0f578910f7125f214171315af8191beeae57cab1"
+    },
+    {
+      "path": "vendor/tailwind-3.4.17.js",
+      "bytes": 407279,
+      "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+    },
+    {
+      "path": "vendor/THIRD_PARTY_NOTICES.md",
+      "bytes": 3228,
+      "sha256": "3b290243b1e540fd36324103bcc3629ef74293aa86f025d3545b067dd858243c"
+    },
+    {
+      "path": "vendor/three.min.js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "assets/brand/diegodebian-claro.png",
+      "bytes": 52355,
+      "sha256": "73a4ba0d7e4ffea126f72e1fef625830d346b4f5018b0c67da25489527accdb6"
+    },
+    {
+      "path": "assets/brand/favicon_192.png",
+      "bytes": 19117,
+      "sha256": "a45b91624a983c28e80bab0447dd32e2c9c04d4709382706ee0853584250c4cd"
+    },
+    {
+      "path": "assets/brand/favicon_32.png",
+      "bytes": 2065,
+      "sha256": "3e5b38d48c17cd443db3130268bd238b9cc57b3af2e3df8710a0fa4f037f43da"
+    },
+    {
+      "path": "assets/fonts/LICENCIA.txt",
+      "bytes": 266,
+      "sha256": "791f0d8a2e8df61455c044caeadf60592eaa8ceb37578129abb7671c63d4f1ba"
+    },
+    {
+      "path": "assets/fonts/nunito-400.woff2",
+      "bytes": 16316,
+      "sha256": "a5906e15ceb68f73d3b2c2076b4057c3f6ed401186d56283b45ce12944ca0735"
+    },
+    {
+      "path": "assets/fonts/nunito-700.woff2",
+      "bytes": 16228,
+      "sha256": "fa89300b9bbb3bd0f60d6991aa055965d98e2ccca27bf8688fe0c39cdc796846"
+    },
+    {
+      "path": "assets/fonts/nunito-800.woff2",
+      "bytes": 16520,
+      "sha256": "2363d3ed037283ebb961e8c4b4917e40a8bc8853cf9965cf1ea7b4daa1df630a"
+    },
+    {
+      "path": "assets/fonts/nunito-900.woff2",
+      "bytes": 16676,
+      "sha256": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e"
+    }
+  ]
+}

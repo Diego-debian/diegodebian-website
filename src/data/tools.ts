@@ -21,6 +21,25 @@ export interface ToolItem {
 
 export const tools: ToolItem[] = [
   {
+    id: 'body-studio',
+    homeDescription: 'Diseña carcasas electrónicas a medida.',
+    name: 'Body Studio',
+    category: 'Diseño 3D',
+    statusLabel: 'Aplicación interactiva · Beta',
+    badgeKind: 'beta',
+    formats: 'STL · 3MF · JSON',
+    shortDescription:
+      'Diseña una carcasa electrónica, añade componentes y exporta los archivos para continuar tu proyecto.',
+    preview: {
+      src: '/herramientas/body-studio/assets/brand/diegodebian-claro.png',
+      width: 512,
+      height: 512,
+      alt: 'Identidad de DD Body Studio',
+    },
+    href: '/herramientas/body-studio/',
+    ctaLabel: 'Abrir Body Studio',
+  },
+  {
     id: 'figure-studio',
     homeDescription: 'Convierte imágenes en figuras 3D.',
     name: 'Figure Studio',
