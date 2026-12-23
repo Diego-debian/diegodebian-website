@@ -1,0 +1,3 @@
+Nunito — Copyright The Nunito Project Authors (https://github.com/googlefonts/nunito).
+Distribuida bajo SIL Open Font License, versión 1.1: https://openfontlicense.org
+Copia de los pesos 400, 700, 800 y 900 usados por Figure Studio, para funcionar sin conexión.
