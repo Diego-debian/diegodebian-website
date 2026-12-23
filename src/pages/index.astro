@@ -1,53 +1,90 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Carousel, { type Slide } from '../components/design-d/Carousel.astro';
 import ServiceIcon from '../components/design-d/ServiceIcon.astro';
 import { services } from '../data/commercial';
-import { catalogItems, formatCop } from '../data/catalog';
+import { catalogItems } from '../data/catalog';
 import { tools } from '../data/tools';
 
-// Destacados: los marcados con `featured` primero y, después, el orden del catálogo (solo con imagen).
-const featured = catalogItems
-  .filter((item) => item.images?.[0])
-  .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
-  .slice(0, 9);
-
-const productSlides: Slide[] = featured.map((item) => ({
-  href: `/productos/${item.id}/`,
-  name: item.name,
-  image: item.images![0]!,
-  price: typeof item.priceCop === 'number' ? formatCop(item.priceCop) : undefined,
-  action: 'Ver ficha',
-}));
-
-// Frase corta para la portada; una herramienta nueva sin frase usa su descripción completa.
-const toolSlides: Slide[] = tools.map((tool) => ({
-  href: tool.href,
-  name: tool.name,
-  image: tool.preview,
-  description: tool.homeDescription ?? tool.shortDescription,
-  action: 'Usar gratis',
-  primary: true,
-}));
-
-// En móvil, un solo carrusel: dos productos y una herramienta, alternados.
-const mixed: Slide[] = [];
-for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
-  mixed.push(...productSlides.slice(0, 6).slice(p, (p += 2)), ...toolSlides.slice(t, (t += 1)));
-}
+const homeProductGroups = [
+  { id: 'llavero', label: 'Llaveros personalizados', note: 'El nombre mostrado es un ejemplo; indicas el texto para tu pedido.' },
+  { id: 'carcasa', label: 'Carcasas y piezas 3D', note: 'Medidas y compatibilidad se confirman al cotizar.' },
+  { id: 'papa-noel', label: 'Adornos', note: '' },
+];
+const homeProducts = homeProductGroups.flatMap((group) => {
+  const item = catalogItems.find((candidate) => candidate.id === group.id);
+  const image = item?.id === 'carcasa' ? item.images?.[1] ?? item.images?.[0] : item?.images?.[0];
+  return item ? [{ item, label: group.label, note: group.note, image }] : [];
+});
+const heroProduct = homeProducts[0];
 ---
 <BaseLayout mobileMenu title="DiegoDebian — taller tecnológico" description="Llaveros, adornos, impresión 3D, herramientas gratuitas y servicios tecnológicos en un solo lugar.">
   <div class="wrap view home">
-    <div class="home-hero">
-      <h1>Diseña, compra o solicita <br /><em>fabricación</em> y soporte técnico</h1>
-      <p>Llaveros, adornos, impresión 3D, herramientas gratuitas y servicios <span class="wide">tecnológicos </span>en un solo lugar.</p>
-    </div>
+    <section class="home-commerce" aria-labelledby="home-commerce-title">
+      <div class="home-hero">
+        <div class="home-hero-copy">
+          <p class="commerce-kicker">Diseño y fabricación 3D</p>
+          <h1 id="home-commerce-title">Tu idea en 3D, <em>hecha para ti</em></h1>
+          <p>Llaveros personalizados, carcasas, piezas 3D y adornos por encargo. Mira ejemplos y cuéntanos qué quieres fabricar.</p>
+          <div class="commerce-actions" aria-label="Acciones comerciales">
+            <a class="btn btn-primary" href="/productos/">Ver productos</a>
+            <a class="btn btn-secondary" href="/contacto/?tema=otro">Pedir cotización</a>
+          </div>
+        </div>
+        <div class="home-hero-visual" aria-label="Ejemplos de productos">
+          {heroProduct && (
+            <a class="home-hero-feature" href={`/productos/${heroProduct.item.id}/`} aria-label={`Ver ficha de ${heroProduct.item.name}`}>
+              {heroProduct.image && (
+                <img
+                  src={heroProduct.image.src}
+                  srcset={heroProduct.image.srcset}
+                  sizes="(min-width: 880px) 42vw, calc(100vw - 32px)"
+                  width={heroProduct.image.width}
+                  height={heroProduct.image.height}
+                  alt={heroProduct.image.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              )}
+              <span class="home-image-label">Visualización ilustrativa · cotas sin verificar</span>
+            </a>
+          )}
+          <div class="home-hero-examples">
+            {homeProducts.slice(1).map(({ item, label, image }) => (
+              <a class="home-hero-example" href={`/productos/${item.id}/`} aria-label={`Ver ${label}: ${item.name}`}>
+                {image && <img src={image.src} srcset={image.srcset} sizes="(min-width: 880px) 15vw, 40vw" width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />}
+                <span class="home-image-label">{item.imageLabel ?? (item.digitalPreview ? 'Vista de diseño' : 'Imagen ilustrativa')}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
 
-    <div class="showcase">
-      <Carousel class="only-wide" title="Productos destacados" icon="tag" slides={productSlides} moreHref="/productos/" moreLabel="Ver catálogo" />
-      <Carousel class="only-wide" title="Herramientas destacadas" icon="cube" slides={toolSlides} moreHref="/herramientas/" moreLabel="Ver todas" />
-      <Carousel class="only-narrow" title="Productos y herramientas" icon="cube" slides={mixed} counter />
-    </div>
+      <nav class="home-offers" aria-label="Opciones de fabricación">
+        {homeProducts.map(({ item, label, note }) => (
+          <a class="home-offer" data-home-product={item.id} href={`/productos/${item.id}/`}>
+            <span class="home-offer-copy">
+              <span class="home-product-kind">{label}</span>
+              <strong>{item.name}</strong>
+              <span class="home-offer-meta">{item.availabilityLabel} · {item.priceNote}</span>
+              {note && <span class="home-product-note">{note}</span>}
+            </span>
+            <span class="home-offer-link">Ver opción <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </nav>
+
+      <nav class="home-tools" aria-label="Herramientas para diseñar">
+        <div class="home-tools-intro">
+          <h2>Explora también nuestras herramientas</h2>
+          <p>Diseña y prueba ideas antes de solicitar su fabricación.</p>
+        </div>
+        <ul>
+          {tools.map((tool) => (
+            <li><a href={tool.href}><span>{tool.name}</span><span class="home-tool-status">{tool.statusLabel}</span><span class="home-tool-action">{tool.ctaLabel} <span aria-hidden="true">↗</span></span></a></li>
+          ))}
+        </ul>
+      </nav>
+    </section>
 
     <section class="services" aria-labelledby="home-services">
       <div class="services-intro">
@@ -84,26 +121,44 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
 <style>
   .home { justify-content: center; gap: var(--s2); padding-block: var(--s2); }
 
-  .home-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: var(--s6); }
-  .view.home h1 { font-size: clamp(1.6rem, min(2.7vw, 5.2dvh), 2.6rem); line-height: 1.08; }
-  h1 em, .promo em { font-style: normal; color: var(--action); }
-  .view .home-hero p { max-width: 52ch; margin: 0; padding-left: var(--s6); border-left: 2px solid var(--crimson-300); color: var(--text-soft); line-height: 1.35; }
-
-  .showcase { position: relative; flex: 1 1 0; min-height: 220px; max-height: 430px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
-  .showcase :global(.only-narrow) { display: none; }
-
-  @media (min-width: 880px) {
-    :global(.page-flip-stage) { position: absolute; z-index: 5; inset: 0; overflow: hidden; perspective: 1800px; pointer-events: none; }
-    :global(.page-flip-under), :global(.page-flip-sheet) { position: absolute; box-sizing: border-box; }
-    :global(.page-flip-under) { z-index: 0; }
-    :global(.page-flip-sheet) { z-index: 1; transform-style: preserve-3d; backface-visibility: visible; will-change: transform, filter; }
-    :global(.page-flip-face) { position: absolute; inset: 0; overflow: hidden; transform-style: flat; backface-visibility: hidden; }
-    :global(.page-flip-face-back) { transform: rotateY(180deg); }
-    :global(.page-flip-face > .car) { width: 100%; height: 100%; }
-    :global(.page-flip-shade) { position: absolute; inset: 1px; border-radius: 9px; opacity: 0; pointer-events: none; backface-visibility: hidden; }
-    :global(.page-flip-face-front .page-flip-shade) { background: linear-gradient(90deg, transparent 44%, rgba(16, 24, 32, .2) 100%); }
-    :global(.page-flip-face-back .page-flip-shade) { background: linear-gradient(270deg, transparent 42%, rgba(16, 24, 32, .16) 100%); }
-  }
+  .home-commerce { display: grid; gap: var(--s3); }
+  .home-hero { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: var(--s6); }
+  .home-hero-copy { min-width: 0; }
+  .commerce-kicker { margin: 0 0 var(--s2); color: var(--crimson-700); font-family: var(--display); font-size: .82rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+  .view.home .home-hero-copy h1 { max-width: 16ch; margin: 0; font-size: clamp(2.4rem, 4vw, 3.5rem); line-height: 1.02; }
+  .view.home .home-hero-copy h1 em { color: var(--action); font-style: normal; }
+  .view.home .home-hero-copy > p:not(.commerce-kicker) { max-width: 43ch; margin: var(--s3) 0 0; color: var(--text-soft); line-height: 1.4; }
+  .commerce-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s2); margin-top: var(--s4); }
+  .commerce-actions .btn { min-height: 46px; }
+  .home-hero-visual { display: grid; min-width: 0; grid-template-columns: minmax(0, 1.55fr) minmax(0, .8fr); gap: var(--s2); }
+  .home-hero-feature, .home-hero-example { position: relative; display: grid; min-width: 0; place-items: center; overflow: hidden; padding: var(--s2); border: 1px solid var(--line); border-radius: 10px; background: var(--surface-alt); }
+  .home-hero-feature { aspect-ratio: 1.5; padding: 0; }
+  .home-hero-example img { display: block; width: 100%; height: 100%; max-height: calc(100% - 18px); object-fit: contain; }
+  .home-hero-feature img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+  .home-hero-examples { display: grid; min-width: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .home-hero-example { aspect-ratio: 1.45; }
+  .home-hero-example:last-child { grid-template-rows: minmax(0, 1fr) auto; }
+  .home-hero-example:last-child .home-image-label { position: static; justify-self: center; max-width: 100%; margin-top: 4px; }
+  .home-image-label { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 8px; border: 1px solid rgb(16 24 32 / 12%); border-radius: 999px; background: rgb(255 255 255 / 94%); color: var(--text-soft); font-size: .72rem; font-weight: 650; line-height: 1.15; }
+  .home-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .home-offer { display: flex; min-width: 0; min-height: 94px; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); text-decoration: none; }
+  .home-offer:hover { border-color: var(--action); }
+  .home-offer:focus-visible, .home-hero-feature:focus-visible, .home-hero-example:focus-visible, .home-tools a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .home-offer-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+  .home-product-kind { margin: 0 0 2px; color: var(--crimson-700); font-size: .75rem; font-weight: 750; letter-spacing: .035em; line-height: 1.2; text-transform: uppercase; }
+  .home-offer-copy strong { font-family: var(--display); font-size: 1rem; line-height: 1.2; }
+  .home-offer-meta, .home-product-note { color: var(--text-soft); font-size: .76rem; line-height: 1.25; }
+  .home-product-note { margin-top: 2px; }
+  .home-offer-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; color: var(--crimson-700); font-family: var(--display); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+  .home-tools { display: grid; grid-template-columns: minmax(190px, .85fr) minmax(0, 2.15fr); align-items: center; gap: var(--s4); padding: var(--s3) var(--s4); border-left: 4px solid var(--action); border-radius: 8px; background: var(--inverse); color: var(--on-inverse); }
+  .view.home .home-tools-intro h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+  .view.home .home-tools-intro p { margin: 4px 0 0; color: var(--on-inverse-soft); font-size: .88rem; line-height: 1.3; }
+  .home-tools ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+  .home-tools li { min-width: 0; }
+  .home-tools li a { display: flex; min-height: 58px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 9px; border: 1px solid var(--graphite-600); border-radius: 6px; color: var(--on-inverse); text-decoration: none; line-height: 1.15; }
+  .home-tools li a:hover { border-color: var(--crimson-300); background: var(--inverse-alt); }
+  .home-tool-status { color: var(--on-inverse-soft); font-size: .7rem; }
+  .home-tool-action { color: var(--on-inverse-soft); font-size: .76rem; }
 
   .services { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 4fr); gap: var(--s4); align-items: center; }
   .services-button { box-sizing: border-box; display: flex; width: 100%; height: 60px; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--graphite-800); border-left: 4px solid var(--action); border-radius: 8px; background: var(--inverse); color: var(--on-inverse); text-decoration: none; }
@@ -156,13 +211,22 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
   }
 
   @media (max-width: 879px) {
-    .home-hero { grid-template-columns: 1fr; gap: 4px; }
-    .view.home h1 { font-size: clamp(1.15rem, 5.4vw, 1.8rem); }
-    .view .home-hero p { padding: 0; border: 0; font-size: .95rem; }
-    .home-hero .wide, .promo .wide, .promo-text { display: none; }
-    .showcase { grid-template-columns: minmax(0, 1fr); min-height: 250px; max-height: 420px; }
-    .showcase :global(.only-wide) { display: none; }
-    .showcase :global(.only-narrow) { display: flex; }
+    .home-hero { grid-template-columns: 1fr; gap: var(--s3); }
+    .view.home .home-hero-copy h1 { max-width: 17ch; font-size: clamp(2rem, 8vw, 2.65rem); }
+    .view.home .home-hero-copy > p:not(.commerce-kicker) { margin-top: var(--s2); font-size: .98rem; }
+    .commerce-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+    .commerce-actions .btn { min-width: 0; padding-inline: 10px; text-align: center; }
+    .home-hero-visual { grid-template-columns: 1fr; }
+    .home-hero-feature { aspect-ratio: 1.65; }
+    .home-hero-examples { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+    .home-hero-example { aspect-ratio: 1.2; }
+    .home-offers { grid-template-columns: 1fr; gap: 6px; }
+    .home-offer { min-height: 68px; padding: 9px 11px; }
+    .home-offer-copy { gap: 1px; }
+    .home-tools { grid-template-columns: 1fr; gap: var(--s3); }
+    .home-tools ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-tools li a { min-height: 56px; }
+    .promo .wide, .promo-text { display: none; }
     .services { grid-template-columns: 1fr; gap: 4px; }
     .services-button { height: 22px; padding: 0 8px; gap: 6px; border-left-width: 3px; border-radius: 7px; }
     .services-button-copy { flex-direction: row; align-items: baseline; gap: 7px; white-space: nowrap; }
@@ -177,277 +241,8 @@ for (let p = 0, t = 0; p < 6 || t < toolSlides.length; ) {
     .kicker { text-transform: none; letter-spacing: 0; font-size: .85rem; color: var(--on-inverse); }
     .promo-cta { width: 44px; height: 44px; padding: 0; }
   }
-</style>
 
-<script>
-  const showcase = document.querySelector<HTMLElement>('.showcase');
-  const desktop = window.matchMedia('(min-width: 880px)');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const idleInterval = 20_000;
-
-  if (showcase) {
-    type TrackSnapshot = { track: HTMLElement; left: number; scrollBehavior: string; scrollSnapType: string; onScroll: () => void };
-    type FlipRun = { cancelled: boolean; cleaned: boolean; stage?: HTMLElement; hiddenPage?: HTMLElement; oldVisibility?: string; carousels?: HTMLElement[]; trackPositions?: TrackSnapshot[]; animations: Animation[] };
-    let timer: number | undefined;
-    let interactionTimer: number | undefined;
-    let dueAt = 0;
-    let remaining = idleInterval;
-    let interactionUntil = 0;
-    let activeRun: FlipRun | undefined;
-
-    const wideCarousels = () => Array.from(showcase!.querySelectorAll<HTMLElement>(':scope > .car.only-wide'));
-    const hasPointerOrFocus = () => wideCarousels().some((carousel) => carousel.matches(':hover') || carousel.contains(document.activeElement));
-    const canAnimate = () => desktop.matches && !reducedMotion.matches && !document.hidden;
-
-    function stopTimer(preserveTime = true) {
-      if (timer === undefined) return;
-      if (preserveTime) remaining = Math.max(0, dueAt - Date.now());
-      window.clearTimeout(timer);
-      timer = undefined;
-    }
-
-    function schedule(delay = remaining) {
-      stopTimer(false);
-      if (!canAnimate() || activeRun) return;
-      remaining = Math.max(0, delay);
-      dueAt = Date.now() + remaining;
-      timer = window.setTimeout(() => {
-        timer = undefined;
-        remaining = 0;
-        void flipPage();
-      }, remaining);
-    }
-
-    function resumeTimer() {
-      if (!canAnimate() || activeRun || hasPointerOrFocus()) return;
-      const interactionDelay = Math.max(0, interactionUntil - Date.now());
-      const delay = Math.max(remaining > 0 ? remaining : idleInterval, interactionDelay);
-      schedule(delay);
-    }
-
-    function makeInertClone(source: HTMLElement, className: string) {
-      const clone = source.cloneNode(true) as HTMLElement;
-      clone.classList.add(className);
-      clone.setAttribute('aria-hidden', 'true');
-      clone.removeAttribute('id');
-      clone.removeAttribute('data-carousel');
-      clone.inert = true;
-      const originals = [source, ...source.querySelectorAll<HTMLElement>('*')];
-      const copies = [clone, ...clone.querySelectorAll<HTMLElement>('*')];
-      copies.forEach((copy, index) => {
-        copy.removeAttribute('id');
-        copy.removeAttribute('autofocus');
-        if (copy.matches('a, button, input, select, textarea, [tabindex]')) copy.setAttribute('tabindex', '-1');
-        const original = originals[index];
-        if (original) {
-          copy.scrollLeft = original.scrollLeft;
-          copy.scrollTop = original.scrollTop;
-        }
-        if (copy instanceof HTMLImageElement) copy.loading = 'eager';
-      });
-      return clone;
-    }
-
-    function positionClone(element: HTMLElement, source: HTMLElement, parent: HTMLElement) {
-      const sourceBox = source.getBoundingClientRect();
-      const parentBox = parent.getBoundingClientRect();
-      element.style.left = `${sourceBox.left - parentBox.left}px`;
-      element.style.top = `${sourceBox.top - parentBox.top}px`;
-      element.style.width = `${sourceBox.width}px`;
-      element.style.height = `${sourceBox.height}px`;
-    }
-
-    async function flipPage() {
-      if (!canAnimate() || activeRun) return;
-      if (hasPointerOrFocus()) {
-        remaining = idleInterval;
-        return;
-      }
-      const [left, right] = wideCarousels();
-      if (!left || !right) return;
-
-      const run: FlipRun = { cancelled: false, cleaned: false, animations: [] };
-      activeRun = run;
-      run.carousels = [left, right];
-      run.trackPositions = run.carousels.flatMap((carousel) => {
-        const track = carousel.querySelector<HTMLElement>('[data-track]');
-        if (!track) return [];
-        const snapshot: TrackSnapshot = { track, left: track.scrollLeft, scrollBehavior: track.style.scrollBehavior, scrollSnapType: track.style.scrollSnapType, onScroll: () => undefined };
-        snapshot.onScroll = () => {
-          if (activeRun !== run || Math.abs(track.scrollLeft - snapshot.left) <= 1) return;
-          track.scrollTo({ left: snapshot.left, behavior: 'instant' });
-        };
-        track.style.scrollBehavior = 'auto';
-        track.style.scrollSnapType = 'none';
-        track.addEventListener('scroll', snapshot.onScroll, { passive: true });
-        track.scrollTo({ left: snapshot.left, behavior: 'instant' });
-        return [snapshot];
-      });
-      run.carousels.forEach((carousel) => carousel.dispatchEvent(new CustomEvent('carousel:interaction-start')));
-      const stage = document.createElement('div');
-      stage.className = 'page-flip-stage';
-      stage.setAttribute('aria-hidden', 'true');
-      stage.inert = true;
-
-      try {
-        const under = makeInertClone(left, 'page-flip-under');
-        const sheet = document.createElement('div');
-        sheet.className = 'page-flip-sheet';
-        const front = document.createElement('div');
-        front.className = 'page-flip-face page-flip-face-front';
-        front.append(makeInertClone(right, 'page-flip-replica'));
-        const back = document.createElement('div');
-        back.className = 'page-flip-face page-flip-face-back';
-        back.append(makeInertClone(right, 'page-flip-replica'));
-        const frontShade = document.createElement('span');
-        frontShade.className = 'page-flip-shade';
-        frontShade.setAttribute('aria-hidden', 'true');
-        const backShade = document.createElement('span');
-        backShade.className = 'page-flip-shade';
-        backShade.setAttribute('aria-hidden', 'true');
-        front.append(frontShade);
-        back.append(backShade);
-        sheet.append(front, back);
-        stage.append(under, sheet);
-
-        const images = [...stage.querySelectorAll<HTMLImageElement>('img')];
-        await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
-        if (run.cancelled || activeRun !== run || !canAnimate()) return;
-
-        positionClone(under, right, showcase!);
-        positionClone(sheet, right, showcase!);
-        const gridGap = parseFloat(getComputedStyle(showcase!).columnGap) || 0;
-        sheet.style.transformOrigin = `${-gridGap / 2}px 50%`;
-        run.stage = stage;
-        run.hiddenPage = right;
-        run.oldVisibility = right.style.visibility;
-        right.style.visibility = 'hidden';
-        showcase!.append(stage);
-
-        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        if (run.cancelled || activeRun !== run || !canAnimate()) return;
-
-        const keyframes: Keyframe[] = [
-          { offset: 0, transform: 'rotateY(0deg) rotateZ(0deg) translateZ(0)', filter: 'drop-shadow(0 0 0 rgba(16,24,32,0))' },
-          { offset: .12, transform: 'rotateY(-12deg) rotateZ(.25deg) translateZ(12px)', filter: 'drop-shadow(-3px 4px 6px rgba(16,24,32,.14))' },
-          { offset: .38, transform: 'rotateY(-62deg) rotateZ(.65deg) translateZ(26px) scaleX(.985)', filter: 'drop-shadow(-10px 10px 13px rgba(16,24,32,.28))' },
-          { offset: .53, transform: 'rotateY(-108deg) rotateZ(.35deg) translateZ(25px) scaleX(.985)', filter: 'drop-shadow(-12px 12px 15px rgba(16,24,32,.3))' },
-          { offset: .82, transform: 'rotateY(-164deg) rotateZ(-.12deg) translateZ(10px)', filter: 'drop-shadow(-5px 6px 9px rgba(16,24,32,.18))' },
-          { offset: 1, transform: 'rotateY(-180deg) rotateZ(0deg) translateZ(0)', filter: 'drop-shadow(0 0 0 rgba(16,24,32,0))' },
-        ];
-        run.animations.push(sheet.animate(keyframes, { duration: 1900, easing: 'cubic-bezier(.62,.02,.36,.98)', fill: 'forwards' }));
-        run.animations.push(front.animate([
-          { offset: 0, opacity: 1 }, { offset: .49, opacity: 1 }, { offset: .501, opacity: 0 }, { offset: 1, opacity: 0 },
-        ], { duration: 1900, easing: 'linear', fill: 'forwards' }));
-        run.animations.push(back.animate([
-          { offset: 0, opacity: 0 }, { offset: .499, opacity: 0 }, { offset: .51, opacity: 1 }, { offset: 1, opacity: 1 },
-        ], { duration: 1900, easing: 'linear', fill: 'forwards' }));
-        const shadeFrames: Keyframe[] = [
-          { offset: 0, opacity: 0 }, { offset: .38, opacity: .62 }, { offset: .62, opacity: .48 }, { offset: 1, opacity: 0 },
-        ];
-        run.animations.push(frontShade.animate(shadeFrames, { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }));
-        run.animations.push(backShade.animate(shadeFrames, { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }));
-        const finished = await Promise.all(run.animations.map((animation) => animation.finished.then(() => true, () => false)));
-        if (finished.every(Boolean) && !run.cancelled && activeRun === run) {
-          run.trackPositions?.forEach(({ track, left: scrollLeft }) => {
-            if (Math.abs(track.scrollLeft - scrollLeft) > 1) track.scrollTo({ left: scrollLeft, behavior: 'instant' });
-          });
-          showcase!.insertBefore(right, left);
-        }
-      } finally {
-        cleanupRun(run);
-        if (activeRun === run) {
-          activeRun = undefined;
-          remaining = idleInterval;
-          resumeTimer();
-        }
-      }
-    }
-
-    function cleanupRun(run: FlipRun) {
-      if (run.cleaned) return;
-      run.cleaned = true;
-      run.trackPositions?.forEach(({ track, left, scrollBehavior, scrollSnapType, onScroll }) => {
-        track.scrollTo({ left, behavior: 'instant' });
-        track.removeEventListener('scroll', onScroll);
-        track.style.scrollBehavior = scrollBehavior;
-        track.style.scrollSnapType = scrollSnapType;
-      });
-      run.stage?.remove();
-      if (run.hiddenPage) run.hiddenPage.style.visibility = run.oldVisibility ?? '';
-      run.carousels?.forEach((carousel) => carousel.dispatchEvent(new CustomEvent('carousel:interaction-end')));
-    }
-
-    function cancelFlip() {
-      if (!activeRun) return;
-      const run = activeRun;
-      run.cancelled = true;
-      run.animations.forEach((animation) => animation.cancel());
-      if (run.animations.length === 0) {
-        cleanupRun(run);
-        if (activeRun === run) activeRun = undefined;
-        remaining = idleInterval;
-        resumeTimer();
-      }
-    }
-
-    function markInteraction() {
-      interactionUntil = Math.max(interactionUntil, Date.now() + 900);
-      stopTimer();
-      if (activeRun) cancelFlip();
-      if (interactionTimer !== undefined) window.clearTimeout(interactionTimer);
-      interactionTimer = window.setTimeout(() => {
-        interactionTimer = undefined;
-        resumeTimer();
-      }, 950);
-    }
-
-    function pointerEnter() {
-      stopTimer();
-      if (activeRun) cancelFlip();
-    }
-
-    function leaveInteraction() {
-      if (hasPointerOrFocus()) return;
-      resumeTimer();
-    }
-
-    for (const carousel of wideCarousels()) {
-      carousel.addEventListener('pointerenter', pointerEnter);
-      carousel.addEventListener('pointerleave', leaveInteraction);
-      carousel.addEventListener('focusin', pointerEnter);
-      carousel.addEventListener('focusout', leaveInteraction);
-      carousel.addEventListener('pointerdown', markInteraction, { passive: true });
-      carousel.addEventListener('click', markInteraction);
-      carousel.addEventListener('keydown', markInteraction);
-      carousel.addEventListener('wheel', markInteraction, { passive: true });
-      const track = carousel.querySelector<HTMLElement>('[data-track]');
-      track?.addEventListener('scroll', () => {
-        if (activeRun) {
-          const snapshot = activeRun.trackPositions?.find((item) => item.track === track);
-          if (snapshot && Math.abs(track.scrollLeft - snapshot.left) > 1) track.scrollTo({ left: snapshot.left, behavior: 'instant' });
-          return;
-        }
-        markInteraction();
-      }, { passive: true });
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopTimer();
-      else resumeTimer();
-    });
-    desktop.addEventListener('change', () => {
-      if (!desktop.matches) {
-        stopTimer();
-        cancelFlip();
-      } else resumeTimer();
-    });
-    reducedMotion.addEventListener('change', () => {
-      if (reducedMotion.matches) {
-        stopTimer();
-        cancelFlip();
-      } else resumeTimer();
-    });
-    if (canAnimate()) schedule(idleInterval);
+  @media (min-width: 620px) and (max-width: 879px) {
+    .home-tools { grid-template-columns: 1fr; gap: var(--s3); }
   }
-</script>
+</style>
