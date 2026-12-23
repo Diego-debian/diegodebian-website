@@ -1,13 +1,13 @@
 {
   "aplicacion": "DD Body Studio",
   "archivos": 49,
-  "bytes": 3876985,
+  "bytes": 3877202,
   "nota": "Sitio estático: sin servidor, cuentas ni base de datos. Servir con MIME application/wasm para .wasm.",
   "files": [
     {
       "path": "index.html",
-      "bytes": 300807,
-      "sha256": "3eb7f54dbfa358f5c353e343ec5a0ebdd3a0fb749e9f0b42ca081acba7bf12e1"
+      "bytes": 300796,
+      "sha256": "c63e8e9e64c93a43eae6eab5384f07333d9701ec515252b8e29c91a3e665b3b3"
     },
     {
       "path": "engine/build-codec.js",
@@ -131,8 +131,8 @@
     },
     {
       "path": "engine/slider-controls.js",
-      "bytes": 15486,
-      "sha256": "ac5204c4b80f5f759d6fdf27d819695fc6f2b946510154801a372f68107faff0"
+      "bytes": 15714,
+      "sha256": "79d21e02ad10ce1d13ef3395568a085d0bbf3d3e4afd52fb6974aca8a6105f02"
     },
     {
       "path": "engine/text-labels.js",
