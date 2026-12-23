@@ -130,8 +130,8 @@
     };
     // Valores a medio escribir ("", "-", fuera de rango) no tocan la geometría.
     const isIncomplete = (list, control) =>
-      list.some(i => (i.type === 'number' || i.type === 'range') && (i.value === '' || !Number.isFinite(Number(i.value)))) ||
-      ((control.type === 'number' || control.type === 'range') && (control.validity.rangeUnderflow || control.validity.rangeOverflow));
+      list.some(i => i.type === 'number' && (i.value === '' || !Number.isFinite(Number(i.value)))) ||
+      (control.type === 'number' && (control.validity.rangeUnderflow || control.validity.rangeOverflow));
     const setField = (id, value) => {
       const el = document.getElementById(id);
       if (el && el !== document.activeElement) el.value = value;
@@ -563,7 +563,7 @@
           for (const id of ['md-type', 'md-target', 'md-surface', 'md-u', 'md-v', 'md-rot', 'md-h', 'md-dia', 'md-cov', 'md-rclear', 'md-lock']) {
             const control = document.getElementById(id);
             control?.addEventListener('change', syncDraft);
-            if (control?.type === 'number' || control?.type === 'range') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) syncDraft(); });
+            if (control?.type === 'number') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) syncDraft(); });
           }
           document.getElementById('md-confirm').addEventListener('click', () => {
             const committed = structuredClone(mountDraft);
@@ -614,12 +614,12 @@
         document.getElementById('r01-keyring-add').addEventListener('click', () => {
           const a = root.KeyringAnchors.create(), p = parts.find(x => x.id === a.target); if (enc.enclosureType !== 'circular_threaded') a.uMm = Number(((env?.outerH || env?.totalOuterH || 60) / 4).toFixed(2)); p?.geometry.computeBoundingBox();
           if (p?.geometry.boundingBox) a.zMm = Number(((p.geometry.boundingBox.min.z + p.geometry.boundingBox.max.z) / 2).toFixed(2));
-          selectedKeyringId = a.id; selectedEntity = {kind:'keyring',id:a.id}; applyStateChange(n => { n.keyringAnchors = n.keyringAnchors || []; const count=n.keyringAnchors.length; if(enc.enclosureType==='circular_threaded'){const r=Math.max(1,(env?.outerDiaMm||40)/2);a.angleDeg+=count*((a.thicknessMm+2.5)/r*180/Math.PI);}else a.uMm+=count*(a.thicknessMm+1); n.keyringAnchors.push(a); });
+          selectedKeyringId = a.id; selectedEntity = {kind:'keyring',id:a.id}; applyStateChange(n => { n.keyringAnchors = n.keyringAnchors || []; const count=n.keyringAnchors.length; if(enc.enclosureType==='circular_threaded'){const r=Math.max(1,(env?.outerDiaMm||40)/2);a.angleDeg+=count*((a.thicknessMm+1)/r*180/Math.PI);}else a.uMm+=count*(a.thicknessMm+1); n.keyringAnchors.push(a); });
         });
         body.querySelectorAll('[data-kr-select]').forEach(b => b.addEventListener('click', () => { selectedKeyringId=b.dataset.krSelect; renderLeftBody(); }));
-        body.querySelectorAll('[data-kr-copy]').forEach(b => b.addEventListener('click', () => { const source=anchors.find(a=>a.id===b.dataset.krCopy);if(!source)return;const copy={...structuredClone(source),...root.KeyringAnchors.create(),name:source.name+' copia',target:source.target,surface:source.surface,angleDeg:source.angleDeg+(enc.enclosureType==='circular_threaded'?((source.thicknessMm+2.5)/Math.max(1,(env?.outerDiaMm||40)/2)*180/Math.PI):0),uMm:source.uMm+(enc.enclosureType==='circular_threaded'?0:source.thicknessMm+1),zMm:source.zMm,rotationDeg:source.rotationDeg,lengthMm:source.lengthMm,widthMm:source.widthMm,holeDiaMm:source.holeDiaMm,thicknessMm:source.thicknessMm,reinforcementMm:source.reinforcementMm,color:source.color,enabled:source.enabled};selectedKeyringId=copy.id;applyStateChange(n=>n.keyringAnchors.push(copy));}));
+        body.querySelectorAll('[data-kr-copy]').forEach(b => b.addEventListener('click', () => { const source=anchors.find(a=>a.id===b.dataset.krCopy);if(!source)return;const copy={...structuredClone(source),...root.KeyringAnchors.create(),name:source.name+' copia',target:source.target,surface:source.surface,angleDeg:source.angleDeg+(enc.enclosureType==='circular_threaded'?((source.thicknessMm+1)/Math.max(1,(env?.outerDiaMm||40)/2)*180/Math.PI):0),uMm:source.uMm+(enc.enclosureType==='circular_threaded'?0:source.thicknessMm+1),zMm:source.zMm,rotationDeg:source.rotationDeg,lengthMm:source.lengthMm,widthMm:source.widthMm,holeDiaMm:source.holeDiaMm,thicknessMm:source.thicknessMm,reinforcementMm:source.reinforcementMm,color:source.color,enabled:source.enabled};selectedKeyringId=copy.id;applyStateChange(n=>n.keyringAnchors.push(copy));}));
         body.querySelectorAll('[data-kr-delete]').forEach(b => b.addEventListener('click', () => {const id=b.dataset.krDelete;if(selectedKeyringId===id)selectedKeyringId=anchors.find(a=>a.id!==id)?.id||null;applyStateChange(n=>{n.keyringAnchors=n.keyringAnchors.filter(a=>a.id!==id)});}));
-        body.querySelectorAll('[data-kr]').forEach(input => input.addEventListener('change', () => {if(input.type==='number'&&(input.value===''||!Number.isFinite(Number(input.value))))return;const k=input.dataset.kr,v=input.type==='checkbox'?input.checked:(input.type==='number'||input.type==='range')?Number(input.value):input.value;applyStateChange(n=>{const a=n.keyringAnchors.find(x=>x.id===selectedKeyringId);if(a)a[k]=v;});}));
+        body.querySelectorAll('[data-kr]').forEach(input => input.addEventListener('change', () => {if(input.type==='number'&&(input.value===''||!Number.isFinite(Number(input.value))))return;const k=input.dataset.kr,v=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):input.value;applyStateChange(n=>{const a=n.keyringAnchors.find(x=>x.id===selectedKeyringId);if(a)a[k]=v;});}));
       } else if (activeWorkspace === 'holes') {
         const holes = st.holes || [];
         body.innerHTML = `
@@ -973,7 +973,7 @@
       for (const id of ['hd-target', 'hd-face', 'hd-type', 'hd-u', 'hd-v', 'hd-w', 'hd-h', 'hd-r', 'hd-rot']) {
         const control = document.getElementById(id);
         control.addEventListener('change', readDraft);
-        if (control.type === 'number' || control.type === 'range') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) readDraft(); });
+        if (control.type === 'number') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) readDraft(); });
       }
       document.getElementById('hd-confirm').addEventListener('click', () => {
         readDraft();
@@ -1025,7 +1025,7 @@
         for (const id of ['jd-name', 'jd-x', 'jd-y', 'jd-screw', 'jd-pilot', 'jd-boss', 'jd-depth']) {
           const control = document.getElementById(id);
           control.addEventListener('change', updatePreview);
-          if (control.type === 'number' || control.type === 'range') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) updatePreview(); });
+          if (control.type === 'number') control.addEventListener('input', () => { if (control.value !== '' && Number.isFinite(Number(control.value))) updatePreview(); });
         }
         document.getElementById('jd-confirm').addEventListener('click', () => {
           const draft = { ...jointDraft, name: document.getElementById('jd-name').value, x: Number(document.getElementById('jd-x').value), y: Number(document.getElementById('jd-y').value), screwDia: Number(document.getElementById('jd-screw').value), pilotDia: Number(document.getElementById('jd-pilot').value), bossDia: Number(document.getElementById('jd-boss').value), engagementDepth: Number(document.getElementById('jd-depth').value) };

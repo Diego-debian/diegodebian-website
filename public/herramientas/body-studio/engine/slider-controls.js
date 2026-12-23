@@ -156,16 +156,18 @@
   function build(el, s) {
     const ui = document.createElement('div');
     ui.className = 'dd-slider-ui';
-    ui.innerHTML = '<button type="button" class="dd-sl-btn" data-dir="-1" tabindex="-1" aria-hidden="true">−</button>' +
+    ui.innerHTML = '<button type="button" class="dd-sl-btn" data-dir="-1">−</button>' +
       '<span class="dd-sl-val"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" class="dd-sl-field"><em></em>' +
       (s.signed ? '<button type="button" class="dd-sl-sign" aria-label="Cambiar el signo">±</button>' : '') + '</span>' +
-      '<button type="button" class="dd-sl-btn" data-dir="1" tabindex="-1" aria-hidden="true">＋</button>' +
+      '<button type="button" class="dd-sl-btn" data-dir="1">＋</button>' +
       '<small class="dd-sl-note" role="status" hidden></small>' +
       '<small class="dd-sl-lim"><span class="dd-sl-min"></span><span class="dd-sl-stp"></span><span class="dd-sl-max"></span></small>';
     el.insertAdjacentElement('afterend', ui);
     el.__ddUi = ui;
     const field = ui.querySelector('.dd-sl-field');
     field.setAttribute('aria-label', (s.label || 'Valor') + ': valor exacto en ' + s.unit);
+    ui.querySelector('[data-dir="-1"]').setAttribute('aria-label', 'Disminuir ' + (s.label || 'valor') + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
+    ui.querySelector('[data-dir="1"]').setAttribute('aria-label', 'Aumentar ' + (s.label || 'valor') + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
     ui.querySelector('em').textContent = s.unit;
     // El deslizador solo toca el valor que el usuario mueve y lo ajusta al paso.
     el.addEventListener('input', ev => {

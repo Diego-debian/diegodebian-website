@@ -28,7 +28,7 @@
     button.textContent = gone ? `Piezas (${gone} oculta${gone > 1 ? 's' : ''})` : 'Piezas';
     button.classList.toggle('on', gone > 0);
     const focused = pop.contains(document.activeElement) ? document.activeElement.dataset?.part : null;
-    pop.innerHTML = `<p>¿Qué piezas quiere ver?<small>Solo cambia lo que ve: lo que se imprime no cambia.</small></p>${list.map(p => `<label class="dd-part-row"><input type="checkbox" data-part="${esc(p.id)}"${hidden.has(p.id) ? '' : ' checked'}><span>${esc(p.name)}</span></label>`).join('')}
+    pop.innerHTML = `<button type="button" id="dd-parts-close" aria-label="Cerrar la lista de piezas">✕</button><p>¿Qué piezas quiere ver?<small>Solo cambia lo que ve: lo que se imprime no cambia.</small></p>${list.map(p => `<label class="dd-part-row"><input type="checkbox" data-part="${esc(p.id)}"${hidden.has(p.id) ? '' : ' checked'}><span>${esc(p.name)}</span></label>`).join('')}
       <button type="button" class="dd-btn" id="dd-parts-all"${gone ? '' : ' disabled'}>Mostrar todas</button>`;
     if (focused) pop.querySelector(`[data-part="${CSS.escape(focused)}"]`)?.focus();
   }
@@ -49,12 +49,31 @@
     const pop = document.createElement('div');
     pop.id = 'dd-parts-pop';
     pop.hidden = true;
-    corner.parentElement.appendChild(pop);
-    button.addEventListener('click', () => {
-      pop.hidden = !pop.hidden;
-      button.setAttribute('aria-expanded', String(!pop.hidden));
-      if (!pop.hidden) render();
-    });
+    // El menú vive en <body>, fuera de los contextos de apilamiento del visor y de los paneles: así ningún panel lo tapa ni él tapa nada cuando está cerrado.
+    document.body.appendChild(pop);
+    // En escritorio el menú cuelga del botón; en pantallas pequeñas es una hoja sobre el pie (lo define el CSS).
+    const place = () => {
+      if (window.innerWidth < 900) { pop.style.top = pop.style.right = ''; return; }
+      const r = button.getBoundingClientRect();
+      pop.style.top = Math.round(r.bottom + 8) + 'px';
+      pop.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    };
+    window.addEventListener('resize', () => { if (!pop.hidden) place(); });
+    const setOpen = open => {
+      pop.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) { render(); place(); }
+    };
+    button.addEventListener('click', () => setOpen(pop.hidden));
+    // Política de eventos: el menú abierto se cierra con un toque fuera de él, con Escape, al cambiar de paso y al abrir otro menú.
+    // Cerrado no existe para los eventos (display:none), así que no puede tapar ningún botón.
+    document.addEventListener('pointerdown', event => {
+      if (pop.hidden || pop.contains(event.target) || button.contains(event.target)) return;
+      setOpen(false);
+    }, true);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !pop.hidden) { setOpen(false); button.focus(); } });
+    new MutationObserver(() => { if (!pop.hidden) setOpen(false); }).observe(document.body, { attributes: true, attributeFilter: ['data-dd-screen', 'data-dd-detail', 'data-dd-more', 'data-dd-tech', 'data-dd-editing', 'data-dd-textedit'] });
+    document.addEventListener('toggle', event => { if (event.target.tagName === 'DETAILS' && event.target.open && !pop.hidden) setOpen(false); }, true);
     pop.addEventListener('change', event => {
       const id = event.target.dataset?.part;
       if (!id) return;
@@ -62,10 +81,13 @@
       apply();
       render();
     });
-    pop.addEventListener('click', event => { if (event.target.id === 'dd-parts-all') showAll(); });
+    pop.addEventListener('click', event => {
+      if (event.target.id === 'dd-parts-all') showAll();
+      if (event.target.id === 'dd-parts-close') { setOpen(false); button.focus(); }
+    });
     root.__ddPartsBuilt = () => { render(); };
     render();
   }
 
-  root.__ddViewer = { init, showAll, hiddenIds: () => [...hidden], isHidden };
+  root.__ddViewer = { init, showAll, close: () => { const p = document.getElementById('dd-parts-pop'); if (p && !p.hidden) document.getElementById('dd-parts-toggle').click(); }, hiddenIds: () => [...hidden], isHidden };
 })(window);

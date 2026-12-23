@@ -31,12 +31,12 @@ export const tools: ToolItem[] = [
     shortDescription:
       'Diseña una carcasa electrónica, añade componentes y exporta los archivos para continuar tu proyecto.',
     preview: {
-      src: '/_herramientas/body-studio/assets/brand/diegodebian-claro.png',
+      src: '/herramientas/body-studio/assets/brand/diegodebian-claro.png',
       width: 512,
       height: 512,
       alt: 'Identidad de DD Body Studio',
     },
-    href: '/_herramientas/body-studio/',
+    href: '/herramientas/body-studio/',
     ctaLabel: 'Abrir Body Studio',
   },
   {

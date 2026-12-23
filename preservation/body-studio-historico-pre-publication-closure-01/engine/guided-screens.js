@@ -149,8 +149,6 @@
 
   /* ---------- Dimensiones ---------- */
   const SIZE_FIELDS = [['w', 'Ancho', 1], ['h', 'Alto', 1], ['d', 'Profundidad', 1]];
-  // Límites de los deslizadores (un valor guardado fuera de ellos los amplía, nunca se recorta).
-  const SIZE_BOUNDS = { w: [20, 200], h: [20, 200], d: [20, 200], wall: [1.2, 6] };
 
   function currentSize() {
     const st = state(), env = api().getEnv();
@@ -161,8 +159,8 @@
 
   function sizeScreen() {
     const size = currentSize(), status = api().getBuildStatus();
-    return `<div class="dd-sizes">${SIZE_FIELDS.map(([key, label, delta]) => stepper('size-' + key, label, size[key], delta, SIZE_BOUNDS[key])).join('')}
-        ${stepper('size-wall', 'Espesor de pared', size.wall, 0.2, SIZE_BOUNDS.wall)}</div>
+    return `<div class="dd-sizes">${SIZE_FIELDS.map(([key, label, delta]) => stepper('size-' + key, label, size[key], delta)).join('')}
+        ${stepper('size-wall', 'Espesor de pared', size.wall, 0.2)}</div>
       ${status.failed ? `<div class="dd-alert" role="alert"><p>Con estas medidas la carcasa no se puede construir todavía: ${esc(status.failure?.message || 'pruebe otras medidas.')}</p></div>` : ''}
       ${optionalBlock()}
       <button type="button" class="dd-link" id="dd-tech">Ajustes técnicos ▾</button>`;
@@ -324,10 +322,9 @@
       <button type="button" class="dd-btn dash" id="dd-add">＋ Añadir una abertura</button>`;
   }
 
-  function stepper(field, label, value, delta, bounds) {
-    const lim = bounds ? ` min="${bounds[0]}" max="${bounds[1]}" data-dd-soft` : '';
+  function stepper(field, label, value, delta) {
     return `<div class="dd-stepper"><button type="button" data-step="${field}" data-delta="${-delta}" aria-label="Menos ${label}">−</button>
-      <label>${label} (mm)<input type="number" step="${delta}"${lim} data-field="${field}" value="${esc(value)}"></label>
+      <label>${label} (mm)<input type="number" step="${delta}" data-field="${field}" value="${esc(value)}"></label>
       <button type="button" data-step="${field}" data-delta="${delta}" aria-label="Más ${label}">＋</button></div>`;
   }
 
@@ -359,7 +356,7 @@
       <div class="dd-label">3 · ¿Qué forma tiene?</div>
       ${chips('type', h.type, types)}
       <div class="dd-label">4 · ¿De qué tamaño?</div>
-      <div class="${circle ? '' : 'dd-two'}">${stepper('w', circle ? 'Diámetro' : 'Ancho', h.w, 0.5, [1, 60])}${circle ? '' : stepper('h', 'Alto', h.h, 0.5, [1, 60])}</div>
+      <div class="${circle ? '' : 'dd-two'}">${stepper('w', circle ? 'Diámetro' : 'Ancho', h.w, 0.5)}${circle ? '' : stepper('h', 'Alto', h.h, 0.5)}</div>
       <div class="dd-label">Muévala</div>
       <div class="dd-pad">${[['up', '▲', 'arriba'], ['left', '◀', 'a la izquierda'], ['down', '▼', 'abajo'], ['right', '▶', 'a la derecha']].map(([dir, mark, name]) => `<button type="button" data-arrow="${dir}" aria-label="Mover ${name}">${mark}</button>`).join('')}</div>
       <p class="dd-hint">Las flechas van como se ve la cara de frente.</p>
@@ -656,48 +653,12 @@
     document.body.removeAttribute('data-dd-editing');
   }
 
-  /* ---------- Conflicto dimensional: aviso corto y con salida ---------- */
-  // El motor no toca las medidas; aquí se ofrece subirlas al mínimo que él mismo pide, y solo cambian si el usuario lo toca.
-  const DIM_AXES = { Ancho: 'width', Alto: 'height', Profundidad: 'depth' };
-  function dimensionConflicts() {
-    const message = api().getBuildStatus().failure?.message || '';
-    if (!message.startsWith('Conflicto dimensional:')) return [];
-    // El mínimo se redondea hacia arriba a 0,1 mm para que la medida propuesta siempre alcance.
-    return [...message.matchAll(/(Ancho|Alto|Profundidad) ([\d.]+) mm\s+mínimo ([\d.]+) mm/g)]
-      .map(([, name, value, min]) => ({ name, key: DIM_AXES[name], value: Number(value), min: Math.ceil(Number(min) * 10 - 1e-6) / 10 }));
-  }
-
-  function syncConflict() {
-    const banner = $('r01-build-failure');
-    if (!banner) return;
-    const list = dimensionConflicts();
-    let box = banner.querySelector('.dd-conflict');
-    banner.classList.toggle('dd-dim', list.length > 0);
-    if (!list.length) return box?.remove();
-    if (!box) { box = document.createElement('div'); box.className = 'dd-conflict'; banner.appendChild(box); }
-    box.innerHTML = `<p><b>Los componentes no caben.</b> ${list.map(c => `${c.name} ${c.value} mm; hacen falta ${c.min} mm.`).join(' ')}</p>
-      <div><button type="button" data-dim-fix>Ajustar ${list.map(c => `${c.name.toLowerCase()} a ${c.min}`).join(', ')} mm</button><button type="button" data-dim-go>Medidas</button></div>`;
-  }
-
-  function onConflictClick(event) {
-    if (event.target.closest('[data-dim-go]')) return hooks.goToKey('size');
-    if (!event.target.closest('[data-dim-fix]')) return;
-    const list = dimensionConflicts();
-    if (!list.length) return;
-    api().edit(n => { n.enclosure.sizeMode = 'explicit'; for (const c of list) n.enclosure[c.key] = c.min; });
-    hooks.requestFit();
-    render();
-  }
-
   function init(options) {
     hooks = options;
-    document.addEventListener('click', event => { if (event.target.closest('#r01-build-failure')) onConflictClick(event); });
     const screen = $('dd-screen');
     screen.addEventListener('click', onClick);
     screen.addEventListener('change', event => { if (event.target.dataset.threadField) return setThread({ [event.target.dataset.threadField]: event.target.value }); if (event.target.dataset.colorInput) return setColor(event.target.dataset.colorInput, event.target.value); const field = event.target.dataset.field; if (!field) return; if (current === 'size') writeSize(field, event.target.value); else if (field === 'target') choosePiece(event.target.value); else write(field, event.target.value); });
     // El sólido se calcula después: se repinta al terminar, sin pisar un campo que se esté escribiendo.
-    root.addEventListener('body-build-settled', syncConflict);
-    syncConflict();
     root.addEventListener('body-build-settled', () => {
       verifyPending();
       if (!document.activeElement?.matches?.('#dd-screen input,#dd-screen select')) render();

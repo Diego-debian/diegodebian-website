@@ -7,8 +7,6 @@
 
 #dd-guided-header,#dd-guided-footer,#dd-head,#dd-screen,#dd-views,#dd-detail-back,#dd-more-back{display:none}
 
-/* Capas del asistente (de abajo arriba): controles del visor < pie < menú «Piezas» (cuelga de <body>) < cabecera < ayuda < pantalla inicial < confirmaciones. */
-:root{--z-viewer-ui:15;--z-footer:25;--z-menu:28;--z-header:30;--z-help:40;--z-start:2000;--z-confirm:3000}
 body.dd-guided-mode{
   --g:#101820;--i:#F5F4EF;--c:#E90045;--cy:#00C8E0;--v:#A020C0;--mute:#55606b;--line:#dcdad3;--soft:0 6px 20px rgba(16,24,32,.10);
   --bg-app:#F5F4EF;--bg-panel:#F5F4EF;--bg-card:#fff;--border-ui:#dcdad3;--border-strong:#c6c3b9;--text-main:#101820;--text-muted:#55606b;--viewport-bg:#E7E5DC;
@@ -19,7 +17,7 @@ body.dd-guided-mode{
 .dd-guided-mode :focus-visible{outline:3px solid var(--v);outline-offset:2px}
 
 /* ---------- encabezado y progreso ---------- */
-.dd-guided-mode #dd-guided-header{display:block;flex:none;z-index:var(--z-header)}
+.dd-guided-mode #dd-guided-header{display:block;flex:none;z-index:30}
 .dd-bar{display:flex;align-items:center;gap:10px;background:#fff;padding:6px 14px;box-shadow:0 2px 10px rgba(16,24,32,.07)}
 .dd-bar img{width:124px;height:34px;object-fit:cover}
 .dd-bar i{width:1px;height:22px;background:var(--line)}
@@ -28,7 +26,7 @@ body.dd-guided-mode{
 .dd-pill{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:800;display:inline-flex;align-items:center;cursor:pointer;list-style:none}
 .dd-pill::-webkit-details-marker{display:none}
 .dd-help{position:relative}
-.dd-help>div{position:absolute;right:0;top:calc(100% + 6px);width:260px;background:#fff;border-radius:18px;box-shadow:0 16px 40px rgba(16,24,32,.18);padding:10px;display:grid;gap:6px;z-index:var(--z-help)}
+.dd-help>div{position:absolute;right:0;top:calc(100% + 6px);width:260px;background:#fff;border-radius:18px;box-shadow:0 16px 40px rgba(16,24,32,.18);padding:10px;display:grid;gap:6px;z-index:40}
 .dd-help>div label{display:grid;gap:3px;font-weight:800;font-size:.8rem}
 .dd-help>div input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;user-select:text}
 .dd-help>div button{min-height:44px;border:0;border-radius:12px;background:var(--i);font-weight:800}
@@ -57,10 +55,10 @@ body.dd-guided-mode{
 .dd-guided-mode #panel-center .absolute[class*="bottom-2"]{justify-content:center;bottom:64px}
 .dd-guided-mode[data-dd-screen="measure"] #panel-center>div:first-child{display:flex!important}
 .dd-guided-mode #dd-views{display:contents}
-.dd-seg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;background:#fff;border-radius:999px;box-shadow:var(--soft);padding:4px;gap:2px;white-space:nowrap;z-index:var(--z-viewer-ui)}
+.dd-seg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;background:#fff;border-radius:999px;box-shadow:var(--soft);padding:4px;gap:2px;white-space:nowrap;z-index:15}
 .dd-seg button{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:none;font-weight:800;font-size:.82rem}
 .dd-seg button.on{background:var(--g);color:var(--i)}
-.dd-corner{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:var(--z-viewer-ui)}
+.dd-corner{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:15}
 .dd-corner button:disabled{opacity:.45}
 body[data-dd-editing] #dd-corner-undo{display:none}
 .dd-corner button{min-height:40px;padding:0 12px;border:0;border-radius:999px;background:#fff;box-shadow:var(--soft);font-weight:800;font-size:.8rem}
@@ -129,7 +127,7 @@ body[data-dd-editing] #dd-corner-undo{display:none}
 .dd-ok{background:#fff;border:2px solid var(--cy);border-radius:18px;padding:10px 14px;font-weight:800;text-align:center}
 
 /* ---------- pie ---------- */
-.dd-guided-mode #dd-guided-footer{display:flex;align-items:center;gap:6px;flex:none;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:var(--i);border-top:1px solid var(--line);z-index:var(--z-footer)}
+.dd-guided-mode #dd-guided-footer{display:flex;align-items:center;gap:6px;flex:none;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:var(--i);border-top:1px solid var(--line);z-index:25}
 #dd-guided-footer [hidden]{display:none!important}
 #dd-guided-footer .dd-nav,#dd-edit-actions{display:flex;flex:1;align-items:center;gap:6px}
 #dd-guided-footer .dd-btn.primary{margin-left:auto;min-width:46%}
@@ -161,20 +159,6 @@ body:not([data-dd-editing]) #dd-guided-footer #dd-edit-actions,body[data-dd-edit
 .dd-guided-mode #r01-build-failure.hidden{display:none}
 .dd-guided-mode #r01-build-failure strong{color:var(--c)}
 .dd-guided-mode #r01-build-failure button{justify-self:start;min-height:40px;padding:0 14px;border:2px solid var(--v);border-radius:999px;background:#fff;color:var(--v);font-weight:800}
-
-/* Conflicto dimensional: aviso compacto con la salida a la vista (MOBILE-REGRESSION-01). */
-.dd-conflict{display:none}
-.dd-guided-mode #r01-build-failure.dd-dim{max-height:none;overflow:visible;flex:none;padding:6px 10px}
-.dd-guided-mode #r01-build-failure.dd-dim>:not(.dd-conflict){display:none}
-.dd-guided-mode #r01-build-failure.dd-dim .dd-conflict{display:grid;gap:4px}
-.dd-guided-mode #r01-build-failure.dd-dim .dd-conflict>div{display:flex;flex-wrap:wrap;gap:6px}
-.dd-guided-mode #r01-build-failure.dd-dim button{min-height:40px}
-/* Teléfono en horizontal: el aviso va en una sola franja y «Piezas» se abre por encima del encabezado. */
-@media (orientation:landscape) and (max-height:560px) and (max-width:899px){
-  .dd-guided-mode #r01-build-failure.dd-dim{margin-top:4px}
-  .dd-guided-mode #r01-build-failure.dd-dim .dd-conflict{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-  .dd-guided-mode #r01-build-failure.dd-dim .dd-conflict>div{flex-wrap:nowrap}
-}
 
 /* ---------- UX 03: editores simples (componentes, aberturas, soportes y textos) ---------- */
 .dd-guided-mode .dd-hidden,.dd-guided-mode .dd-hide{display:none!important}
@@ -211,7 +195,7 @@ body:not([data-dd-editing]) #dd-guided-footer #dd-edit-actions,body[data-dd-edit
 /* ---------- UX 04: visor, piezas visibles y móvil ---------- */
 .dd-corner{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}
 .dd-corner button.on{background:var(--g);color:var(--i)}
-#dd-parts-pop{position:fixed;right:8px;top:64px;z-index:var(--z-menu);width:300px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 140px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 16px 40px rgba(16,24,32,.22);padding:10px;display:grid;gap:4px}
+#dd-parts-pop{position:absolute;right:8px;top:56px;z-index:16;width:min(300px,calc(100% - 16px));max-height:calc(100% - 120px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 16px 40px rgba(16,24,32,.22);padding:10px;display:grid;gap:4px}
 #dd-parts-pop[hidden]{display:none}
 #dd-parts-pop p{font-weight:900;font-size:.85rem;padding:2px 4px}
 .dd-part-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer}
@@ -232,7 +216,7 @@ body:not([data-dd-editing]) #dd-guided-footer #dd-edit-actions,body[data-dd-edit
 #dd-parts-pop p small{display:block;font-weight:600;opacity:.7;font-size:.75rem}
 
 /* ---------- UX 06: pantalla inicial y colores ---------- */
-#dd-start{position:fixed;inset:0;z-index:var(--z-start);background:var(--i,#F5F4EF);color:var(--g,#101820);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:grid;align-content:start;justify-items:center;gap:14px;font-family:Nunito,"Segoe UI",system-ui,sans-serif}
+#dd-start{position:fixed;inset:0;z-index:2000;background:var(--i,#F5F4EF);color:var(--g,#101820);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:grid;align-content:start;justify-items:center;gap:14px;font-family:Nunito,"Segoe UI",system-ui,sans-serif}
 #dd-start[hidden]{display:none}
 #dd-start h1{font-size:1.7rem;font-weight:900;text-align:center;margin-top:8px}
 .dd-start-lead{color:var(--mute,#55606b);font-weight:700;text-align:center}
@@ -288,7 +272,7 @@ body:not([data-dd-editing]) #dd-guided-footer #dd-edit-actions,body[data-dd-edit
 .dd-tf-ask{flex:1 1 100%;font-weight:800}
 .dd-chip[data-tfchip]{min-height:40px;padding:0 12px}
 
-#dd-confirm{position:fixed;inset:0;z-index:var(--z-confirm);background:rgba(16,24,32,.55);display:grid;place-items:center;padding:16px;font-family:Nunito,"Segoe UI",system-ui,sans-serif}
+#dd-confirm{position:fixed;inset:0;z-index:3000;background:rgba(16,24,32,.55);display:grid;place-items:center;padding:16px;font-family:Nunito,"Segoe UI",system-ui,sans-serif}
 #dd-confirm[hidden]{display:none}
 .dd-confirm-card{background:#fff;color:#101820;border-radius:22px;box-shadow:0 20px 50px rgba(16,24,32,.35);padding:18px;display:grid;gap:10px;width:min(440px,100%);max-height:100%;overflow:auto}
 .dd-confirm-card h2{font-size:1.25rem;font-weight:900}
@@ -425,77 +409,3 @@ body:not([data-dd-editing]) #dd-guided-footer #dd-edit-actions,body[data-dd-edit
 .dd-lib-item{justify-content:flex-start;text-align:left;min-height:48px;font-size:.95rem;padding:8px 16px;border-radius:16px;white-space:normal;line-height:1.25}
 .dd-lib-item:hover{border-color:var(--c)}
 .dd-start-two.one{grid-template-columns:1fr}
-
-/* ---------- BODY-STABILITY-01B: deslizadores en lugar de campos numéricos ---------- */
-input.dd-slider{display:block;width:100%;min-height:44px;margin:2px 0 0;padding:0;background:transparent;accent-color:var(--c,#E90045);touch-action:pan-y;cursor:pointer}
-input.dd-slider:disabled{opacity:.45;cursor:not-allowed}
-.dd-slider-ui{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"minus out plus" "note note note" "lim lim lim";align-items:center;gap:2px 6px;margin:0 0 6px}
-.dd-slider-ui .dd-sl-btn{min-width:44px;min-height:44px;border:1.5px solid var(--line,#dcdad3);border-radius:12px;background:#fff;font:inherit;font-weight:900;font-size:1.2rem;line-height:1;color:inherit;cursor:pointer;touch-action:manipulation}
-.dd-slider-ui .dd-sl-btn:first-child{grid-area:minus}
-.dd-slider-ui .dd-sl-btn:nth-of-type(2){grid-area:plus}
-.dd-slider-ui .dd-sl-btn:disabled{opacity:.4}
-.dd-slider-ui .dd-sl-val{grid-area:out;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;font-weight:900}
-.dd-slider-ui input.dd-sl-field{flex:1 1 auto;width:100%;min-width:56px;max-width:7.5em;min-height:44px;padding:0 4px;border:1.5px solid var(--line,#dcdad3);border-radius:12px;background:#fff;color:#141A21;text-align:center;font-weight:900;font-size:max(16px,1.05rem);font-family:inherit;font-variant-numeric:tabular-nums;user-select:text}
-.dd-slider-ui input.dd-sl-field:focus{outline:3px solid var(--v,#A020C0);outline-offset:1px}
-.dd-slider-ui .dd-sl-val em{flex:none;font-style:normal;font-size:.8rem}
-.dd-slider-ui .dd-sl-sign{flex:none;min-width:40px;min-height:44px;border:1.5px solid var(--line,#dcdad3);border-radius:12px;background:#fff;color:inherit;font:inherit;font-weight:900;font-size:1.1rem}
-.dd-slider-ui .dd-sl-note{grid-column:1/-1;text-align:center;font-size:.75rem;font-weight:800;color:#B00035}
-.dd-slider-ui .dd-sl-note{grid-area:note}
-/* En una columna estrecha el valor ocupa toda la fila y − / + bajan: así la cifra y la unidad no se cortan. */
-.dd-slider-ui{container-type:inline-size}
-@container (max-width:230px){
-  .dd-slider-ui>.dd-sl-val{grid-area:auto;grid-column:1/-1;grid-row:1}
-  .dd-slider-ui>.dd-sl-btn:first-child{grid-area:auto;grid-column:1;grid-row:2}
-  .dd-slider-ui>.dd-sl-btn:nth-of-type(2){grid-area:auto;grid-column:3;grid-row:2}
-  .dd-slider-ui>.dd-sl-note{grid-area:auto;grid-column:1/-1;grid-row:3}
-  .dd-slider-ui>.dd-sl-lim{grid-area:auto;grid-column:1/-1;grid-row:4}
-}
-.dd-slider-ui .dd-sl-lim{grid-area:lim;display:flex;justify-content:space-between;gap:6px;font-size:.7rem;color:var(--mute,#55606b);font-weight:700}
-input.dd-slider:disabled+.dd-slider-ui{opacity:.55;pointer-events:none}
-
-/* El paso de dimensiones/aberturas usa el deslizador dentro de su propia fila con − / +. */
-.dd-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
-.dd-stepper label{justify-items:stretch;text-align:center}
-.dd-stepper input.dd-slider{max-width:none;width:100%}
-.dd-stepper .dd-slider-ui{grid-template-columns:minmax(0,1fr);grid-template-areas:"out" "note" "lim";margin:0}
-.dd-stepper .dd-slider-ui .dd-sl-btn{display:none}
-.dd-fields .dd-slider-ui,.dd-guided-mode .dd-slider-ui{min-width:0}
-
-/* ---------- BODY-STABILITY-01B: distribución móvil ----------
-   Visor persistente de ~60 % del espacio disponible (cabecera y pie quedan fuera) y panel de ajustes con desplazamiento propio.
-   Las proporciones se reparten con fr sobre lo que queda, así siguen válidas con barras del navegador, áreas seguras y teclado. */
-@media (max-width:899px) and (orientation:portrait){
-  .dd-guided-mode #main-workspace,
-  .dd-guided-mode[data-dd-detail] #main-workspace,.dd-guided-mode[data-dd-editing] #main-workspace,.dd-guided-mode[data-dd-textedit] #main-workspace,
-  .dd-guided-mode[data-dd-screen="electronics"][data-dd-objedit] #main-workspace{grid-template-rows:auto minmax(0,3fr) minmax(0,2fr)}
-  .dd-guided-mode[data-dd-compact] #main-workspace{grid-template-rows:auto minmax(0,1fr) minmax(0,3fr)}
-  .dd-guided-mode[data-dd-screen="measure"] #main-workspace{grid-template-rows:auto minmax(0,1fr) 0}
-  .dd-guided-mode #panel-center{overscroll-behavior:contain;touch-action:none}
-}
-/* Teléfono en horizontal: visor a la izquierda y panel a la derecha, ambos con la altura completa. */
-@media (orientation:landscape) and (max-height:560px) and (max-width:899px){
-  .dd-guided-mode #main-workspace,.dd-guided-mode[data-dd-compact] #main-workspace,.dd-guided-mode[data-dd-detail] #main-workspace,.dd-guided-mode[data-dd-editing] #main-workspace,.dd-guided-mode[data-dd-textedit] #main-workspace{
-    grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"visual head" "visual panel";column-gap:10px}
-  .dd-guided-mode[data-dd-screen="measure"] #main-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head" "visual"}
-  #dd-head p,#dd-head .dd-eyebrow{display:none}
-  #dd-head h1{font-size:1rem}
-  .dd-steps button{min-height:28px;font-size:0;gap:0}
-  .dd-steps .now button{font-size:.68rem}
-  .dd-steps s{width:22px;height:22px}
-  .dd-guided-mode #panel-center{touch-action:none}
-}
-
-input.dd-slider{-webkit-appearance:none;appearance:none;height:44px;border:0;outline-offset:0}
-input.dd-slider::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line,#dcdad3)}
-input.dd-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--c,#E90045);border:3px solid #fff;box-shadow:0 2px 8px rgba(16,24,32,.35)}
-input.dd-slider::-moz-range-track{height:8px;border-radius:4px;background:var(--line,#dcdad3)}
-input.dd-slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c,#E90045);border:3px solid #fff;box-shadow:0 2px 8px rgba(16,24,32,.35)}
-input.dd-slider:focus-visible{outline:3px solid var(--v,#A020C0);outline-offset:2px;border-radius:8px}
-
-/* MOBILE-REGRESSION-01: la hoja «Piezas» siempre se puede cerrar desde dentro, aunque tape su botón. */
-#dd-parts-close{position:sticky;top:0;justify-self:end;width:40px;height:40px;margin-bottom:-40px;z-index:1;border:0;border-radius:999px;background:var(--i,#F5F4EF);font-weight:900;cursor:pointer}
-#dd-parts-pop p{padding-right:44px}
-/* Teléfono en horizontal: se abre por encima del encabezado y no crece más que la pantalla. */
-@media (orientation:landscape) and (max-height:560px) and (max-width:899px){
-  #dd-parts-pop{z-index:var(--z-help);max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))}
-}

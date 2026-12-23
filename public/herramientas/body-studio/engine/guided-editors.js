@@ -396,7 +396,10 @@
   }
 
   /* ---------- Soportes: retenedores del anillo LED ---------- */
-  // Reutiliza la definición existente (ScrewlessMounts.quycaLedRetainers): mismas cotas, ids y anclaje al anillo.
+  // Reutiliza la definición existente (ScrewlessMounts.quycaLedRetainers): mismos ids, ángulos, Ø45, holgura de 0,4 mm, altura y anclaje al anillo.
+  // Único cambio (BODY-FIX-LED-01): los arcos se centran en el anillo (u = v = 0). Las cotas u/v de la definición histórica (de 0,5 a 4 mm)
+  // se midieron desde otro origen y, tomadas desde el centro del anillo, separaban cada retenedor de 3,3 a 4,4 mm en lugar de los 0,4 mm de diseño.
+  const ledRetainers = () => root.ScrewlessMounts.quycaLedRetainers().map(m => ({ ...m, u: 0, v: 0 }));
   // Un retenedor es «del anillo LED» si lleva el id de la plantilla o es uno de los cuatro históricos (mismo nombre, curvo, Ø45): los proyectos guardados antes tienen otros ids.
   const LED_NAMES = ['Retenedor curvo d', 'Retenedor curvo S', 'Retenedor curvo I', 'Retenedor curvo I (copia)'];
   const isLedRetainer = m => String(m.id).startsWith('quyca_ret_') || (m.type === 'curved_retainer' && Number(m.diameter) === 45 && LED_NAMES.includes(m.name));
@@ -412,7 +415,7 @@
     root.App.__body01.edit(n => {
       const mounts = n.screwlessMounts || [];
       const names = new Set(mounts.filter(isLedRetainer).map(m => m.name));
-      n.screwlessMounts = [...mounts, ...root.ScrewlessMounts.quycaLedRetainers().filter(m => !names.has(m.name))];
+      n.screwlessMounts = [...mounts, ...ledRetainers().filter(m => !names.has(m.name))];
     });
     root.App.toast('Se añadieron los 4 retenedores del anillo LED.', 'ok');
   }

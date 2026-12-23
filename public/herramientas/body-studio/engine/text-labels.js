@@ -598,7 +598,7 @@ const DEFAULTS = { anchor: 'center', face: 'front', layout: 'straight', text: 'T
       api.edit(n => {
         const it = list(n).find(i => i.id === selectedId);
         if (it) {
-          it[key] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Number(t.value) : t.value;
+          it[key] = t.type === 'checkbox' ? t.checked : (t.type === 'number' || t.type === 'range') ? Number(t.value) : t.value;
           if (key === 'auto') it.autoConfirmed = true;
         }
       });
@@ -606,8 +606,8 @@ const DEFAULTS = { anchor: 'center', face: 'front', layout: 'straight', text: 'T
     card.oninput = e => {
       const t=e.target,key=t.dataset.label;
       if(!key||!['text','number'].includes(t.type))return;
-      const value=t.type==='number'?Number(t.value):t.value;
-      if(t.type==='number'&&!Number.isFinite(value))return;
+      const value=(t.type==='number'||t.type==='range')?Number(t.value):t.value;
+      if((t.type==='number'||t.type==='range')&&!Number.isFinite(value))return;
       api.previewLabel?.(selectedId,key,value);
     };
   }

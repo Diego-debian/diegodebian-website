@@ -27,7 +27,7 @@
   const y2=up.clone().multiplyScalar(Math.cos(rad)).addScaledVector(n,-Math.sin(rad));
   g.translate(0,0,-depth/2);g.applyMatrix4(new THREE.Matrix4().makeBasis(x2,y2,z).setPosition(origin));g.computeVertexNormals();g.computeBoundingBox();return g;
  }
- function surface(THREE,part,env,a,state){
+ function surface(THREE,part,env,a,state,dz=0){
   const g=part.geometry;g.computeBoundingBox();const b=g.boundingBox,c=new THREE.Vector3();b.getCenter(c);let n,o;
   if(state.enclosure?.enclosureType==='circular_threaded'){
    const t=a.angleDeg*Math.PI/180;n=new THREE.Vector3(Math.cos(t),Math.sin(t),0);const r=Number(env.outerDiaMm||Math.max(b.max.x-b.min.x,b.max.y-b.min.y))/2;
@@ -35,7 +35,7 @@
    // position into the safe axial span of the selected circular target.
    const halfSpan=Math.max(0,(b.max.z-b.min.z)/2-(a.widthMm/2+a.reinforcementMm));
    const referenceHalf=Math.max(1,Number(env.totalOuterD||0)/2);
-   const axial=halfSpan*clamp(a.zMm/referenceHalf,-1,1);
+   const axial=clamp(halfSpan*clamp(a.zMm/referenceHalf,-1,1)+dz,-halfSpan,halfSpan);
    o=new THREE.Vector3((env.centerX??c.x)+n.x*(r+12),(env.centerY??c.y)+n.y*(r+12),c.z+axial);
   }else{
    const q={'+x':[new THREE.Vector3(1,0,0),new THREE.Vector3(b.max.x+12,(env.centerY||0)+a.uMm,a.zMm)],'-x':[new THREE.Vector3(-1,0,0),new THREE.Vector3(b.min.x-12,(env.centerY||0)+a.uMm,a.zMm)],'+y':[new THREE.Vector3(0,1,0),new THREE.Vector3((env.centerX||0)+a.uMm,b.max.y+12,a.zMm)],'-y':[new THREE.Vector3(0,-1,0),new THREE.Vector3((env.centerX||0)+a.uMm,b.min.y-12,a.zMm)]};[n,o]=q[a.surface];
@@ -88,14 +88,15 @@
   root.__keyringReports=[];const rows=ensure(state).filter(a=>a.enabled),nozzle=Number(state.dfm?.nozzle||.4),embed=Math.max(1.2,nozzle*2.5);
   // Volumen físico que sobresale de cada argolla ya colocada: es lo que puede chocar, no su color.
   const placed=[];
-  for(const a of rows){
+  const isCirc=state.enclosure?.enclosureType==='circular_threaded',paramError=/espesor|agujero deja|no está disponible|orientar/;
+  const place=(a,dz)=>{
    const target=parts.find(p=>p.id===a.target);if(!target)throw new Error(`Argolla ${a.name}: ${a.target} no está disponible en esta carcasa.`);
    if(a.thicknessMm<nozzle*2)throw new Error(`Argolla ${a.name}: el espesor debe cubrir al menos dos perímetros.`);
    if(a.holeDiaMm>=a.widthMm-2*nozzle)throw new Error(`Argolla ${a.name}: el agujero deja menos de dos perímetros de pared.`);
    const circular=state.enclosure?.enclosureType==='circular_threaded';
    // Apoyo y contacto contra la tapa sin argollas: otra argolla no es superficie de anclaje.
    const bare=target.splitGeometry||target.geometry;
-   const hit=surface(THREE,{...target,geometry:bare},env,a,state),{point,normal}=hit,shape=makeShape(THREE,a,embed);
+   const hit=surface(THREE,{...target,geometry:bare},env,a,state,dz),{point,normal}=hit,shape=makeShape(THREE,a,embed);
    if(!bare.boundingBox)bare.computeBoundingBox();const bb=bare.boundingBox;
    // On a circular shell the target's measured axial bounds already encode
    // the threaded split; keep the full support envelope inside those bounds.
@@ -137,8 +138,24 @@
    target.geometry=joinedGeometry;
    placed.push({name:`Argolla ${a.name}`,solid:protrusion});
    parts.push({id:`keyring_${a.id}`,name:`Color argolla · ${a.name}`,purpose:'Inserto multicolor ANCLAJE-01, alojado en la argolla integrada',geometry:colored,color:a.color,opacity:1,ink:true,overlay:true,host:a.target,explodeDir:new THREE.Vector3()});
-   root.__keyringReports.push({id:a.id,name:a.name,nearThread,target:a.target,contactVolMm3:contactVol,connectedBodies:countBodies(joined),connectedBodiesBeforeInset:joinedBodiesBeforeInset,insetOverlapMm3:overlap,position:point.toArray(),normal:normal.toArray(),exactZeroAreaTrianglesRemoved:zeroAreaCleanup.removed});
+   root.__keyringReports.push({id:a.id,name:a.name,slidMm:Number(dz.toFixed(2)),nearThread,target:a.target,contactVolMm3:contactVol,connectedBodies:countBodies(joined),connectedBodiesBeforeInset:joinedBodiesBeforeInset,insetOverlapMm3:overlap,position:point.toArray(),normal:normal.toArray(),exactZeroAreaTrianglesRemoved:zeroAreaCleanup.removed});
    outer.dispose();
+  };
+  // BODY-STABILITY-01A: en una carcasa circular, `zMm` es una posición relativa a la profundidad total y la pieza elegida puede no tener sitio en ese punto
+  // (rosca, pieza vecina). Si la posición pedida choca, la argolla se desliza por su misma pieza al punto válido más cercano; si ninguno cabe, se conserva el error original.
+  for(const a of rows){
+   try{place(a,0);}
+   catch(err){
+    if(!isCirc||paramError.test(err.message))throw err;
+    const t=parts.find(p=>p.id===a.target),bare=t&&(t.splitGeometry||t.geometry);if(!bare)throw err;
+    bare.computeBoundingBox();const bb=bare.boundingBox,half=Math.max(0,(bb.max.z-bb.min.z)/2-(a.widthMm/2+a.reinforcementMm));
+    const axial0=half*clamp(a.zMm/Math.max(1,Number(env.totalOuterD||0)/2),-1,1),goals=new Set([half,-half]);
+    for(let d=-Math.floor(half);d<=half;d++)goals.add(d);
+    const order=[...goals].filter(g=>Math.abs(g-axial0)>1e-6).sort((p,q)=>Math.abs(p-axial0)-Math.abs(q-axial0)||p-q);
+    let placedOk=false;
+    for(const g of order){try{place(a,g-axial0);placedOk=true;break;}catch(e2){if(paramError.test(e2.message))throw e2;}}
+    if(!placedOk)throw err;
+   }
   }
   return parts;
  }

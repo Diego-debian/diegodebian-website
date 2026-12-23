@@ -1,13 +1,14 @@
 {
   "aplicacion": "DD Body Studio",
-  "archivos": 49,
-  "bytes": 3876985,
+  "origen": "experiments/BODY-CLOSURE-01",
+  "archivos": 48,
+  "bytes": 3845628,
   "nota": "Sitio estático: sin servidor, cuentas ni base de datos. Servir con MIME application/wasm para .wasm.",
   "files": [
     {
       "path": "index.html",
-      "bytes": 300807,
-      "sha256": "3eb7f54dbfa358f5c353e343ec5a0ebdd3a0fb749e9f0b42ca081acba7bf12e1"
+      "bytes": 299368,
+      "sha256": "9744ecb98c572d6feeba297d33ab4961e894b14e3082c6c4137145307349682a"
     },
     {
       "path": "engine/build-codec.js",
@@ -56,8 +57,8 @@
     },
     {
       "path": "engine/guided-editors.js",
-      "bytes": 42779,
-      "sha256": "248cf1b77a410566e95ca7ac9a56af4df479996c1bc48a001e8673f8cbbf81b2"
+      "bytes": 42371,
+      "sha256": "247c8256126124c493b56751c3e09dc5fb8cb8f34c9b194f241904a3e32e8d96"
     },
     {
       "path": "engine/guided-projects.js",
@@ -66,8 +67,8 @@
     },
     {
       "path": "engine/guided-screens.js",
-      "bytes": 47861,
-      "sha256": "7b9cef0a3434abc6ca357c65d57c1c55db62e1764c6597119aaac74755c55021"
+      "bytes": 45399,
+      "sha256": "be22c6b9f54d99722b693f08a61854a89be34895576560fea2b68152a0ff28c9"
     },
     {
       "path": "engine/guided-start.js",
@@ -76,18 +77,18 @@
     },
     {
       "path": "engine/guided-theme.css",
-      "bytes": 42358,
-      "sha256": "2fb6805a5be6d3c4e9eab72768f4678a284597c8357b9ae0521009d08338a862"
+      "bytes": 34368,
+      "sha256": "862788c457cad297b1363dbe00dfbd36c3c87a7882e709976c14013e389ec83f"
     },
     {
       "path": "engine/guided-viewer.js",
-      "bytes": 5290,
-      "sha256": "d6277aadf278e011dbfc649d49a8c68c982d5bcf579893931cfc9dbee8dfa2a0"
+      "bytes": 3315,
+      "sha256": "cf80ef31c90e38f20dc76d571cb52169866b0ac24bdbcbed383bf0321ef5c0b3"
     },
     {
       "path": "engine/keyring-anchors.js",
-      "bytes": 15442,
-      "sha256": "e5624cb54c2700e4047e5d66d6f14ca40fb18f653aece3cd328e93765054d24f"
+      "bytes": 14076,
+      "sha256": "d5d3015d05e7d19249227035e7c1e7f493a2d96b37fa8705c6bd63917a898ae3"
     },
     {
       "path": "engine/mech02-led-and-clearance.js",
@@ -111,8 +112,8 @@
     },
     {
       "path": "engine/rebuild01-ui.js",
-      "bytes": 147453,
-      "sha256": "91bd0006932a50a2623cbfaf03a825f139d2ab792181a6e2ec0d4ae6c67d1dcb"
+      "bytes": 147286,
+      "sha256": "ca93a7855eee944043aec558105e090a476063690923c3f9a2ba191e6525ec2b"
     },
     {
       "path": "engine/reference-models.js",
@@ -130,14 +131,9 @@
       "sha256": "e4db4f22e98d814c1f9b2f21c513ea070e00efba0130341f592e8d7b8e036970"
     },
     {
-      "path": "engine/slider-controls.js",
-      "bytes": 15486,
-      "sha256": "ac5204c4b80f5f759d6fdf27d819695fc6f2b946510154801a372f68107faff0"
-    },
-    {
       "path": "engine/text-labels.js",
-      "bytes": 41059,
-      "sha256": "84182d2f66f4f870dd8c28be1b4a0fe1ade427c9b0d2daa5adc2c63e25020728"
+      "bytes": 40995,
+      "sha256": "0f42b446d27b86c1a0756e6756fee2e06fa9f04255fa447dbab4349f13f066c2"
     },
     {
       "path": "engine/universal-enclosure.js",

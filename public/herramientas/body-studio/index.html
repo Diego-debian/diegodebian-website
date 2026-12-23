@@ -143,7 +143,7 @@
       </div>
       <div class="leading-tight truncate">
         <div class="flex items-center gap-1.5">
-          <span class="font-bold text-sm tracking-tight">QUYCA <span class="text-cian">Body Studio</span></span>
+          <span class="font-bold text-sm tracking-tight">DD <span class="text-cian">Body Studio</span></span>
           <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-violeta/20 text-violeta dark:text-purple-300 border border-violeta/30">DiegoDebian</span>
         </div>
         <div class="flex items-center gap-1.5 text-[10px] opacity-75">
@@ -696,7 +696,7 @@
   <div id="modal-info" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-50 flex items-center justify-center p-3">
     <div class="panel-surface border rounded-xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-current/10 flex items-center justify-between">
-        <h2 class="text-sm font-bold">QUYCA Body Studio — Arquitectura & Licencias</h2>
+        <h2 class="text-sm font-bold">DD Body Studio — Arquitectura & Licencias</h2>
         <button onclick="App.closeModal('modal-info')" class="p-1.5 rounded-lg hover:bg-current/10">✕</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-3 text-[11px] leading-relaxed">
@@ -1690,6 +1690,19 @@
           window.__threadCheck = [{ label: 'Rosca perimetral', travel: cres.circularReport.helicalTravel }];
           window.__mech02Last = { ledReports: cres.mech02LedReports, clearance: null, samples: [] };
           window.KeyringAnchors?.apply(GeometryEngine.CSG, THREE, state, cres.parts, env, getComponentBounds);
+          // BODY-STABILITY-01A: la unión booleana de la rosca helicoidal con los cilindros deja a veces triángulos de aguja (área cero, p. ej. donde los vértices
+          // de rosca y cilindro coinciden exactamente). Misma canonicalización por Manifold que ya se usa en la tapa posterior, exigiendo que la malla resultante valide.
+          for (const part of cres.parts) {
+            if (!part.geometry || GeometryEngine.validate(part.geometry, part.name).degenerateTris === 0) continue;
+            const canonical = GeometryEngine.scope(() => GeometryEngine.CSG.fromGeometry(part.geometry).toGeometry());
+            const canonicalReport = GeometryEngine.validate(canonical, part.name);
+            if (!canonicalReport.passed || canonicalReport.degenerateTris > 0 || canonicalReport.openEdges > 0 || canonicalReport.nonManifoldEdges > 0) {
+              canonical.dispose();
+              throw new Error(`La malla ${part.name} conserva defectos tras canonicalizar: ${canonicalReport.issues.join(', ')}`);
+            }
+            part.geometry.dispose();
+            part.geometry = canonical;
+          }
           const buildTimeMs = Math.round(performance.now() - t0);
           return { parts: cres.parts, env, buildTimeMs, jointReports: [], mech02LedReports: cres.mech02LedReports, mech02Clearance: null, circularReport: cres.circularReport };
         }
@@ -2534,7 +2547,7 @@
 
         const buffer = new ArrayBuffer(84 + totalTris * 50);
         const view = new DataView(buffer);
-        const header = 'QUYCA Body Studio - DiegoDebian (Units: mm)';
+        const header = 'DD Body Studio - DiegoDebian (Units: mm)';
         for (let i = 0; i < 80; i++) {
           view.setUint8(i, i < header.length ? header.charCodeAt(i) : 32);
         }
@@ -2668,7 +2681,6 @@ seismic_base();
      * 8. APLICACIÓN PRINCIPAL (ESTADO, VISOR THREE.JS, INTERACCIÓN Y UI)
      * ======================================================================= */
     // BODY-01 instrumentation only: independent mesh statistics and accessors.
-    // This block exists only in experiments/BODY-01_BASELINE/instrumented/index.html.
     window.__body01AnalyzeGeometry = function(geom) {
       const pos = geom && geom.attributes && geom.attributes.position;
       if (!pos) return { error: 'missing position attribute' };
@@ -3563,7 +3575,7 @@ seismic_base();
 
           let totalTris = 0;
           for (const p of builtParts) {
-            const isVis = state.partVisibility[p.id] !== false;
+            const isVis = partShown(p.id, p.host);
             const isSel = selected.kind === 'part' && selected.id === p.id;
             const mat = new THREE.MeshStandardMaterial({
               color: p.color,
@@ -3578,7 +3590,7 @@ seismic_base();
             });
             const mesh = new THREE.Mesh(p.splitGeometry || p.geometry, mat);
             mesh.visible = isVis && viewMode !== 'internal' && !window.__ddViewHidden?.(p.id);
-            mesh.userData = { kind: 'part', id: p.id, explodeDir: p.explodeDir };
+            mesh.userData = { kind: 'part', id: p.id, host: p.host, explodeDir: p.explodeDir };
             if (viewMode === 'exploded') {
               mesh.position.copy(p.explodeDir).multiplyScalar(explodeFactor);
             }
@@ -4259,6 +4271,9 @@ seismic_base();
         renderTree();
         renderInspector();
       }
+
+      // Ocultar una pieza en el visor oculta también lo que depende de ella (textos y argollas llevan `host`). Solo presentación: las exportaciones no cambian.
+      function partShown(id, host) { return state.partVisibility[id] !== false && !(host && state.partVisibility[host] === false); }
 
       function togglePartVis(id) {
         state.partVisibility[id] = state.partVisibility[id] === false ? true : false;
@@ -5128,7 +5143,7 @@ seismic_base();
         startScheduler();
         syncAllUI();
         rebuildScene(false);
-        toast('QUYCA AXOLOTL-01 cargado • Motor: ' + GeometryEngine.label, 'ok');
+        toast('DD Body Studio cargado • Motor: ' + GeometryEngine.label, 'ok');
       }
 
       return {
@@ -5159,7 +5174,7 @@ seismic_base();
           // Solo presentación: fondo y cuadrícula del asistente; el modo avanzado recupera los suyos.
           setViewerLook: guided => { const dark=document.documentElement.classList.contains('dark'); if(scene)scene.background=new THREE.Color(guided?'#DDE0E3':dark?'#0B1117':'#E7E5DC'); if(gridHelper&&Array.isArray(gridHelper.material)){gridHelper.material[0].color.set(guided?0xA9B0B7:0x00C8E0);gridHelper.material[1].color.set(guided?0xC2C8CE:0x1E2D3D);} },
           getViewerLook: () => ({ gridVisible: Boolean(gridHelper?.visible), background: scene ? '#' + scene.background.getHexString() : null }),
-          applyPartVisibility: () => { for (const m of partsGroup.children) { if (m.userData.hidden) continue; m.visible = state.partVisibility[m.userData.id] !== false && viewMode !== 'internal' && !window.__ddViewHidden?.(m.userData.id); } },
+          applyPartVisibility: () => { for (const m of partsGroup.children) { if (m.userData.hidden) continue; m.visible = partShown(m.userData.id, m.userData.host) && viewMode !== 'internal' && !window.__ddViewHidden?.(m.userData.id); } },
           setBedVisible: visible => { if(bedOutline)bedOutline.visible=!!visible; },
           getState: () => structuredClone(state),
           getStateSummary: () => { const snapshot=JSON.parse(JSON.stringify(state,(k,v)=>k==='importedGeometry'?undefined:v)); snapshot.components=state.components.map(c=>({...snapshot.components.find(x=>x.id===c.id),geometryPresent:!!c.importedGeometry})); return snapshot; },
@@ -5278,7 +5293,7 @@ seismic_base();
             const parts=children.map(p=>{
               const color=p.ink?p.color:(state.style?.[keyOf[p.id]]||defaults[keyOf[p.id]]);
               const report=lastValidation?.meshReports?.find(m=>m.name===p.name);
-              if(report&&!report.passed)throw new Error(`Malla no válida para 3MF: ${p.name}.`);
+              if(report&&!report.passed)throw new Error(`Malla no válida para 3MF: ${p.name} (${(report.issues||[]).join('; ')||'motivo no indicado'}).`);
               if(!report)throw new Error(`Falta la validación de malla para 3MF: ${p.name}.`);
               if(p.splitGeometry&&!GeometryEngine.validate(p.splitGeometry,p.name).passed)throw new Error(`Malla no válida para 3MF: ${p.name} sin argolla.`);
               return{id:p.id,name:p.name,color,geometry:p.splitGeometry||p.geometry};
@@ -5357,5 +5372,6 @@ seismic_base();
 <script src="./engine/guided-editors.js"></script>
 <script src="./engine/guided-viewer.js"></script>
 <script src="./engine/guided-builder-ui.js"></script>
+<script src="./engine/slider-controls.js"></script>
 </body>
 </html>
