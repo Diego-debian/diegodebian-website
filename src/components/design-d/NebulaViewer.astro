@@ -23,21 +23,21 @@ import { nebula } from '../../data/commercial';
   :global(.car.nebula-carousel .car-track) { gap: 0; margin: 0; }
   :global(.car.nebula-carousel .car-track li.nebula-slide) { flex-basis: 100%; align-items: center; justify-content: center; gap: 0; padding: 0 8px; overflow: hidden; border: 0; background: transparent; }
   .nebula-slide figure { display: flex; min-height: 0; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; }
-  .nebula-phone-frame { box-sizing: border-box; display: grid; width: auto; height: min(57.6dvh, calc(100% - 30px), 390px); aspect-ratio: 540 / 1065; max-width: 100%; flex: 0 1 auto; place-items: center; overflow: hidden; padding: 4px; border: 2px solid var(--graphite-600); border-radius: 20px; background: #000; }
+  .nebula-phone-frame { box-sizing: border-box; display: grid; width: auto; height: min(70dvh, calc(100% - 36px), 520px); aspect-ratio: 540 / 1065; max-width: 100%; flex: 0 1 auto; place-items: center; overflow: hidden; padding: 4px; border: 2px solid var(--graphite-600); border-radius: 20px; background: #000; }
   .nebula-phone-frame img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; border-radius: 13px; object-fit: contain; }
   .nebula-slide figcaption { min-height: 0; padding-top: 0; color: var(--on-inverse-soft); font-size: .82rem; line-height: 1.2; text-align: center; }
   :global(.nebula-carousel .car-arrow) { border-color: var(--graphite-600); background: var(--graphite-800); color: var(--on-inverse); }
   :global(.nebula-carousel .car-dots button::before) { background: var(--steel-500); }
   :global(.nebula-carousel .car-dots button[aria-current="true"]::before) { background: var(--action); }
   @media (min-width: 880px) {
-    :global(.car.nebula-carousel) { --nebula-phone-half-width: min(14.6dvh, 119px); }
+    :global(.car.nebula-carousel) { --nebula-phone-half-width: 132px; }
     :global(.nebula-carousel .car-arrow.prev) { left: calc(50% - var(--nebula-phone-half-width) - 48px); }
     :global(.nebula-carousel .car-arrow.next) { right: calc(50% - var(--nebula-phone-half-width) - 48px); }
   }
   @media (max-width: 879px) {
     :global(.car.nebula-carousel .car-body) { padding: 0; }
     :global(.car.nebula-carousel .car-track li.nebula-slide) { padding: 0 5px; }
-    .nebula-phone-frame { width: auto; height: min(36dvh, calc(100% - 30px), 310px); }
+    .nebula-phone-frame { width: auto; height: min(44dvh, calc(100% - 28px), 360px); }
     :global(.nebula-carousel .car-arrow) { border-color: var(--line); background: var(--surface); color: var(--text); }
     :global(.nebula-carousel .car-dots button::before) { background: var(--steel-500); }
     :global(.car.nebula-carousel.counter .car-dots) { color: var(--on-inverse-soft); }

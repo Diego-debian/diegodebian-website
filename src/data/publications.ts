@@ -25,16 +25,8 @@ export const publications: PublicPublication[] = [
     author: 'Diego Alberto Parra Garzón',
     year: 2026,
     description: 'Publicación académica independiente.',
-    identifiers: [
-      { label: 'ISBN colombiano', value: '978-628-02-4469-3' },
-      { label: 'Tapa blanda', value: '9798197380784' },
-      { label: 'Tapa dura', value: '9798197381033' },
-      { label: 'Biblioteca Nacional de Colombia', value: 'DD-042125' },
-    ],
-    links: [
-      { label: 'Buscar en Amazon', ariaLabel: 'Buscar en Amazon: edición de tapa blanda', href: 'https://www.amazon.com/s?k=9798197380784' },
-      { label: 'Buscar en Amazon', ariaLabel: 'Buscar en Amazon: edición de tapa dura', href: 'https://www.amazon.com/s?k=9798197381033' },
-    ],
+    identifiers: [],
+    links: [],
   },
   {
     id: 'la-entropia-del-silencio',
@@ -43,16 +35,8 @@ export const publications: PublicPublication[] = [
     author: 'Diego Alberto Parra Garzón',
     year: 2026,
     description: 'Publicación académica independiente.',
-    identifiers: [
-      { label: 'ISBN colombiano', value: '978-628-02-5061-8' },
-      { label: 'Segunda edición impresa', value: '9798144678070' },
-      { label: 'Depósito digital · Biblioteca Nacional de Colombia', value: 'DD-043950' },
-    ],
-    links: [
-      { label: 'Buscar en Amazon', ariaLabel: 'Buscar en Amazon por ISBN de la segunda edición impresa', href: 'https://www.amazon.com/s?k=9798144678070' },
-    ],
-    reportedDirectUrl: 'https://www.amazon.com/dp/B0HSR27D69',
-    reportedAsin: 'B0HSR27D69',
+    identifiers: [],
+    links: [],
   },
   {
     id: 'griefbots-digital-bereavement',
