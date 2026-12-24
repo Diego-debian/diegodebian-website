@@ -1836,7 +1836,7 @@
           buttonCapGeom = capCSG.toGeometry();
         }
 
-        // Refuerzos laterales solidarios y aberturas intercaladas desacopladas de la profundidad (BODY-CLOSURE-01)
+        // Refuerzos laterales solidarios y aberturas intercaladas desacopladas de la profundidad
         if (window.Closure01) {
           const latRes = window.Closure01.applySquareLateralReinforcements(CSG, THREE, hollowShellCSG, env, state, getComponentBounds);
           hollowShellCSG = latRes.hollowShellCSG;
@@ -3332,6 +3332,7 @@ seismic_base();
         lastBuildFailure = null;
         failedKey = null;
         document.getElementById('r01-build-failure')?.classList.add('hidden');
+        announceStatus();
       }
 
       function clearPreview() {
@@ -3727,6 +3728,7 @@ seismic_base();
           banner.classList.remove('hidden');
           banner.querySelector('[data-error]').textContent = `${lastBuildFailure.name} [${lastBuildFailure.kind}]: ${lastBuildFailure.message}`;
         }
+        announceStatus();
       }
 
       function recordFailure(err, attemptedState) {
@@ -3742,6 +3744,7 @@ seismic_base();
         appliedResult = { res, validation };
         appliedKey = key;
         appliedStateJSON = builtJSON || serializeState(state);
+        foreignProject = false;
         clearBuildFailure();
         renderBuild(res, validation);
         lastCommittedState = structuredClone(state);
@@ -3755,6 +3758,8 @@ seismic_base();
         const attemptedState = structuredClone(state);
         try {
           // Construir primero; una configuración imposible no debe borrar el último modelo válido.
+          const known = rules().definitive(state);
+          if (known.length) throw Object.assign(new Error(rules().message(known)), { kind: 'CONSTRUCTOR' });
           const res = window.BuildPipeline.buildSync({ GeometryEngine, EnclosureBuilder, THREE }, state);
           adoptBuild(res, runEngineeringValidation(state, res.parts, res.env), geometryKey(state));
           if (!skipHistory) pushHistory();
@@ -3763,11 +3768,11 @@ seismic_base();
           console.error('Error en reconstrucción geométrica:', err);
           const detail = recordFailure(err, attemptedState);
           if (lastCommittedState) state = structuredClone(lastCommittedState);
+          dropForeignScene();
           syncAllUI();
           markBuildFailureUI();
           renderTree();
           renderInspector();
-          toast('Reconstrucción rechazada; se conserva la geometría anterior. ' + detail, 'err');
           return false;
         }
       }
@@ -3784,7 +3789,22 @@ seismic_base();
           return;
         }
         if (key === failedKey && skipHistory) return;
+        const known = rules().definitive(state);
+        if (known.length) return rejectKnown(key, known);
         scheduler.request({ key, history: !skipHistory, delay });
+      }
+
+      // Configuración que ya se sabe imposible: se explica sin pedir ningún sólido.
+      function rejectKnown(key, known) {
+        scheduler.cancel();
+        const detail = recordFailure(Object.assign(new Error(rules().message(known)), { kind: 'CONSTRUCTOR' }), structuredClone(state));
+        failedKey = key;
+        dropForeignScene();
+        updateUndoButtons();
+        saveDraft();
+        markBuildFailureUI();
+        showPreview();
+        window.dispatchEvent(new CustomEvent('body-build-settled', { detail: { ok: false, error: detail } }));
       }
 
       function rebuildScene(skipHistory = false) {
@@ -3807,11 +3827,6 @@ seismic_base();
             Object.assign(window, data.globals);
             window.__lastMagnetReport = data.res.magnetReport || null;
             const unchanged = geometryKey(state) === job.key;
-            const resolvedMagnetPositions = data.normalizedState?.squareClosure?.magnets?.positions;
-            if (unchanged && state.squareClosure?.mode === 'magnets' && Array.isArray(resolvedMagnetPositions)) {
-              state.squareClosure.magnets.positions = structuredClone(resolvedMagnetPositions);
-              renderInspector();
-            }
             fillMissing(state, data.normalizedState);
             window.Rebuild01Core?.resolveJointAnchors(state, data.res.env);
             adoptBuild(data.res, data.validation, unchanged ? geometryKey(state) : job.key, unchanged ? null : job.stateJSON);
@@ -3823,13 +3838,12 @@ seismic_base();
             const err = Object.assign(new Error(error.message), { name: error.name, kind: error.kind });
             const detail = recordFailure(err, JSON.parse(job.stateJSON));
             failedKey = job.key;
+            dropForeignScene();
             updateUndoButtons();
             saveDraft(); // un error de geometría no impide guardar lo que el usuario acaba de editar
             markBuildFailureUI();
             showPreview();
             window.dispatchEvent(new CustomEvent('body-build-settled', { detail: { ok: false, error: detail } }));
-            if (detail !== lastErrorToast) toast('Propuesta no válida; se conserva la última geometría válida. ' + detail, 'err');
-            lastErrorToast = detail;
           },
           // Los avisos de legibilidad llegan después del sólido y no cambian la geometría.
           onAnalysis: ({ key, result }) => {
@@ -3851,8 +3865,66 @@ seismic_base();
         });
       }
 
+      /* PREVENTIVE-CONSTRAINTS-01: un cambio que no cabe no entra en el proyecto; queda pendiente hasta que el usuario lo resuelva. */
+      let constraintRules = null, pending = null, pendingSerial = 0, foreignProject = false;
+      const rules = () => constraintRules ||= window.DDConstraints.create({ THREE, getComponentBounds: EnclosureBuilder.getComponentBounds });
+      const stateData = () => JSON.parse(serializeState(state));
+      let statusQueued = false;
+      // Un solo aviso agrupado: la tarjeta de recuperación se redibuja una vez por turno.
+      function announceStatus() {
+        if (statusQueued) return;
+        statusQueued = true;
+        queueMicrotask(() => { statusQueued = false; window.dispatchEvent(new CustomEvent('body-status')); });
+      }
+      function clearPending() { if (pending) { pending = null; announceStatus(); } }
+      const samePath = (a, b) => a[0].join('\u0001') === b[0].join('\u0001');
+      function holdIfInvalid(mutator) {
+        const current = stateData(), candidate = structuredClone(current);
+        mutator(candidate);
+        const changes = window.DDConstraints.diff(current, JSON.parse(serializeState(candidate)));
+        if (!changes.length) return false;
+        const known = new Set(rules().definitive(current).map(i => i.key));
+        const kept = (pending?.changes || []).filter(old => !changes.some(c => samePath(c, old)));
+        if (rules().definitive(candidate).some(i => !known.has(i.key))) {
+          pending = { changes: [...kept, ...changes] };
+          pendingSerial++;
+          announceStatus();
+          return true;
+        }
+        if (pending) { pending = kept.length ? { changes: kept } : null; announceStatus(); }
+        return false;
+      }
+      // Aplica lo pendiente (y, si se pide, la corrección elegida) en un único cambio.
+      function applyPending(extra) {
+        const changes = pending?.changes || [];
+        pending = null;
+        announceStatus();
+        editState(n => { window.DDConstraints.apply(n, changes); extra?.(n); });
+      }
+      function canUndoFailedChange() {
+        return Boolean(buildError && lastCommittedState && history[historyIdx] && geometryKey(JSON.parse(history[historyIdx])) !== geometryKey(state));
+      }
+      // Un proyecto recién abierto no hereda la geometría del anterior si no se puede construir.
+      function dropForeignScene() {
+        if (!foreignProject) return;
+        for (const group of [partsGroup, compsGroup, helpersGroup]) {
+          group.traverse(o => { if (o !== group) { o.geometry?.dispose(); for (const m of (Array.isArray(o.material) ? o.material : [o.material])) m?.dispose(); } });
+          group.clear();
+        }
+        clearPreview();
+        builtParts = [];
+        currentEnv = null;
+        appliedResult = null; appliedKey = null; appliedStateJSON = null;
+      }
+      function beginForeignProject() {
+        clearPending();
+        foreignProject = true;
+        lastCommittedState = null;
+      }
+
       // Edición en vivo: modifica parámetros, mueve la vista previa y programa el sólido.
       function editState(mutator) {
+        if (holdIfInvalid(mutator)) return false;
         const t0 = performance.now();
         window.__textLabelDraft=null;
         if (editSnapshot === null) editSnapshot = serializeState(state);
@@ -3869,6 +3941,7 @@ seismic_base();
 
       function applyRestoredState(json) {
         editSnapshot = null;
+        clearPending();
         scheduler?.cancel();
         failedKey = null;
         state = restoreState(json);
@@ -4854,6 +4927,7 @@ seismic_base();
       }
 
       function loadProject(parsed) {
+        beginForeignProject();
         state = parsed;
         normalizeState(state);
         syncAllUI();
@@ -4891,6 +4965,7 @@ seismic_base();
       }
 
       function newProject() {
+        beginForeignProject();
         state = createDemoProject();
         state.projectName = 'QUYCA PROYECTO NUEVO';
         selected = { kind: 'component', id: 'comp_oled_1' };
@@ -5182,6 +5257,13 @@ seismic_base();
           getSelection: () => structuredClone(selected),
           getPartRenderStatus: () => partsGroup ? partsGroup.children.map(o=>({id:o.userData.id,visible:o.visible,triangles:o.geometry.attributes.position.count/3})) : [],
           replaceState: next => { state=structuredClone(next);syncAllUI();rebuildScene(); },
+          getRules: () => rules(),
+          holdIfInvalid,
+          getPending: () => pending ? { serial: pendingSerial, changes: structuredClone(pending.changes) } : null,
+          applyPending,
+          discardPending: clearPending,
+          canUndoFailedChange,
+          undoFailedChange: () => { if (canUndoFailedChange()) undo(); },
           // Proyecto limpio: el estado actual pasa a ser el primero del historial (Deshacer no vuelve a la plantilla).
           resetHistory: () => { history = []; historyIdx = -1; pushHistory(); },
           getStateJSON: () => JSON.stringify(state,(k,v)=>k==='importedGeometry'?undefined:v),
@@ -5361,6 +5443,7 @@ seismic_base();
 <script src="./engine/screwless-mounts.js"></script>
 <script src="./engine/keyring-anchors.js"></script>
 <script src="./engine/rebuild01-core.js"></script>
+<script src="./engine/constraints.js"></script>
 <script src="./engine/mech02-led-and-clearance.js"></script>
 <script src="./engine/flash-profile-ad5x.js"></script>
 <script src="./engine/multicolor-3mf.js"></script>
@@ -5373,5 +5456,6 @@ seismic_base();
 <script src="./engine/guided-viewer.js"></script>
 <script src="./engine/guided-builder-ui.js"></script>
 <script src="./engine/slider-controls.js"></script>
+<script src="./engine/recovery.js"></script>
 </body>
 </html>

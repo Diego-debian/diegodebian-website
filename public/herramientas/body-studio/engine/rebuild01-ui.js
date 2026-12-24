@@ -101,7 +101,8 @@
       mutator(next);
       lastUiError = null;
       try {
-        api.replaceState(next);
+        // Lo que no cabe queda pendiente (PREVENTIVE-CONSTRAINTS-01): no se reemplaza el proyecto.
+        if (!api.holdIfInvalid?.(mutator)) api.replaceState(next);
         const val = api.getValidation();
         if (val && val.checks && val.checks[0]?.category === 'Reconstrucción' && val.checks[0]?.status === 'error') {
           lastUiError = val.checks[0].detail;
@@ -175,20 +176,6 @@
     };
 
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const makeMagnetLayout = (count, env, magnet, dfm) => {
-      const minWall = Math.max(0.8, Number(dfm.nozzle || 0.4) * 2);
-      const halfX = (magnet.shape === 'round' ? Number(magnet.diameterMm) / 2 : Number(magnet.widthMm) / 2) + Number(magnet.clearanceMm) + minWall;
-      const halfY = (magnet.shape === 'rectangular' ? Number(magnet.lengthMm) / 2 : magnet.shape === 'round' ? Number(magnet.diameterMm) / 2 : Number(magnet.widthMm) / 2) + Number(magnet.clearanceMm) + minWall;
-      const x = env.outerW / 2 - halfX, yMin = halfY + 3, yMax = env.topY - halfY - 3;
-      const leftCount = Math.ceil(count / 2), rightCount = Math.floor(count / 2);
-      const sideYs = n => Array.from({ length: n }, (_, i) => Number((n === 1 ? env.centerY : yMin + (i + 1) * (yMax - yMin) / (n + 1)).toFixed(1)));
-      const left = sideYs(leftCount), right = sideYs(rightCount), positions = [];
-      for (let i = 0; i < Math.max(left.length, right.length); i++) {
-        if (left[i] !== undefined) positions.push({ id: `magnet_${positions.length + 1}`, x: Number((env.centerX - x).toFixed(1)), y: left[i], rotationDeg: 0 });
-        if (right[i] !== undefined) positions.push({ id: `magnet_${positions.length + 1}`, x: Number((env.centerX + x).toFixed(1)), y: right[i], rotationDeg: 0 });
-      }
-      return positions;
-    };
     function renderTree() {
       const tree = document.getElementById('r01-tree');
       if (!tree) return;
@@ -752,7 +739,7 @@
           if (e.target.value === 'magnets') {
             n.squareClosure.savedScrewJoints = structuredClone(n.joints || []); n.squareClosure.mode = 'magnets'; n.joints = [];
             const env = api.getEnv(), m = n.squareClosure.magnets;
-            if (!m.positions?.length && env) m.positions = makeMagnetLayout(4, env, m, n.dfm);
+            if (!m.positions?.length && env) m.positions = api.getRules().magnetLayout(4, env, m, n.dfm);
           }
           else { n.squareClosure.mode = 'screws'; n.joints = Array.isArray(n.squareClosure.savedScrewJoints) && n.squareClosure.savedScrewJoints.length ? structuredClone(n.squareClosure.savedScrewJoints) : undefined; if (!n.joints) window.Rebuild01Core.ensureRebuildState(n); }
         }));
@@ -763,7 +750,7 @@
           document.getElementById('r01-mag-count').addEventListener('change', e => applyStateChange(n => {
             const list = n.squareClosure.magnets.positions, count = Number(e.target.value), env = api.getEnv();
             while (list.length > count) list.pop();
-            const defaults = env ? makeMagnetLayout(count, env, n.squareClosure.magnets, n.dfm) : [];
+            const defaults = env ? api.getRules().magnetLayout(count, env, n.squareClosure.magnets, n.dfm) : [];
             while (list.length < count) { const next = defaults.find(p => !list.some(existing => existing.id === p.id)); if (!next) break; list.push(structuredClone(next)); }
           }));
           for (const input of body.querySelectorAll('[data-mag-pos]')) input.addEventListener('change', e => { const i = Number(e.target.dataset.magPos), axis = e.target.dataset.axis, value = Number(e.target.value); if (Number.isFinite(value)) applyStateChange(n => { n.squareClosure.magnets.positions[i][axis] = value; }); });

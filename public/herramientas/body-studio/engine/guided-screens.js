@@ -117,17 +117,15 @@
     if (failure) notice = `No se pudo hacer el hueco «${check.name}»: el diseño no se pudo calcular con él. Cámbielo o quítelo y vuelva a probar. (${failure.message})`;
     else if (check.before !== null && part?.geometry?.attributes?.position?.count === check.before) notice = `El hueco «${check.name}» no cambió «${pieceName(check.target)}». Ábralo, revise la pieza y la cara, y pulse Listo otra vez.`;
     else notice = null;
-    if (notice) root.App.toast?.(notice, 'err');
+    if (notice && !failure) root.App.toast?.(notice, 'err');
     render();
   }
 
   /* ---------- Forma ---------- */
   function shapeScreen() {
     const shape = state().enclosure.enclosureType || 'square';
-    const status = api().getBuildStatus();
     return `<div class="dd-two">${Object.entries(SHAPES).map(([value, [name, drawing]]) => `
         <button type="button" class="dd-choice${value === shape ? ' on' : ''}" data-shape="${value}" aria-pressed="${value === shape}"><svg viewBox="0 0 64 64" aria-hidden="true">${drawing}</svg>${name}</button>`).join('')}</div>
-      ${status.failed ? `<div class="dd-alert" role="alert"><p>Con esta forma la carcasa no se puede construir todavía: ${esc(status.failure?.message || 'revisa las medidas y lo que lleva dentro.')}</p></div>` : ''}
       ${shapeBefore && shapeBefore.enclosure.enclosureType !== shape ? '<button type="button" class="dd-btn" id="dd-shape-undo">↶ Deshacer el cambio de forma</button>' : ''}`;
   }
 
@@ -160,10 +158,9 @@
   }
 
   function sizeScreen() {
-    const size = currentSize(), status = api().getBuildStatus();
+    const size = currentSize();
     return `<div class="dd-sizes">${SIZE_FIELDS.map(([key, label, delta]) => stepper('size-' + key, label, size[key], delta, SIZE_BOUNDS[key])).join('')}
         ${stepper('size-wall', 'Espesor de pared', size.wall, 0.2, SIZE_BOUNDS.wall)}</div>
-      ${status.failed ? `<div class="dd-alert" role="alert"><p>Con estas medidas la carcasa no se puede construir todavía: ${esc(status.failure?.message || 'pruebe otras medidas.')}</p></div>` : ''}
       ${optionalBlock()}
       <button type="button" class="dd-link" id="dd-tech">Ajustes técnicos ▾</button>`;
   }
@@ -189,6 +186,23 @@
   }
 
   // Escribe en el proyecto igual que el editor: fija las tres medidas visibles y cambia la que se tocó.
+  // − / + respetan los mismos límites que el deslizador: se detienen en ellos (y desde fuera solo dejan volver hacia dentro).
+  function stepSize(field, delta) {
+    const value = Number(currentSize()[field.replace('size-', '')]);
+    const input = $('dd-screen').querySelector(`input[data-field="${field}"]`);
+    const lo = Number(input?.dataset.ddLo ?? NaN), hi = Number(input?.dataset.ddHi ?? NaN);
+    let next = value + delta;
+    if (next < lo && next < value) next = Math.min(value, lo);
+    if (next > hi && next > value) next = Math.max(value, hi);
+    if (field === 'size-wall') next = Math.min(6, Math.max(1.2, next)); // tope fijo de la pared
+    root.DDSliders?.dropPending(input);
+    if (Math.abs(next - value) > 1e-9) writeSize(field, next); else render();
+    if (Math.abs(next - (value + delta)) > 1e-9) limitReached(field, Math.sign(delta));
+  }
+
+  // El − / + se detuvo en un límite: recovery.js explica cuál sobre el control ya repintado.
+  const limitReached = (field, dir) => $('dd-screen').querySelector(`input[data-field="${field}"]`)?.dispatchEvent(new CustomEvent('dd-limit', { bubbles: true, detail: { dir } }));
+
   function writeSize(field, value) {
     const key = field.replace('size-', '');
     const next = Math.round(Number(value) * 100) / 100;
@@ -216,12 +230,11 @@
   const piecesChoice = () => state().enclosure.enclosureType === 'circular_threaded' && piecesInfo().canThree;
 
   function piecesScreen() {
-    const { three } = piecesInfo(), status = api().getBuildStatus();
+    const { three } = piecesInfo();
     const cards = [[false, 'Dos piezas', 'Frente y tapa de atrás.', '<rect x="8" y="22" width="22" height="20" rx="4"/><rect x="34" y="22" width="22" height="20" rx="4"/>'],
       [true, 'Tres piezas', 'Frente, centro y tapa de atrás.', '<rect x="4" y="22" width="16" height="20" rx="4"/><rect x="24" y="22" width="16" height="20" rx="4"/><rect x="44" y="22" width="16" height="20" rx="4"/>']];
     return `<div class="dd-two">${cards.map(([value, name, text, drawing]) => `
-        <button type="button" class="dd-choice${value === three ? ' on' : ''}" data-pieces="${value}" aria-pressed="${value === three}"><svg viewBox="0 0 64 64" aria-hidden="true">${drawing}</svg>${name}<small>${text}</small></button>`).join('')}</div>
-      ${status.failed ? `<div class="dd-alert" role="alert"><p>Con esta división la carcasa no se puede construir todavía: ${esc(status.failure?.message || 'pruebe otras medidas.')}</p></div>` : ''}`;
+        <button type="button" class="dd-choice${value === three ? ' on' : ''}" data-pieces="${value}" aria-pressed="${value === three}"><svg viewBox="0 0 64 64" aria-hidden="true">${drawing}</svg>${name}<small>${text}</small></button>`).join('')}</div>`;
   }
 
   function choosePieces(three) {
@@ -604,7 +617,7 @@
     else if (data.closure) chooseClosure(data.closure);
     else if (target.id === 'dd-tech') hooks.openTechnical();
     else if (target.id === 'dd-closure-more') setMore(true, 'Volver al cierre');
-    else if (current === 'size' && data.step) writeSize(data.step, Number(currentSize()[data.step.replace('size-', '')]) + Number(data.delta));
+    else if (current === 'size' && data.step) stepSize(data.step, Number(data.delta));
     else if (target.id === 'dd-shape-undo') chooseShape(shapeBefore.enclosure.enclosureType || 'square');
     else if (data.edit) {
       editing = { id: data.edit, before: state().holes };
@@ -620,7 +633,11 @@
       restoreHoles(removed);
       removed = null;
       render();
-    } else if (data.step) write(data.step, Number(openHole()[data.step]) + Number(data.delta));
+    } else if (data.step) {
+      const before = Number(openHole()[data.step]);
+      write(data.step, before + Number(data.delta));
+      if (Number(openHole()?.[data.step]) === before) limitReached(data.step, Math.sign(Number(data.delta)));
+    }
     else if (data.arrow) {
       const hole = openHole();
       const move = api().holeArrows(hole)[data.arrow];
@@ -656,48 +673,12 @@
     document.body.removeAttribute('data-dd-editing');
   }
 
-  /* ---------- Conflicto dimensional: aviso corto y con salida ---------- */
-  // El motor no toca las medidas; aquí se ofrece subirlas al mínimo que él mismo pide, y solo cambian si el usuario lo toca.
-  const DIM_AXES = { Ancho: 'width', Alto: 'height', Profundidad: 'depth' };
-  function dimensionConflicts() {
-    const message = api().getBuildStatus().failure?.message || '';
-    if (!message.startsWith('Conflicto dimensional:')) return [];
-    // El mínimo se redondea hacia arriba a 0,1 mm para que la medida propuesta siempre alcance.
-    return [...message.matchAll(/(Ancho|Alto|Profundidad) ([\d.]+) mm\s+mínimo ([\d.]+) mm/g)]
-      .map(([, name, value, min]) => ({ name, key: DIM_AXES[name], value: Number(value), min: Math.ceil(Number(min) * 10 - 1e-6) / 10 }));
-  }
-
-  function syncConflict() {
-    const banner = $('r01-build-failure');
-    if (!banner) return;
-    const list = dimensionConflicts();
-    let box = banner.querySelector('.dd-conflict');
-    banner.classList.toggle('dd-dim', list.length > 0);
-    if (!list.length) return box?.remove();
-    if (!box) { box = document.createElement('div'); box.className = 'dd-conflict'; banner.appendChild(box); }
-    box.innerHTML = `<p><b>Los componentes no caben.</b> ${list.map(c => `${c.name} ${c.value} mm; hacen falta ${c.min} mm.`).join(' ')}</p>
-      <div><button type="button" data-dim-fix>Ajustar ${list.map(c => `${c.name.toLowerCase()} a ${c.min}`).join(', ')} mm</button><button type="button" data-dim-go>Medidas</button></div>`;
-  }
-
-  function onConflictClick(event) {
-    if (event.target.closest('[data-dim-go]')) return hooks.goToKey('size');
-    if (!event.target.closest('[data-dim-fix]')) return;
-    const list = dimensionConflicts();
-    if (!list.length) return;
-    api().edit(n => { n.enclosure.sizeMode = 'explicit'; for (const c of list) n.enclosure[c.key] = c.min; });
-    hooks.requestFit();
-    render();
-  }
-
   function init(options) {
     hooks = options;
-    document.addEventListener('click', event => { if (event.target.closest('#r01-build-failure')) onConflictClick(event); });
     const screen = $('dd-screen');
     screen.addEventListener('click', onClick);
     screen.addEventListener('change', event => { if (event.target.dataset.threadField) return setThread({ [event.target.dataset.threadField]: event.target.value }); if (event.target.dataset.colorInput) return setColor(event.target.dataset.colorInput, event.target.value); const field = event.target.dataset.field; if (!field) return; if (current === 'size') writeSize(field, event.target.value); else if (field === 'target') choosePiece(event.target.value); else write(field, event.target.value); });
     // El sólido se calcula después: se repinta al terminar, sin pisar un campo que se esté escribiendo.
-    root.addEventListener('body-build-settled', syncConflict);
-    syncConflict();
     root.addEventListener('body-build-settled', () => {
       verifyPending();
       if (!document.activeElement?.matches?.('#dd-screen input,#dd-screen select')) render();

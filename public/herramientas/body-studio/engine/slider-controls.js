@@ -10,6 +10,17 @@
   const SELECTOR = 'input[type="number"],input[inputmode="decimal"]:not([type="range"]):not(.dd-sl-field)';
   const NUMBER = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/;
   const LIMITS = new Map(), NOTES = new Map();
+  // Valores escritos que la aplicación ha dejado pendientes: se siguen viendo en su campo hasta que se resuelvan.
+  const PENDING = new Map();
+  const pendingSerial = () => root.App?.__body01?.getPending?.()?.serial ?? 0;
+  // Límites del diseño actual (data-dd-lo / data-dd-hi). Se puede volver hacia dentro desde fuera, nunca alejarse más.
+  const bound = (el, value) => { const n = el.dataset[value]; return n === undefined ? NaN : Number(n); };
+  const within = (el, next, current) => {
+    const lo = bound(el, 'ddLo'), hi = bound(el, 'ddHi');
+    if (next < lo && next < current) return Math.min(current, lo);
+    if (next > hi && next > current) return Math.max(current, hi);
+    return next;
+  };
   const NOTE_MS = 8000;
   const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 
@@ -147,9 +158,16 @@
       note(el, 'No se aplicó: el valor debe estar ' + range + ' ' + s.unit + '.');
       return refresh(el);
     }
+    PENDING.delete(s.sig);
+    const serial = pendingSerial();
     el.value = n; // amplía el recorrido si hace falta y refresca el campo
     el.dispatchEvent(inputEvent());
     el.dispatchEvent(new Event('change', { bubbles: true }));
+    if (pendingSerial() !== serial) {
+      PENDING.set(s.sig, n);
+      nativeValue.set.call(el, String(previous)); // el proyecto no cambió: el deslizador vuelve a su valor
+      return refresh(el);
+    }
     verify(el, n, previous);
   }
 
@@ -164,17 +182,20 @@
       '<small class="dd-sl-lim"><span class="dd-sl-min"></span><span class="dd-sl-stp"></span><span class="dd-sl-max"></span></small>';
     el.insertAdjacentElement('afterend', ui);
     el.__ddUi = ui;
-    const field = ui.querySelector('.dd-sl-field');
-    field.setAttribute('aria-label', (s.label || 'Valor') + ': valor exacto en ' + s.unit);
+    // Accesibilidad: los botones se alcanzan con teclado y dicen qué hacen.
     ui.querySelector('[data-dir="-1"]').setAttribute('aria-label', 'Disminuir ' + (s.label || 'valor') + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
     ui.querySelector('[data-dir="1"]').setAttribute('aria-label', 'Aumentar ' + (s.label || 'valor') + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
+    const field = ui.querySelector('.dd-sl-field');
+    field.setAttribute('aria-label', (s.label || 'Valor') + ': valor exacto en ' + s.unit);
     ui.querySelector('em').textContent = s.unit;
     // El deslizador solo toca el valor que el usuario mueve y lo ajusta al paso.
     el.addEventListener('input', ev => {
       if (ev.__ddSynthetic) return;
       const sl = el.__ddSlider, n = Number(nativeValue.get.call(el));
       const snapped = clean(sl.min + Math.round((n - sl.min) / sl.step) * sl.step, sl.d + 2);
-      if (Math.abs(snapped - n) > 1e-9) nativeValue.set.call(el, String(Math.min(sl.max, Math.max(sl.min, snapped))));
+      const next = within(el, Math.min(sl.max, Math.max(sl.min, snapped)), el.__ddLast);
+      if (Math.abs(next - n) > 1e-9) nativeValue.set.call(el, String(next));
+      PENDING.delete(sl.sig);
       NOTES.delete(sl.sig); note(el, '');
       refresh(el);
     }, true);
@@ -200,8 +221,12 @@
       if (ev.target.closest('.dd-sl-sign')) { ev.preventDefault(); return commit(el, cur ? -cur : 0); }
       const b = ev.target.closest('.dd-sl-btn'); if (!b) return;
       ev.preventDefault();
-      el.__ddApply(cur + Number(b.dataset.dir) * sl.step);
+      PENDING.delete(sl.sig);
+      const dir = Number(b.dataset.dir), wanted = cur + dir * sl.step;
+      const next = Math.min(sl.max, Math.max(sl.min, within(el, wanted, cur)));
+      el.__ddApply(next);
       el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (Math.abs(next - wanted) > 1e-9) limitReached(el, dir);
     });
     el.__ddApply = value => {
       const sl = el.__ddSlider;
@@ -215,14 +240,29 @@
     if (pending && pending.until > Date.now() && Math.abs(Number(nativeValue.get.call(el)) - pending.value) < 1e-9) note(el, pending.text);
   }
 
+  // El botón se detuvo en un límite: se avisa (recovery.js explica cuál) sobre el control que siga en pantalla.
+  function limitReached(el, dir) {
+    const { sig } = el.__ddSlider;
+    setTimeout(() => {
+      const now = el.isConnected ? el : [...document.querySelectorAll('input.dd-slider')].find(x => x.__ddSlider?.sig === sig);
+      now?.dispatchEvent(new CustomEvent('dd-limit', { bubbles: true, detail: { dir } }));
+    }, 80);
+  }
+
   function refresh(el) {
     const s = el.__ddSlider, ui = el.__ddUi; if (!s || !ui) return;
     const v = Number(nativeValue.get.call(el));
     const field = ui.querySelector('.dd-sl-field');
+    el.__ddLast = v;
+    const held = PENDING.has(s.sig), was = field.classList.contains('dd-pending');
     // Mientras se está escribiendo no se pisa el texto.
-    if (!(document.activeElement === field && field.__ddDirty)) { field.value = String(v); field.__ddDirty = false; }
-    ui.querySelector('.dd-sl-min').textContent = 'mín ' + fmt(s.min, s.d) + ' ' + s.unit;
-    ui.querySelector('.dd-sl-max').textContent = 'máx ' + fmt(s.max, s.d) + ' ' + s.unit;
+    if (!(document.activeElement === field && field.__ddDirty)) { field.value = String(held ? PENDING.get(s.sig) : v); field.__ddDirty = false; }
+    field.classList.toggle('dd-pending', held);
+    if (held) { const out = ui.querySelector('.dd-sl-note'); clearTimeout(out.__ddTimer); out.textContent = 'Pendiente: no aplicado ni guardado; se pierde al recargar o cerrar.'; out.hidden = false; }
+    else if (was) note(el, '');
+    const lo = bound(el, 'ddLo'), hi = bound(el, 'ddHi');
+    ui.querySelector('.dd-sl-min').textContent = 'mín ' + (Number.isFinite(lo) ? Number(lo.toFixed(2)) : fmt(s.min, s.d)) + ' ' + s.unit;
+    ui.querySelector('.dd-sl-max').textContent = 'máx ' + (Number.isFinite(hi) ? Number(hi.toFixed(2)) : fmt(s.max, s.d)) + ' ' + s.unit;
     ui.querySelector('.dd-sl-stp').textContent = 'paso ' + fmt(s.step, s.d) + ' ' + s.unit;
     el.setAttribute('aria-valuetext', v + ' ' + s.unit);
     const dis = el.disabled;
@@ -254,6 +294,9 @@
   root.DDSliders = {
     isNumeric: el => !!el && (el.type === 'number' || (el.type === 'range' && !!el.__ddSlider)),
     convert, sweep, refresh,
+    note,
+    dropPending(el) { if (el?.__ddSlider) PENDING.delete(el.__ddSlider.sig); },
+    clearPending() { if (!PENDING.size) return; PENDING.clear(); document.querySelectorAll('input.dd-slider').forEach(refresh); },
     set(el, value) { if (el?.__ddApply) { el.__ddApply(Number(value)); el.dispatchEvent(new Event('change', { bubbles: true })); } },
     info: el => el?.__ddSlider || null
   };

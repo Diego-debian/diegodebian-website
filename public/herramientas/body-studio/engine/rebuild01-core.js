@@ -762,7 +762,9 @@
     return support;
   }
 
-  function applyMagnetPockets(CSG, THREE, state, env, frontShellCSG, backCoverCSG, getComponentBounds, outerContour) {
+  function applyMagnetPockets(CSG, THREE, source, env, frontShellCSG, backCoverCSG, getComponentBounds, outerContour) {
+    // El ajuste al contorno vale para este sólido; las posiciones que el usuario guardó no se reescriben.
+    const state = { ...source, squareClosure: { ...source.squareClosure, magnets: structuredClone(source.squareClosure.magnets) } };
     const adjustedPositions = fitMagnetPositionsToContour(state, env, outerContour);
     const report = evaluateMagnetSet(state, env, getComponentBounds, THREE, outerContour);
     if (!report.valid) throw new Error(`Cierre magnético: ${report.issues.join(' ')}`);

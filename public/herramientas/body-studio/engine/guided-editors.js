@@ -272,7 +272,11 @@
       if (stepButton && id) {
         const [kind, axis] = stepButton.dataset.tfstep.split('.'), dir = Number(stepButton.dataset.dir);
         tfNote = '';
+        const now = () => { const r = RM.list().find(x => x.id === id); return r ? (kind === 'scale' ? RM.scaleOf(r) : r[kind][axis]) : null; };
+        const before = now();
         RM.nudge(id, kind, axis, kind === 'scale' ? dir * 0.05 : dir * (kind === 'pos' ? stepPos : stepRot));
+        // Si el objeto no se movió, el botón está en su límite: se dice en la nota del editor.
+        if (now() === before) { tfNote = 'Ya está en el ' + (dir > 0 ? 'máximo' : 'mínimo') + ' que admite este control.'; refreshImports(); }
         return;
       }
       const act = event.target.closest('[data-tfact]')?.dataset.tfact;
