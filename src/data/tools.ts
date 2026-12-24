@@ -21,6 +21,25 @@ export interface ToolItem {
 
 export const tools: ToolItem[] = [
   {
+    id: 'qr-art-studio',
+    homeDescription: 'Crea un código QR artístico con tu imagen.',
+    name: 'QR Art Studio',
+    category: 'Utilidades',
+    statusLabel: 'Crea, verifica y descarga gratis',
+    badgeKind: 'free',
+    formats: 'PNG',
+    shortDescription:
+      'Combina una imagen con una dirección web, prueba estilos y verifica localmente el destino antes de descargar el PNG.',
+    preview: {
+      src: '/herramientas/qr-art-studio/preview.png',
+      width: 1160,
+      height: 875,
+      alt: 'Vista de QR Art Studio con su asistente de cuatro pasos y vista previa.',
+    },
+    href: '/herramientas/qr-art-studio/',
+    ctaLabel: 'Crear un QR artístico',
+  },
+  {
     id: 'body-studio',
     homeDescription: 'Diseña carcasas electrónicas a medida.',
     name: 'Body Studio',

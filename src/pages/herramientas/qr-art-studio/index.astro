@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { contact } from '../../../data/commercial';
+
+const message = 'Hola, quiero solicitar una personalización de QR Art Studio.';
+const runtimeParams = new URLSearchParams({ embed: '1', whatsappUrl: contact.whatsappUrl, message });
+const runtimeSrc = `/herramientas/qr-art-studio/runtime.html?${runtimeParams.toString()}`;
+
+const applicationStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'QR Art Studio',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Web browser',
+  isAccessibleForFree: true,
+  description: 'Crea códigos QR artísticos a partir de una imagen y una dirección web; el resultado se comprueba localmente antes de descargarlo.',
+  url: 'https://diegodebian.online/herramientas/qr-art-studio/',
+  publisher: { '@id': 'https://diegodebian.online/#organization' },
+};
+---
+
+<BaseLayout
+  mobileMenu
+  title="QR Art Studio — crea un QR con tu estilo | DiegoDebian"
+  description="Combina una imagen con una dirección web, crea un QR artístico y comprueba su lectura antes de descargarlo como PNG."
+  structuredData={applicationStructuredData}
+>
+  <div id="qr-art-route" class="wrap view qr-art-route">
+    <nav class="crumbs" aria-label="Ruta">
+      <a href="/herramientas/">Herramientas digitales</a>
+      <span aria-current="page">QR Art Studio</span>
+    </nav>
+    <p class="qr-art-local-note">La imagen se procesa en este navegador. QR Art Studio no usa cámara ni escáner.</p>
+    <iframe
+      id="qr-art-embed"
+      class="qr-art-embed"
+      src={runtimeSrc}
+      title="Asistente de cuatro pasos de QR Art Studio"
+      loading="eager"
+      referrerpolicy="same-origin"
+    ></iframe>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  const qrArtFrame = document.getElementById('qr-art-embed');
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin || event.source !== qrArtFrame?.contentWindow) return;
+    if (event.data?.type !== 'dd-qr-art-height') return;
+    const height = Number(event.data.height);
+    if (Number.isFinite(height) && height >= 500 && height <= 6000) qrArtFrame.style.height = `${Math.ceil(height)}px`;
+  });
+</script>
+
+<style>
+  .qr-art-route { gap: 12px; padding-block: 10px 24px; }
+  .qr-art-local-note { margin: 0; color: var(--text-soft); font-size: .86rem; line-height: 1.45; }
+  .qr-art-embed { display: block; width: 100%; min-height: 860px; border: 0; background: #f4f2ec; }
+  @media (max-width: 600px) {
+    .qr-art-route { gap: 9px; padding-block: 7px 16px; }
+    .qr-art-local-note { font-size: .8rem; }
+    .qr-art-embed { min-height: 970px; }
+  }
+</style>
