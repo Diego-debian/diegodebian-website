@@ -157,12 +157,17 @@
     return { w: pick('width', 'totalOuterW'), h: pick('height', 'totalOuterH'), d: pick('depth', 'totalOuterD'), wall: Number(st.dfm.wallThickness) };
   }
 
+  let sizeTab = 'outer', holeTab = 'place', outerStep = 1, wallStep = 0.2, holeStep = 0.5;
+  const pane = (id, current, html) => `<div class="dd-pane" data-pane="${id}"${id === current ? '' : ' hidden'}>${html}</div>`;
   function sizeScreen() {
     const size = currentSize();
-    return `<div class="dd-sizes">${SIZE_FIELDS.map(([key, label, delta]) => stepper('size-' + key, label, size[key], delta, SIZE_BOUNDS[key])).join('')}
-        ${stepper('size-wall', 'Espesor de pared', size.wall, 0.2, SIZE_BOUNDS.wall)}</div>
-      ${optionalBlock()}
-      <button type="button" class="dd-link" id="dd-tech">Ajustes técnicos ▾</button>`;
+    return `${root.__ddUI.tabs([['outer', 'Exterior'], ['wall', 'Pared y bordes']], sizeTab)}
+      ${pane('outer', sizeTab, `<div class="dd-sizes">${SIZE_FIELDS.map(([key, label]) => stepper('size-' + key, label, size[key], outerStep, SIZE_BOUNDS[key], { w: 'x', h: 'y', d: 'z' }[key])).join('')}</div>
+        ${root.__ddUI.chips([0.1, 1, 5], outerStep)}`)}
+      ${pane('wall', sizeTab, `<div class="dd-sizes">${stepper('size-wall', 'Espesor de pared', size.wall, wallStep, SIZE_BOUNDS.wall)}</div>
+        ${root.__ddUI.chips([0.1, 0.2, 0.5], wallStep)}
+        ${optionalBlock()}
+        <button type="button" class="dd-link" id="dd-tech">Ajustes técnicos ▾</button>`)}`;
   }
 
   // Elementos opcionales de la carcasa cuadrada: incluidos en el diseño (se imprimen) o no. Es distinto de ocultarlos en el visor.
@@ -337,10 +342,10 @@
       <button type="button" class="dd-btn dash" id="dd-add">＋ Añadir una abertura</button>`;
   }
 
-  function stepper(field, label, value, delta, bounds) {
+  function stepper(field, label, value, delta, bounds, axis) {
     const lim = bounds ? ` min="${bounds[0]}" max="${bounds[1]}" data-dd-soft` : '';
-    return `<div class="dd-stepper"><button type="button" data-step="${field}" data-delta="${-delta}" aria-label="Menos ${label}">−</button>
-      <label>${label} (mm)<input type="number" step="${delta}"${lim} data-field="${field}" value="${esc(value)}"></label>
+    return `<div class="dd-stepper"${axis ? ` data-axis="${axis}"` : ''}><span class="dd-pname" aria-hidden="true">${label}</span><button type="button" data-step="${field}" data-delta="${-delta}" aria-label="Menos ${label}">−</button>
+      <label><span class="dd-sr">${label} (mm)</span><input type="number" step="${delta}"${lim} data-field="${field}" value="${esc(value)}"></label>
       <button type="button" data-step="${field}" data-delta="${delta}" aria-label="Más ${label}">＋</button></div>`;
   }
 
@@ -362,21 +367,23 @@
     const chips = (field, current, entries) => `<div class="dd-chips" role="group">${entries.map(([value, label]) => `<button type="button" class="dd-chip${value === current ? ' on' : ''}" data-pick="${field}" data-value="${value}" aria-pressed="${value === current}">${label}</button>`).join('')}</div>`;
     // Una abertura, en orden: dónde va, qué forma tiene y qué tamaño; lo demás queda en «Más ajustes».
     return `<button type="button" class="dd-btn dd-back-strong" id="dd-hole-back">${isDraftEditor() ? '← Volver sin añadirla' : '← Volver a mis aberturas'}</button>
-      ${notice ? `<div class="dd-alert" role="alert"><p>${esc(notice)}</p></div>` : ''}
-      <div class="dd-label">1 · ¿En qué pieza se hace?</div>
+      ${root.__ddUI.tabs([['place', 'Lugar'], ['size', 'Tamaño'], ['pos', 'Posición']], holeTab)}
+      <div class="dd-pane" data-pane="place"${holeTab === 'place' ? '' : ' hidden'}>
+      <div class="dd-label">¿En qué pieza se hace?</div>
       ${chips('target', h.target, pieces)}
       <p class="dd-hint" id="dd-hole-where">El hueco se cortará en: <strong>${esc(pieceName(h.target))}</strong>.</p>
-      ${problem ? `<div class="dd-alert" role="alert"><p>${esc(problem)}</p></div>` : ''}
-      <div class="dd-label">2 · ¿En qué cara de esa pieza?</div>
+      <div class="dd-label">¿En qué cara de esa pieza?</div>
       ${chips('face', h.face, faces)}
-      <div class="dd-label">3 · ¿Qué forma tiene?</div>
+      </div><div class="dd-pane" data-pane="size"${holeTab === 'size' ? '' : ' hidden'}>
+      <div class="dd-sizes">${stepper('w', circle ? 'Diámetro' : 'Ancho', h.w, holeStep, [1, 60], 'x')}${circle ? '' : stepper('h', 'Alto', h.h, holeStep, [1, 60], 'y')}</div>
+      ${root.__ddUI.chips([0.1, 0.5, 1], holeStep)}
+      <div class="dd-label">¿Qué forma tiene?</div>
       ${chips('type', h.type, types)}
-      <div class="dd-label">4 · ¿De qué tamaño?</div>
-      <div class="${circle ? '' : 'dd-two'}">${stepper('w', circle ? 'Diámetro' : 'Ancho', h.w, 0.5, [1, 60])}${circle ? '' : stepper('h', 'Alto', h.h, 0.5, [1, 60])}</div>
-      <div class="dd-label">Muévala</div>
+      </div><div class="dd-pane" data-pane="pos"${holeTab === 'pos' ? '' : ' hidden'}>
       <div class="dd-pad">${[['up', '▲', 'arriba'], ['left', '◀', 'a la izquierda'], ['down', '▼', 'abajo'], ['right', '▶', 'a la derecha']].map(([dir, mark, name]) => `<button type="button" data-arrow="${dir}" aria-label="Mover ${name}">${mark}</button>`).join('')}</div>
       <p class="dd-hint">Las flechas van como se ve la cara de frente.</p>
       <button type="button" class="dd-btn" id="dd-look">👁 Ver elemento</button>
+      </div>
       <details class="dd-more-box"${moreSettings ? ' open' : ''}><summary>Más ajustes ▾</summary><div class="dd-fields">
         ${isDraftEditor() ? '' : `<label>Nombre<input type="text" data-field="name" value="${esc(h.name)}"></label>`}
         <label>Pieza<select data-field="target">${options(h.target, targets)}</select></label>
@@ -384,7 +391,8 @@
         ${number('v', cylinder ? 'Posición Z (mm)' : 'Posición V (mm)', 0.5)}
         ${number('rot', 'Giro (°)', 5)}
         ${number('radius', 'Radio de puntas (mm)', 0.2)}
-      </div></details>`;
+      </div></details>
+      ${problem || notice ? `<div class="dd-alert dd-float" role="alert"><p>${esc(problem || notice)}</p></div>` : ''}`;
   }
 
   function editActions(isNew) {
@@ -466,7 +474,7 @@
       for (const id of ['dd-screen', 'panel-left', 'panel-right']) {
         const area = $(id);
         if (!area?.getClientRects().length) continue;
-        const target = [...area.querySelectorAll('input:not([type=hidden]):not([disabled]),select,textarea,button:not([disabled])')].find(e => e.getClientRects().length && !e.closest('details:not([open])'));
+        const target = [...area.querySelectorAll('input:not([type=hidden]):not(.dd-slider):not([disabled]),select,textarea,button:not([disabled])')].find(e => e.getClientRects().length && !e.closest('details:not([open])'));
         if (target) { target.focus(); target.scrollIntoView?.({ block: 'center' }); return; }
       }
     }, 300);
@@ -595,17 +603,27 @@
       $('dd-wizard-detail').textContent = 'Para cables, botones o sonido.';
     }
     const scroll = screen.scrollTop;
+    const focused = screen.contains(document.activeElement) ? focusKey(document.activeElement) : null;
     const html = current === 'shape' ? shapeScreen() : current === 'size' ? sizeScreen() : current === 'pieces' ? piecesScreen() : current === 'closure' ? closureScreen() : current === 'holes' ? (hole ? holeEditor(hole) : holeList())
       : current === 'colors' ? colorsScreen() : current === 'review' ? reviewScreen() : current === 'export' ? exportScreen() : '';
     screen.innerHTML = html;
     screen.scrollTop = scroll;
+    if (focused) screen.querySelector(focused)?.focus({ preventScroll: true });
   }
+  const focusKey = el => el.dataset?.step ? `[data-step="${el.dataset.step}"]${Number(el.dataset.delta) < 0 ? '[data-delta^="-"]' : ':not([data-delta^="-"])'}`
+    : el.dataset?.arrow ? `[data-arrow="${el.dataset.arrow}"]` : el.dataset?.ddTab ? `[data-dd-tab="${el.dataset.ddTab}"]` : el.dataset?.ddChip ? `button[data-dd-chip="${el.dataset.ddChip}"]` : null;
 
   function onClick(event) {
     const target = event.target.closest('button,summary');
     if (!target) return;
     const data = target.dataset;
-    if (target.id === 'dd-hole-back') { notice = null; if (isDraftEditor()) { $('hd-cancel').click(); moreSettings = false; render(); } else closeEditor(); }
+    if (data.ddTab) { if (current === 'holes') holeTab = data.ddTab; else sizeTab = data.ddTab; render(); }
+    else if (data.ddChip) {
+      const step = Number(data.ddChip);
+      if (current === 'holes') holeStep = step; else if (sizeTab === 'wall') wallStep = step; else outerStep = step;
+      render();
+    }
+    else if (target.id === 'dd-hole-back') { notice = null; if (isDraftEditor()) { $('hd-cancel').click(); moreSettings = false; render(); } else closeEditor(); }
     else if (data.thread) { const m = THREAD_MODES.find(x => x.id === data.thread); setThread({ radialClearanceMm: m.radialClearanceMm, axialClearanceMm: m.axialClearanceMm }); }
     else if (data.color) setColor(data.part, data.color);
     else if (data.opt) toggleOptional(data.opt);
@@ -621,12 +639,14 @@
     else if (target.id === 'dd-shape-undo') chooseShape(shapeBefore.enclosure.enclosureType || 'square');
     else if (data.edit) {
       editing = { id: data.edit, before: state().holes };
+      holeTab = 'size';
       removed = null;
       api().setHoleDraft(structuredClone(savedHole()));
       render();
       $('dd-screen').scrollTop = 0;
     } else if (target.id === 'dd-add') {
       removed = null;
+      holeTab = 'place';
       $('r01-new-hole').click();
       render();
     } else if (target.id === 'dd-restore') {

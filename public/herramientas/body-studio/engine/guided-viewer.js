@@ -55,8 +55,9 @@
     const place = () => {
       if (window.innerWidth < 900) { pop.style.top = pop.style.right = ''; return; }
       const r = button.getBoundingClientRect();
-      pop.style.top = Math.round(r.bottom + 8) + 'px';
-      pop.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+      // A la izquierda de la columna de iconos, para no taparla.
+      pop.style.top = Math.max(8, Math.round(Math.min(r.top, window.innerHeight - pop.offsetHeight - 8))) + 'px';
+      pop.style.right = Math.max(8, Math.round(window.innerWidth - r.left + 8)) + 'px';
     };
     window.addEventListener('resize', () => { if (!pop.hidden) place(); });
     const setOpen = open => {

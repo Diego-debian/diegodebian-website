@@ -279,7 +279,7 @@
   function start() {
     sweep(document.body);
     // Al abrirse el teclado del móvil cambia el alto: el campo que se está escribiendo se mantiene a la vista.
-    root.addEventListener('resize', () => { const f = document.activeElement; if (f?.classList.contains('dd-sl-field')) setTimeout(() => f.scrollIntoView({ block: 'center' }), 250); });
+    root.addEventListener('resize', () => { const f = document.activeElement; if (f?.classList.contains('dd-sl-field')) setTimeout(() => f.scrollIntoView({ block: 'nearest' }), 250); });
     new MutationObserver(muts => {
       for (const m of muts) {
         if (m.type === 'attributes') { sweep(m.target); continue; }
@@ -297,6 +297,15 @@
     note,
     dropPending(el) { if (el?.__ddSlider) PENDING.delete(el.__ddSlider.sig); },
     clearPending() { if (!PENDING.size) return; PENDING.clear(); document.querySelectorAll('input.dd-slider').forEach(refresh); },
+    // Nombre visible y paso de los botones − / + de un control ya creado.
+    describe(el, name, step) {
+      const s = el?.__ddSlider, ui = el?.__ddUi; if (!s || !ui) return;
+      s.label = name; if (step) { s.step = step; s.d = decimals(step); el.dataset.ddStep = String(step); }
+      ui.querySelector('[data-dir="-1"]').setAttribute('aria-label', 'Disminuir ' + name + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
+      ui.querySelector('[data-dir="1"]').setAttribute('aria-label', 'Aumentar ' + name + ' en ' + fmt(s.step, s.d) + ' ' + s.unit);
+      ui.querySelector('.dd-sl-field').setAttribute('aria-label', name + ': valor exacto en ' + s.unit);
+      el.setAttribute('aria-label', name);
+    },
     set(el, value) { if (el?.__ddApply) { el.__ddApply(Number(value)); el.dispatchEvent(new Event('change', { bubbles: true })); } },
     info: el => el?.__ddSlider || null
   };

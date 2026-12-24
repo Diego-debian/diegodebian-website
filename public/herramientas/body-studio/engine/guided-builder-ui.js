@@ -32,6 +32,51 @@
   let preCleaned = false;
   let bootHold = !root.__ddHadAutosave && !/[?&]plantilla/.test(root.location.search);
 
+  // Los avisos flotantes se pueden minimizar. Solo presentación: el texto y las acciones de recuperación
+  // siguen en el aviso y vuelven al abrirlo. Un aviso con contenido nuevo aparece abierto.
+  function minimizableNotices() {
+    const SELECTOR = '#r01-build-failure,.dd-limit,.dd-float';
+    const minimized = new Map(); // aviso → contenido que se minimizó
+    const keyOf = n => n.id || (n.dataset.limitFor ? 'limit-' + n.dataset.limitFor : 'screen');
+    const contentOf = n => [...n.children].filter(c => !c.classList.contains('dd-min')).map(c => c.textContent).join(' ').replace(/\s+/g, ' ').trim();
+    const label = (n, on) => {
+      if (!on) return '▾';
+      if (n.classList.contains('dd-pending-card')) return '⚠ Cambio pendiente ▴';
+      return n.classList.contains('dd-limit') ? '⚠ Límite alcanzado ▴' : '⚠ Ver aviso ▴';
+    };
+    const sync = () => {
+      for (const key of [...minimized.keys()]) if (key === 'r01-build-failure' && document.getElementById(key)?.classList.contains('hidden')) minimized.delete(key);
+      for (const notice of document.querySelectorAll(SELECTOR)) {
+        const key = keyOf(notice);
+        let button = notice.querySelector(':scope > .dd-min');
+        if (!button) {
+          button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'dd-min';
+          button.addEventListener('click', event => {
+            event.stopPropagation();
+            if (minimized.has(key)) minimized.delete(key); else minimized.set(key, contentOf(notice));
+            sync();
+          });
+          notice.append(button); // al final: el primer botón del aviso sigue siendo su acción
+        }
+        if (minimized.has(key) && minimized.get(key) !== contentOf(notice)) minimized.delete(key);
+        const on = minimized.has(key), text = label(notice, on);
+        if (notice.classList.contains('dd-min-on') !== on) notice.classList.toggle('dd-min-on', on);
+        if (button.textContent !== text) button.textContent = text;
+        if (on) button.removeAttribute('aria-label'); else if (!button.hasAttribute('aria-label')) button.setAttribute('aria-label', 'Minimizar aviso');
+        if (button.getAttribute('aria-expanded') !== String(!on)) button.setAttribute('aria-expanded', String(!on));
+      }
+    };
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      root.requestAnimationFrame(() => { queued = false; sync(); });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    sync();
+  }
+
   function waitForApp() {
     if (!root.App || !root.App.__body01 || !root.__rebuild01UI || !root.__ddScreens || !document.getElementById('main-workspace')) {
       root.setTimeout(waitForApp, 40);
@@ -49,7 +94,7 @@
     header.id = 'dd-guided-header';
     header.setAttribute('aria-label', 'Diseño guiado');
     header.innerHTML = `
-      <div class="dd-bar"><img src="./assets/brand/diegodebian-claro.png" alt="DiegoDebian"><i></i><b>Body Studio</b><span class="dd-space"></span>
+      <div class="dd-bar"><img src="./assets/brand/favicon_192.png" alt="DiegoDebian"><span class="dd-title"><b>DD Body Studio</b><small>Diseña tu carcasa en 3D</small></span><span class="dd-space"></span>
         <button type="button" id="dd-new" class="dd-pill" aria-label="Nuevo proyecto">＋ Nuevo</button>
         <button type="button" id="dd-open" class="dd-pill" aria-label="Abrir proyecto guardado">Abrir</button>
         <button type="button" id="dd-download-copy" class="dd-pill dd-copy" data-dd-download aria-label="Guardar copia de mi proyecto (.json)"><span class="dd-long">⬇ Guardar copia</span><span class="dd-short">⬇ Copia</span></button>
@@ -75,8 +120,30 @@
 
     const views = document.createElement('div');
     views.id = 'dd-views';
-    views.innerHTML = '<div class="dd-corner"><button type="button" id="dd-corner-undo">↶ Deshacer</button><button type="button" id="dd-fit">Ver todo</button><button type="button" id="dd-compact" class="dd-compact-toggle">Achicar vista</button></div><div class="dd-seg"><button type="button" data-view="exterior" class="on">Por fuera</button><button type="button" data-view="transparent">Por dentro</button><button type="button" data-view="exploded">Piezas</button></div>';
+    views.innerHTML = '<div class="dd-corner"><button type="button" id="dd-expand" aria-pressed="false" aria-label="Ampliar vista">Ampliar vista</button><button type="button" id="dd-corner-undo">↶ Deshacer</button><button type="button" id="dd-fit">Ver todo</button><button type="button" id="dd-compact" class="dd-compact-toggle">Achicar vista</button></div><div class="dd-seg"><button type="button" data-view="exterior" class="on">Por fuera</button><button type="button" data-view="transparent">Por dentro</button><button type="button" data-view="exploded">Piezas</button></div>';
     document.getElementById('panel-center').appendChild(views);
+
+    // «Ampliar vista»: el visor ocupa la pantalla y vuelve con el mismo botón o con Escape.
+    const expand = document.getElementById('dd-expand');
+    const setExpanded = on => {
+      document.body.toggleAttribute('data-dd-expanded', on);
+      expand.setAttribute('aria-pressed', String(on));
+      expand.textContent = on ? 'Cerrar vista ampliada' : 'Ampliar vista';
+      expand.setAttribute('aria-label', expand.textContent);
+      root.setTimeout(() => { root.dispatchEvent(new Event('resize')); requestFit(); }, 60);
+    };
+    expand.addEventListener('click', () => setExpanded(!document.body.hasAttribute('data-dd-expanded')));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.body.hasAttribute('data-dd-expanded')) setExpanded(false); });
+    // Los avisos flotan sobre el visor: la hoja de estilos necesita saber dónde empieza y dónde acaba.
+    const visor = document.getElementById('panel-center');
+    const placeNotices = () => {
+      const box = visor.getBoundingClientRect();
+      document.body.style.setProperty('--dd-vt', Math.round(box.top) + 'px');
+      document.body.style.setProperty('--dd-vb', Math.round(box.bottom) + 'px');
+    };
+    new ResizeObserver(placeNotices).observe(visor);
+    root.addEventListener('resize', () => root.requestAnimationFrame(placeNotices));
+    minimizableNotices();
 
     const footer = document.createElement('nav');
     footer.id = 'dd-guided-footer';
@@ -160,6 +227,7 @@
       detailOpen = false;
       root.__ddScreens.reset();
     }
+    placeFailureBanner();
     const wasMode = document.body.classList.contains('dd-guided-mode');
     document.body.classList.toggle('dd-guided-mode', mode === 'guided');
     const settings = root.App.__body01.getState().manufacturing || {};
@@ -190,6 +258,21 @@
     root.setTimeout(() => root.dispatchEvent(new Event('resize')), 100);
     endBoot();
   }
+
+  // En el asistente el aviso de recuperación vive dentro del visor: así nunca empuja los controles. En el modo avanzado vuelve a su sitio.
+  let bannerHome = null;
+  function placeFailureBanner() {
+    const banner = document.getElementById('r01-build-failure'), visor = document.getElementById('panel-center');
+    if (!banner || !visor) return;
+    bannerHome ||= { parent: banner.parentNode, next: banner.nextSibling };
+    if (mode === 'guided') visor.appendChild(banner);
+    else bannerHome.parent.insertBefore(banner, bannerHome.next);
+  }
+
+  // Pestañas y selector de paso compartidos por las pantallas del asistente.
+  const tabsHtml = (entries, current) => `<div class="dd-tabs" role="tablist">${entries.map(([id, name]) => `<button type="button" role="tab" data-dd-tab="${id}" aria-selected="${id === current}">${name}</button>`).join('')}</div>`;
+  const chipsHtml = (values, current, unit) => `<div class="dd-steprow" role="group" aria-label="Paso de ajuste"><span>Paso</span>${values.map(v => `<button type="button" data-dd-chip="${v}" aria-pressed="${v === current}">${v}${unit === '°' ? '°' : ''}</button>`).join('')}${unit === '°' ? '' : '<span>mm</span>'}</div>`;
+  root.__ddUI = { tabs: tabsHtml, chips: chipsHtml };
 
   // Retira la pantalla de carga (html.dd-boot) cuando el asistente ya está dibujado.
   function endBoot() {
@@ -312,8 +395,16 @@
   const BACK = { electronics: '← Volver a mis componentes', supports: '← Volver a mis soportes' };
   const backLabel = () => BACK[currentKey] || '← Volver a la lista';
 
+  // El componente que se edita está dentro de la carcasa: mientras se edita se ve «por dentro» y al salir se recupera la vista.
+  let viewBeforeEdit = false;
+  function showEdited(open) {
+    if (open && !viewBeforeEdit && document.querySelector('#dd-views [data-view="exterior"].on')) { viewBeforeEdit = true; showView('transparent'); }
+    else if (!open && viewBeforeEdit) { viewBeforeEdit = false; showView('exterior'); }
+  }
+
   function setDetail(open) {
     detailOpen = open;
+    showEdited(open && currentKey === 'electronics');
     const panel = open ? 'right' : document.body.hasAttribute('data-dd-more') ? 'left' : CATALOG[currentKey].panel;
     if (!open) { document.body.removeAttribute('data-dd-tech'); document.getElementById('dd-detail-back').textContent = backLabel(); }
     else if (!document.body.hasAttribute('data-dd-tech')) document.getElementById('dd-detail-back').textContent = backLabel();

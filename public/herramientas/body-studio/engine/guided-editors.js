@@ -359,23 +359,97 @@
   root.addEventListener('dd-references-changed', refreshImports);
 
   /* ---------- Componentes: editor ---------- */
+  // Mover, tamaño y girar en pestañas: una fila por parámetro. La pestaña y el paso se recuerdan al redibujar.
+  const COMP_STEPS = { move: [[0.1, 0.5, 1, 5], 'mm'], size: [[0.1, 0.2, 1, 5], 'mm'], turn: [[1, 5, 15, 90], '°'] };
+  const compStep = { move: 0.5, size: 0.2, turn: 5 };
+  let compTab = 'move';
+  const MOVE_NAME = { x: 'Izquierda / Derecha', y: 'Abajo / Arriba', z: 'Atrás / Adelante' };
+  const DIM_NAME = { pcbW: 'Ancho de placa', pcbH: 'Alto de placa', pcbT: 'Grosor de placa', w: 'Ancho', h: 'Alto', d: 'Profundidad', visW: 'Ancho visible', visH: 'Alto visible', glassW: 'Ancho del cristal', glassH: 'Alto del cristal', visOffX: 'Visor a lo ancho', visOffY: 'Visor a lo alto', holeDia: 'Diámetro de agujeros', holeSpacingX: 'Separación a lo ancho', holeSpacingY: 'Separación a lo alto', connH: 'Alto del conector', cableClear: 'Espacio del cable', usbW: 'Ancho del USB', usbH: 'Alto del USB', antennaZone: 'Zona de antena', dia: 'Diámetro', travel: 'Recorrido', extH: 'Alto exterior', outerDia: 'Diámetro exterior', innerDia: 'Diámetro interior', ledCount: 'Número de LED', diffuserH: 'Grosor del difusor', thermalGap: 'Espacio térmico' };
+  const MAIN_DIMS = ['pcbW', 'pcbH', 'pcbT', 'w', 'h', 'd', 'outerDia', 'innerDia', 'dia'];
+  const AXIS_OF = { pcbW: 'x', pcbH: 'y', pcbT: 'z', w: 'x', h: 'y', d: 'z' };
+  const paramRow = (input, name, axis) => {
+    const row = input.parentElement;
+    row.classList.add('dd-p');
+    if (axis) row.dataset.axis = axis;
+    const label = row.matches('label') ? row : row.querySelector('label');
+    labelText(label, name);
+    return row;
+  };
+  const describe = (input, name, step) => { root.DDSliders.convert(input); root.DDSliders.describe(input, name, step); };
+  function applyCompSteps(card) {
+    for (const [tab, selector] of [['move', '#ci-x,#ci-y,#ci-z'], ['size', '[data-comp-dim]'], ['turn', '#ci-rx,#ci-ry,#ci-rz']]) {
+      for (const input of card.querySelectorAll(selector)) root.DDSliders.describe(input, input.closest('.dd-p')?.dataset.name || input.getAttribute('aria-label'), compStep[tab]);
+    }
+  }
+  function showCompTab(card) {
+    for (const tab of card.querySelectorAll('[data-dd-tab]')) tab.setAttribute('aria-selected', String(tab.dataset.ddTab === compTab));
+    for (const pane of card.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== compTab;
+    const [values, unit] = COMP_STEPS[compTab];
+    card.querySelector('.dd-steps-slot').innerHTML = root.__ddUI.chips(values, compStep[compTab], unit);
+  }
+
   function componentEditor() {
     const x = $('ci-x');
     const card = x?.closest('.card-surface');
     if (!card || card.dataset.ddDone) return;
     card.dataset.ddDone = 'component';
-    card.firstElementChild.classList.add('dd-hidden');
-    for (const axis of ['x', 'y', 'z']) { setLabel('ci-' + axis, POS_LABEL[axis]); setLabel('ci-r' + axis, ROT_LABEL[axis]); }
+    card.classList.add('dd-comp-editor');
+    const [kind, name] = card.children;
+    kind.classList.add('dd-hidden');
+    name.classList.add('dd-comp-name');
     // Dos ideas distintas: estar en el diseño (se imprime y se corta para él) y verse en el visor (solo presentación).
     setLabel('ci-active', 'Incluido en el diseño');
     setLabel('ci-visible', 'Mostrar en el visor');
     $('ci-active').closest('.grid')?.insertAdjacentHTML('afterend', '<p class="dd-hint">«Incluido» decide si cuenta para el diseño. «Mostrar» solo cambia lo que usted ve.</p>');
-    const rotGrid = $('ci-rx').parentElement.parentElement;
-    const nodes = [rotGrid];
-    for (let next = rotGrid.nextElementSibling; next && next.id !== 'ci-apply'; next = next.nextElementSibling) nodes.push(next);
-    rotGrid.insertAdjacentHTML('beforebegin', '<div class="dd-sub">Girar el componente</div>');
-    const sub = rotGrid.previousElementSibling;
-    const box = more('component', [sub, ...nodes], $('ci-apply'));
+    const moveGrid = $('ci-x').parentElement.parentElement, rotGrid = $('ci-rx').parentElement.parentElement;
+    const extra = rotGrid.nextElementSibling;
+    const pane = id => { const el = document.createElement('div'); el.dataset.pane = id; el.className = 'dd-pane'; return el; };
+    const move = pane('move'), size = pane('size'), turn = pane('turn');
+    const rows = [];
+    for (const axis of ['x', 'y', 'z']) {
+      rows.push([$('ci-' + axis), MOVE_NAME[axis], axis, move, 'move'], [$('ci-r' + axis), ROT_LABEL[axis], axis, turn, 'turn']);
+    }
+    for (const [input, label, axis, host, tab] of rows) {
+      const row = paramRow(input, label, axis);
+      row.dataset.name = label;
+      host.appendChild(row);
+      describe(input, label, compStep[tab]);
+    }
+    const dims = [...card.querySelectorAll('[data-comp-dim]')];
+    let extraDims = null;
+    if (dims.length) {
+      const rest = [];
+      for (const input of dims) {
+        const key = input.dataset.compDim, label = DIM_NAME[key] || key;
+        const row = paramRow(input, label, AXIS_OF[key]);
+        row.dataset.name = label;
+        describe(input, label, compStep.size);
+        if (MAIN_DIMS.includes(key)) size.appendChild(row); else rest.push(row);
+      }
+      if (rest.length) {
+        for (const row of rest) size.appendChild(row);
+        extraDims = more('dims', rest, null);
+        extraDims.querySelector('summary').textContent = 'Más medidas ▾';
+        extraDims.dataset.pane = 'size';
+      }
+      extra.remove();
+    } else size.appendChild(extra); // anillo LED: su alojamiento completo
+    moveGrid.remove();
+    rotGrid.remove();
+    const tabs = make(root.__ddUI.tabs([['move', 'Mover'], ['size', 'Tamaño'], ['turn', 'Girar']], compTab)).firstElementChild;
+    const slot = make('');
+    slot.className = 'dd-steps-slot';
+    name.after(tabs, move, size, turn, slot);
+    if (extraDims) slot.after(extraDims);
+    const options = [...card.children].filter(el => el.querySelector?.('#ci-active') || el.matches('p.dd-hint'));
+    const box = more('component', options, $('ci-apply'));
+    box.querySelector('summary').textContent = 'Opciones del componente ▾';
+    card.addEventListener('click', event => {
+      const tab = event.target.closest('[data-dd-tab]'), chip = event.target.closest('[data-dd-chip]');
+      if (tab) { compTab = tab.dataset.ddTab; showCompTab(card); }
+      else if (chip) { compStep[compTab] = Number(chip.dataset.ddChip); applyCompSteps(card); showCompTab(card); }
+    });
+    showCompTab(card);
     const actions = make('<button type="button" class="dd-btn" data-comp-act="dup">⧉ Duplicar</button><button type="button" class="dd-btn danger" data-comp-act="del">✕ Quitar componente</button>');
     actions.className = 'dd-two';
     actions.addEventListener('click', event => {
@@ -384,7 +458,7 @@
       if (act === 'dup') root.App.duplicateComp(id);
       else if (act === 'del') removeComponent(id);
     });
-    box.after(actions);
+    box.querySelector('.dd-more-inner').appendChild(actions);
   }
 
   // Un soporte cuya pieza ya no existe (p. ej. «Cuerpo central» en una carcasa de 2 piezas) hace fallar el cálculo: se marca en la lista.

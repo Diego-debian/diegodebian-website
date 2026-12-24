@@ -1,7 +1,7 @@
 {
   "aplicacion": "DD Body Studio",
   "archivos": 51,
-  "bytes": 3909591,
+  "bytes": 3942311,
   "nota": "Sitio estático: sin servidor, cuentas ni base de datos. Servir con MIME application/wasm para .wasm.",
   "files": [
     {
@@ -56,13 +56,13 @@
     },
     {
       "path": "engine/guided-builder-ui.js",
-      "bytes": 27910,
-      "sha256": "d346b2acc372ca727df3419689f729dc56f1462f0f1a3c3a06dd285819c461b7"
+      "bytes": 33859,
+      "sha256": "7b3a4eb5c05eef3b85bd706e74322d4c67f2aeb30339d5cae0a66873cd0301e6"
     },
     {
       "path": "engine/guided-editors.js",
-      "bytes": 43200,
-      "sha256": "140bd71d64b83a78977ed4f5156cc11253f0321ffe1a9709627077d53903fd68"
+      "bytes": 47848,
+      "sha256": "8b81ed0aea68094e76824cabe43f1bc7228dd3960d53437592463cb90b4d45cb"
     },
     {
       "path": "engine/guided-projects.js",
@@ -71,8 +71,8 @@
     },
     {
       "path": "engine/guided-screens.js",
-      "bytes": 46268,
-      "sha256": "0ceb5d071988d824e8f3796bc5317adba1836ccd0c4d0bd82eb4bc2e5f88284d"
+      "bytes": 48115,
+      "sha256": "be4ccacd4aeefe193ea3c687099fd95af1c9df87f294f3910115cc694293ead2"
     },
     {
       "path": "engine/guided-start.js",
@@ -81,13 +81,13 @@
     },
     {
       "path": "engine/guided-theme.css",
-      "bytes": 44480,
-      "sha256": "0e53e1f69feec174841981aa7badd2351603db14306b228846fd5a87d1d446a8"
+      "bytes": 63919,
+      "sha256": "4fa5f122a7d12a551d0e36b06ed327cfa9e2cbc6bff1537d6db92160cd7207c5"
     },
     {
       "path": "engine/guided-viewer.js",
-      "bytes": 5290,
-      "sha256": "d6277aadf278e011dbfc649d49a8c68c982d5bcf579893931cfc9dbee8dfa2a0"
+      "bytes": 5418,
+      "sha256": "a53b285ccc4bbe945627cb7d83beb3ba6b9bfa154600140de16d8fe2b9c19c91"
     },
     {
       "path": "engine/keyring-anchors.js",
@@ -141,8 +141,8 @@
     },
     {
       "path": "engine/slider-controls.js",
-      "bytes": 18296,
-      "sha256": "16904c89ff4b48353a4d4eeceeea6a4029dabe13876eba8e161eba944cdb004b"
+      "bytes": 19005,
+      "sha256": "793e074e6af56db58b20a9ea7245caec9cc166bec73e26baefbd666b25f06a2d"
     },
     {
       "path": "engine/text-labels.js",
