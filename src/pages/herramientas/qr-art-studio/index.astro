@@ -3,9 +3,6 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { contact } from '../../../data/commercial';
 
 const message = 'Hola, quiero solicitar una personalización de QR Art Studio.';
-const runtimeParams = new URLSearchParams({ embed: '1', whatsappUrl: contact.whatsappUrl, message });
-const runtimeSrc = `/herramientas/qr-art-studio/runtime.html?${runtimeParams.toString()}`;
-
 const applicationStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -25,40 +22,86 @@ const applicationStructuredData = {
   description="Combina una imagen con una dirección web, crea un QR artístico y comprueba su lectura antes de descargarlo como PNG."
   structuredData={applicationStructuredData}
 >
-  <div id="qr-art-route" class="wrap view qr-art-route">
-    <nav class="crumbs" aria-label="Ruta">
-      <a href="/herramientas/">Herramientas digitales</a>
-      <span aria-current="page">QR Art Studio</span>
-    </nav>
-    <p class="qr-art-local-note">La imagen se procesa en este navegador. QR Art Studio no usa cámara ni escáner.</p>
-    <iframe
-      id="qr-art-embed"
-      class="qr-art-embed"
-      src={runtimeSrc}
-      title="Asistente de cuatro pasos de QR Art Studio"
-      loading="eager"
-      referrerpolicy="same-origin"
-    ></iframe>
+  <div class="wrap view qr-art-route">
+    <div class="qr-head">
+      <nav class="crumbs" aria-label="Ruta">
+        <a href="/herramientas/">Herramientas</a>
+      </nav>
+      <h1 id="page-title">QR Art Studio</h1>
+    </div>
+
+    <section class="qr-art-app" data-step="1" aria-labelledby="page-title">
+      <div class="app-shell">
+        <div id="qr-art-main">
+          <nav class="stepper" aria-label="Pasos del asistente">
+            <div class="qr-sr" id="step-progress" role="progressbar" aria-label="Progreso de creación" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Paso 1 de 4: Tu imagen"><span id="progress-fill"></span></div>
+            <ol>
+              <li class="step-item is-active" data-step-label="1" aria-current="step"><span>01</span><b>Imagen</b></li>
+              <li class="step-item" data-step-label="2"><span>02</span><b>Destino</b></li>
+              <li class="step-item" data-step-label="3"><span>03</span><b>Estilo</b></li>
+              <li class="step-item" data-step-label="4"><span>04</span><b>Resultado</b></li>
+            </ol>
+          </nav>
+          <section class="workspace">
+            <section class="wizard-card" aria-labelledby="step-title">
+              <div class="wizard-body">
+              <div class="section-heading"><div><p class="eyebrow hidden" id="step-kicker">01 · IMAGEN</p><h2 id="step-title">Elige tu imagen</h2></div><span class="step-count hidden" id="step-count">1 / 4</span></div>
+              <div class="step-panel" data-panel="1">
+                <label class="upload-card" for="image-file" id="upload-card">
+                  <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp">
+                  <span class="upload-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="8" width="38" height="32" rx="7" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="3.5" stroke="currentColor" stroke-width="2"/><path d="m8 35 11-10 7 6 5-5 9 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="upload-action" id="upload-action">Seleccionar imagen</span><span class="upload-description" id="upload-description">JPG, PNG o WEBP</span>
+                </label>
+                <div class="image-selection hidden" id="image-selection"><img id="image-preview" alt="Vista previa de la imagen seleccionada"><div class="image-meta"><strong id="image-name"></strong><span>Imagen preparada</span></div><button class="text-button" type="button" id="remove-image">Cambiar</button></div>
+                <p class="inline-help">Buen contraste y rostro centrado mejoran la lectura. La imagen se procesa en este navegador; no se usa cámara ni escáner.</p>
+              </div>
+              <div class="step-panel hidden" data-panel="2">
+                <label class="field-label" for="destination-url">URL</label>
+                <div class="input-wrap"><input id="destination-url" type="url" inputmode="url" autocomplete="url" placeholder="https://diegodebian.online" aria-describedby="url-help url-error"></div>
+                <p class="field-help" id="url-help">Enlace al que apuntará tu código QR. Incluye <strong>https://</strong></p><p class="field-error" id="url-error" role="alert"></p>
+                <figure class="destination-image-preview"><figcaption>Vista previa de tu imagen</figcaption><img id="destination-image-preview" alt="Imagen seleccionada para el código QR"></figure>
+              </div>
+              <div class="step-panel hidden" data-panel="3">
+                <fieldset class="choice-group"><legend>Color</legend><div class="choice-grid two">
+                  <label class="choice-card selected"><input type="radio" name="color-mode" value="bw" checked><span class="swatch swatch-mono" aria-hidden="true"></span><span><b>Blanco y negro</b><small>Contraste alto</small></span></label>
+                  <label class="choice-card"><input type="radio" name="color-mode" value="color"><span class="swatch swatch-color" aria-hidden="true"></span><span><b>Color de imagen</b><small>Tonos del retrato</small></span></label>
+                </div></fieldset>
+                <fieldset class="choice-group pattern-group"><legend>Trama</legend><div class="choice-grid three">
+                  <label class="choice-card selected"><input type="radio" name="qr-style" value="binary" checked><span class="pattern pattern-binary" aria-hidden="true"></span><span><b>Retrato</b><small>Equilibrado</small></span></label>
+                  <label class="choice-card"><input type="radio" name="qr-style" value="large"><span class="pattern pattern-large" aria-hidden="true"></span><span><b>Módulos</b><small>Formas claras</small></span></label>
+                  <label class="choice-card"><input type="radio" name="qr-style" value="dense"><span class="pattern pattern-dense" aria-hidden="true"></span><span><b>Trama</b><small>Más detalle</small></span></label>
+                </div></fieldset>
+                <fieldset class="choice-group fidelity-group"><legend>Fidelidad del retrato</legend><div class="choice-grid three">
+                  <label class="choice-card selected"><input type="radio" name="fidelity" value="low" checked><span><b>Lectura alta</b><small>Recomendado</small></span></label>
+                  <label class="choice-card"><input type="radio" name="fidelity" value="medium"><span><b>Equilibrada</b><small>Más detalle</small></span></label>
+                  <label class="choice-card"><input type="radio" name="fidelity" value="high"><span><b>Retrato alto</b><small>Más detalle</small></span></label>
+                </div></fieldset>
+                <p class="inline-help">Cada opción conserva la zona de lectura del QR. El resultado se verifica antes de descargarlo.</p>
+              </div>
+              <div class="step-panel hidden" data-panel="4">
+                <aside class="preview-card" id="preview-card" aria-label="Código QR generado">
+                  <div class="preview-heading hidden"><div><p class="eyebrow">LIENZO</p><h2 id="preview-title">Vista previa</h2></div><span class="preview-tag" id="preview-tag">Diseño local</span></div>
+                  <div class="preview-stage" id="preview-stage"><div class="preview-placeholder" id="preview-placeholder"><span class="preview-icon" aria-hidden="true">✦</span><strong>Tu diseño empieza aquí</strong><span>Avanza para crear tu código artístico</span></div></div>
+                </aside>
+                <div class="verification" id="verification" data-verification="pending" role="status" aria-live="polite"><span class="verification-icon" aria-hidden="true">…</span><div><strong id="verification-title">Verificando el código</strong><p id="verification-message">La lectura se comprueba localmente con jsQR.</p></div></div>
+                <p class="decoded-url hidden" id="decoded-url"></p><p class="technical-summary" id="technical-summary"></p>
+                <div class="result-actions"><button class="primary-button download-button" id="download-png" type="button" disabled>Descargar PNG <span aria-hidden="true">↓</span></button><a class="commercial-button is-disabled" id="commercial-link" aria-disabled="true" tabindex="-1" href="#">Solicitar personalización <span aria-hidden="true">↗</span></a></div>
+                <p class="commercial-note" id="commercial-note">El enlace comercial se configura al integrar la herramienta en el sitio.</p>
+              </div>
+              <div class="wizard-error" id="wizard-error" role="alert"></div>
+              </div>
+              <div class="wizard-footer"><button class="secondary-button" id="back-button" type="button" disabled><span aria-hidden="true">←</span> Atrás</button><button class="primary-button" id="next-button" type="button">Siguiente <span aria-hidden="true">→</span></button></div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </section>
   </div>
+  <link rel="stylesheet" href="/herramientas/qr-art-studio/src/app.css">
+  <script is:inline define:vars={{ whatsappUrl: contact.whatsappUrl, message }}>
+    window.DD_QR_STUDIO_CONFIG = { whatsappUrl, message };
+  </script>
+  <script is:inline src="/herramientas/qr-art-studio/vendor/jsQR-1.4.0.min.js"></script>
+  <script is:inline src="/herramientas/qr-art-studio/vendor/qrcode-generator-1.4.4.min.js"></script>
+  <script is:inline type="module" src="/herramientas/qr-art-studio/src/app.js"></script>
 </BaseLayout>
-
-<script is:inline>
-  const qrArtFrame = document.getElementById('qr-art-embed');
-  window.addEventListener('message', (event) => {
-    if (event.origin !== window.location.origin || event.source !== qrArtFrame?.contentWindow) return;
-    if (event.data?.type !== 'dd-qr-art-height') return;
-    const height = Number(event.data.height);
-    if (Number.isFinite(height) && height >= 500 && height <= 6000) qrArtFrame.style.height = `${Math.ceil(height)}px`;
-  });
-</script>
-
-<style>
-  .qr-art-route { gap: 12px; padding-block: 10px 24px; }
-  .qr-art-local-note { margin: 0; color: var(--text-soft); font-size: .86rem; line-height: 1.45; }
-  .qr-art-embed { display: block; width: 100%; min-height: 860px; border: 0; background: #f4f2ec; }
-  @media (max-width: 600px) {
-    .qr-art-route { gap: 9px; padding-block: 7px 16px; }
-    .qr-art-local-note { font-size: .8rem; }
-    .qr-art-embed { min-height: 970px; }
-  }
-</style>

@@ -1,11 +1,11 @@
-﻿import { createQrEngine } from './engine.js';
+import { createQrEngine } from './engine.js';
 import { getCommercialConfig } from './config.js';
 
 const engine = createQrEngine(window.qrcode, window.jsQR);
 const $ = (selector) => document.querySelector(selector);
 const state = { step: 1, image: null, imageUrl: '', fileName: '', result: null };
-const titles = ['Tu imagen', 'Tu destino', 'Tu estilo', 'Tu creación'];
-const kickers = ['PASO 1 · EMPIEZA POR UNA IMAGEN', 'PASO 2 · ELIGE A DÓNDE LLEVA', 'PASO 3 · DEFINE EL RESULTADO', 'PASO 4 · REVISA Y DESCARGA'];
+const titles = ['Elige tu imagen', 'Destino del QR', 'Elige el estilo', 'Tu QR está listo'];
+const kickers = ['01 · IMAGEN', '02 · DESTINO', '03 · ESTILO', '04 · RESULTADO'];
 
 function clearMessage() {
   $('#wizard-error').textContent = '';
@@ -16,7 +16,7 @@ function setError(message) {
 }
 function showStep(step, focusHeading) {
   state.step = step;
-  document.body.dataset.step = String(step);
+  $('.qr-art-app').dataset.step = String(step);
   document.querySelectorAll('[data-panel]').forEach((panel) => {
     panel.classList.toggle('hidden', Number(panel.dataset.panel) !== step);
   });
@@ -27,22 +27,23 @@ function showStep(step, focusHeading) {
     if (itemStep === step) item.setAttribute('aria-current', 'step');
     else item.removeAttribute('aria-current');
   });
-  const progress = $('.stepper');
+  const progress = $('#step-progress');
   progress.setAttribute('aria-valuenow', String(step));
   progress.setAttribute('aria-valuetext', 'Paso ' + step + ' de 4: ' + titles[step - 1]);
   $('#progress-fill').style.width = ((step - 1) / 3 * 100) + '%';
   $('#step-title').textContent = titles[step - 1];
   $('#step-kicker').textContent = kickers[step - 1];
-  $('#step-count').textContent = '0' + step + ' / 04';
-  $('#preview-title').textContent = step === 4 ? 'Tu QR artístico' : (state.image ? 'Tu imagen' : titles[step - 1]);
+  $('#step-count').textContent = step + ' / 4';
+  $('#preview-title').textContent = 'Vista previa';
   $('#back-button').disabled = step === 1;
   $('#next-button').classList.toggle('hidden', step === 4);
   $('#next-button').textContent = step === 3 ? 'Crear mi QR →' : 'Siguiente →';
   clearMessage();
+  // Cada paso empieza arriba: evita quedar a media página tras pulsar un botón inferior.
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
   if (focusHeading) {
     $('#step-title').setAttribute('tabindex', '-1');
     $('#step-title').focus({ preventScroll: true });
-    $('#step-title').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 }
 function updatePreview() {
@@ -89,10 +90,11 @@ function handleImage(file) {
     state.imageUrl = imageUrl;
     state.fileName = file.name;
     $('#image-preview').src = imageUrl;
+    $('#destination-image-preview').src = imageUrl;
     $('#image-name').textContent = file.name;
     $('#image-selection').classList.remove('hidden');
     $('#upload-card').classList.add('hidden');
-    $('#preview-title').textContent = 'Tu imagen';
+    $('#preview-title').textContent = 'Vista previa';
     state.result = null;
     updatePreview();
   };
@@ -109,6 +111,7 @@ function removeImage() {
   state.fileName = '';
   state.result = null;
   $('#image-file').value = '';
+  $('#destination-image-preview').removeAttribute('src');
   $('#image-selection').classList.add('hidden');
   $('#upload-card').classList.remove('hidden');
   updatePreview();
@@ -219,5 +222,3 @@ $('#commercial-link').addEventListener('click', (event) => {
 showStep(1, false);
 updatePreview();
 syncChoiceCards();
-
-
