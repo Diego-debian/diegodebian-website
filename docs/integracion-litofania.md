@@ -1,5 +1,26 @@
 # Integración del Estudio de litofanías
 
+## Reconstrucción para publicación — 2026-12-27
+
+La primera integración se preparó sobre `main` (`48fcb4e1f5454a006bcdaad4f19de16bcfd6b5b8`), pero esa base no contenía la publicación más reciente de QR Art Studio. El registro de `STATUS.md` y la comprobación del sitio público identificaron `e532f702c57235d40455fb852ee7683be33bdd6a` en `integration/qr-art-studio-01` como la base que corresponde a la versión desplegada: ese commit contiene la corrección de QR y las páginas actuales de Inicio, Herramientas y Body Studio.
+
+Se creó un worktree de publicación separado, rama local `feature/lithophane-studio-production-base`, y se aplicaron allí los dos commits de Litofanía Studio (`3e0897ba167c10896484d91d92ee6e7bed015620` y `d2d3832358001d4390afdcff05446c340b2e367d`). El resultado local es `faca9be`. El diff desde `e532f70` queda en la integración de Litofanía, el enlace de catálogo, las cabeceras de sus recursos y documentación/evidencias; no cambia archivos de QR Art Studio, Body Studio, Inicio ni el diseño de navegación.
+
+### Verificación sobre la base reconstruida
+
+- `npm.cmd test`: Astro check PASS (66 archivos, 0 errores/avisos/hints) y build PASS (49 páginas; incluye QR y las dos rutas de Litofanía).
+- Suite del motor en el origen `feature/cierre-cautivo` (`node --test tests/*.test.mjs`): 63/63 PASS.
+- Edge headless sobre el preview reconstruido: cargó un PNG local de demostración, recorrió espesores, colores, huecos, LED y USB-C, comprobó el destino comercial sin abrir WhatsApp, cambió el producto, reinició y volvió a edición; cero errores JavaScript.
+- Descargas reales del preview: el ZIP de litofanía contiene 1 3MF y sus miniaturas `Metadata/thumbnail.png` y `Metadata/object_1.png`; el ZIP de lámpara de la muestra sin huecos opcionales contiene 4 3MF, una guía y medidas, con las dos miniaturas embebidas en cada 3MF. Al agregar huecos USB-C se incluyen las piezas opcionales correspondientes.
+- Edge headless, DPR 1, 1440×900 y 390×844: Inicio, Herramientas, ficha y editor locales respondieron HTTP 200. Producción respondió HTTP 200 para Inicio, Herramientas, QR Art Studio y Body Studio; ambas rutas públicas de Litofanía todavía responden 404.
+- Comparación visual de Inicio: la única diferencia visible es la tarjeta nueva de Litofanía en el bloque de herramientas. Las tarjetas de QR y Body, encabezado, catálogo, paleta y distribución restante coinciden. El carrusel inicial de Herramientas se conserva; Litofanía aparece en su página siguiente.
+- Capturas comparables (Edge headless, DPR 1): `%TEMP%/lithophane-production-base-comparison-20261227/`. Los archivos `prod-*` son capturas públicas y `local-*` son del build de `faca9be`; móvil significa viewport responsive emulado, no dispositivo físico.
+- La suite extensa `tests/e2e-studio.mjs` del origen no completó ni produjo resultados en esta ejecución, por lo que no se marca como PASS. El recorrido funcional integrado acotado y las dos descargas del preview sí pasaron en la rama reconstruida; queda pendiente repetir la matriz extensa de huecos y viewports de esa suite.
+
+### Publicación
+
+La rama local parte del commit registrado como publicación y conserva el checkout original de QR Art Studio sin cambios. A la fecha de esta verificación no se ha hecho push ni despliegue desde esta reconstrucción. El repositorio no contiene la configuración de Cloudflare Workers Builds, así que la rama automática de despliegue no se puede inferir solo a partir de `wrangler.jsonc`; el registro previo indica despliegue con Wrangler desde el commit `e532f70`.
+
 Fecha: 2026-12-27. Rama aislada `feature/lithophane-studio-integration`, creada desde `main` (`48fcb4e1f5454a006bcdaad4f19de16bcfd6b5b8`). El checkout `integration/qr-art-studio-01` no se usó para editar ni fue cambiado de rama. Esta herramienta no depende de los cambios locales de QR Art Studio.
 
 ## Rutas
@@ -42,7 +63,7 @@ Capturas: ficha integrada `reports/lithophane-studio-integration/ficha-pc.png` y
 - Pruebas Node del origen: PASS, 63/63; incluyen validación de imágenes, saneado, privacidad, ZIP/3MF y geometría del cierre cautivo.
 - Preview en Edge a 1280×800, 768×1024 y 390×844: rutas de ficha/editor 200, sin overflow horizontal ni errores JS. Las solicitudes de runtime fueron locales; al subir un archivo, DevTools vio su URL `blob:` local, sin destinos externos.
 - Recorrido integrado: PASS para carga local de PNG, selección de espesor, paleta, editor de huecos, pestaña de parámetros USB-C, ajuste de filas LED, selector de producto, «Crear una nueva» y «Volver a editar». La foto de prueba no apareció en `localStorage`.
-- Descarga integrada real: «Solo litofanía» generó un ZIP de 783 549 bytes con 1 archivo 3MF y 2 PNG; «Lámpara» generó un ZIP de 175 719 bytes con 5 archivos 3MF y 10 PNG. Ambos ZIP pasaron la lectura de directorio central.
+- Descarga integrada real previa: «Solo litofanía» generó un ZIP con 1 archivo 3MF; «Lámpara» generó un ZIP con 5 archivos 3MF en la configuración con huecos opcionales. Las miniaturas están dentro de cada 3MF (`Metadata/thumbnail.png` y `Metadata/object_1.png`), no como PNG al nivel raíz del ZIP. Los ZIP pasaron la lectura de directorio central.
 - La URL de cotización apunta a `wa.me/573112449753`; la prueba no abrió WhatsApp ni envió mensajes.
 - La suite CDP completa del origen se inició, pero no entregó salida ni resultados mientras Edge arrancó; se interrumpió y no se considera PASS. La prueba integrada específica sí recorrió la subida local, color, hueco USB-C, ambos productos, sus ZIP reales, reinicio y edición.
 
