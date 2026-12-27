@@ -19,7 +19,7 @@ Se creó un worktree de publicación separado, rama local `feature/lithophane-st
 
 ### Publicación
 
-La rama local parte del commit registrado como publicación y conserva el checkout original de QR Art Studio sin cambios. A la fecha de esta verificación no se ha hecho push ni despliegue desde esta reconstrucción. El repositorio no contiene la configuración de Cloudflare Workers Builds, así que la rama automática de despliegue no se puede inferir solo a partir de `wrangler.jsonc`; el registro previo indica despliegue con Wrangler desde el commit `e532f70`.
+La integración se publicó mediante push normal a `integration/qr-art-studio-01`, referencia remota `a99ac5d32af009472e5e8b691e8c42ee362cc78f`, descendiente de `e532f70`. Sin force push. La publicación pública no se completó: después de 37 segundos ambas rutas de Litofanía seguían HTTP 404, mientras Inicio, Herramientas, QR Art Studio y Body Studio respondían HTTP 200. No se ejecutó Wrangler manual. El repositorio no contiene la configuración de Cloudflare Workers Builds para identificar por qué el push no activó el despliegue. El commit anterior de producción es `e532f702c57235d40455fb852ee7683be33bdd6a`. Para revertir la integración en la rama remota, revertir en orden inverso `a99ac5d`, `faca9be` y `61013c6`, y hacer push normal del commit de reversión.
 
 Fecha: 2026-12-27. Rama aislada `feature/lithophane-studio-integration`, creada desde `main` (`48fcb4e1f5454a006bcdaad4f19de16bcfd6b5b8`). El checkout `integration/qr-art-studio-01` no se usó para editar ni fue cambiado de rama. Esta herramienta no depende de los cambios locales de QR Art Studio.
 
