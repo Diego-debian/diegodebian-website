@@ -1,0 +1,4 @@
+three.js r128 (0.128.0), MIT.
+Origen: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+SHA-512 (coincide con el SRI publicado por cdnjs):
+sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==

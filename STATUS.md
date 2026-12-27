@@ -259,3 +259,9 @@ Entrega de menú móvil: modificados `src/components/design-d/Header.astro`, `sr
 - Smoke de Inicio, Productos, Perfil, Servicios, Herramientas, Nebula, Body Studio, Figure Studio, Keychain Studio y Christmas Studio: 200, sin overflow ni excepciones JS en 390x844 y 1366x900. El acceso de QR aparece una vez en Herramientas y una vez en Inicio. La vista previa de tarjeta `preview.png` es captura real sin alterar, 1160x875.
 - Capturas reales sin alterar (Edge headless, DPR 1, preview local): `%TEMP%/qr-art-studio-local-review-20261224/qr-art-studio-mobile-390x844.png` y `qr-art-studio-desktop-1440x900.png`; el screenshot de escritorio se usa tambien como preview en public. El screenshot movil es viewport responsive, no captura fisica de un telefono.
 - No se hizo merge, push ni despliegue. Se preservaron qa/, .wrangler/, reports/ y el registro previo de STATUS.md. Las licencias de los vendors siguen sin confirmar en los materiales recibidos.
+
+## LITHOPHANE-STUDIO-INTEGRATION SOBRE BASE PRODUCTIVA — 2026-12-27
+
+- Base reconstruida sobre `integration/qr-art-studio-01` en `e532f702c57235d40455fb852ee7683be33bdd6a`, commit registrado como publicación de QR Art Studio. Preserva las vistas de Inicio, Herramientas, QR Art Studio y Body Studio incorporadas en esa línea.
+- Se aplicaron solo los dos commits de Litofanía Studio (`3e0897ba` y `d2d38323`); rutas `/herramientas/litofania-studio/` y `/herramientas/litofania-studio/editor/`.
+- Se conservan validaciones previas de Astro, build y flujo integrado descritas en `docs/integracion-litofania.md`; queda pendiente repetirlas sobre esta base y contrastar la vista pública antes de autorizar push o despliegue.

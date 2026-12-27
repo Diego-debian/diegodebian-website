@@ -1,0 +1,72 @@
+---
+import { contact } from '../../../data/commercial';
+const commercialWhatsApp = contact.whatsappUrl.startsWith('https://wa.me/') ? contact.whatsappUrl.slice('https://wa.me/'.length) : '';
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>DiegoDebian · Estudio de lámparas litofánicas</title>
+  <!-- Todo es local: la política impide enviar datos a otros sitios -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/png" sizes="32x32" href="/herramientas/litofania-studio/assets/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/herramientas/litofania-studio/assets/brand/favicon-64.png">
+  <link rel="apple-touch-icon" href="/herramientas/litofania-studio/assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/herramientas/litofania-studio/css/studio.css">
+  <link rel="stylesheet" href="/herramientas/litofania-studio/css/movil.css" media="(max-width: 599.98px), (max-width: 999.98px) and (max-height: 500px)">
+  <link rel="stylesheet" href="/herramientas/litofania-studio/css/tablet.css" media="(min-width: 600px) and (max-width: 999.98px) and (min-height: 500.02px), (min-width: 1000px) and (max-width: 1199.98px)">
+  <link rel="stylesheet" href="/herramientas/litofania-studio/css/pc.css" media="(min-width: 1200px)">
+  <script is:inline src="/herramientas/litofania-studio/vendor/three/three.min.js"></script>
+</head>
+<body>
+<div class="app" data-whatsapp={commercialWhatsApp}>
+  <header class="top">
+    <p class="brand"><img src="/herramientas/litofania-studio/assets/brand/logo-fondo-oscuro.png" alt="DiegoDebian" width="600" height="163"> <span>Estudio de lámparas</span></p>
+    <button type="button" class="step-now" id="btn-steps" aria-expanded="false" aria-controls="steps-nav"><span id="step-count"></span> <b id="step-name"></b></button>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+    <nav id="steps-nav" aria-label="Pasos"><ol class="steps" id="steps"></ol></nav>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="visual" id="visual" aria-label="Vista previa">
+      <div id="drop" class="drop">
+        <p class="drop-title">Tu foto, hecha de luz</p>
+        <p class="drop-formats" id="drop-formats" hidden>Admite JPG, PNG y WebP.</p>
+        <p class="drop-help">La foto se procesa en este equipo. No se envía a ningún servidor ni se retoca con inteligencia artificial.</p>
+        <button type="button" class="btn primary" id="btn-pick">Elegir fotografía</button>
+        <p class="drop-hint">También puedes arrastrar la imagen hasta aquí.</p>
+        <button type="button" class="link" id="btn-demo">Probar con una imagen de ejemplo</button>
+      </div>
+      <canvas id="photo" role="img" aria-label="Vista previa de la foto a contraluz" hidden></canvas>
+      <svg id="face" role="application" aria-label="Plano de la cara. Arrastra un hueco para moverlo; con las flechas se mueve de 0,5 en 0,5 milímetros." tabindex="0" {...({ hidden: true } as any)}></svg>
+      <div id="view3d" class="view3d" hidden>
+        <canvas id="canvas3d" tabindex="0" aria-label="Visor 3D. Flechas para girar, más y menos para acercar, cero para recentrar."></canvas>
+        <p class="chip" id="chip"></p>
+      </div>
+      <div class="visual-bar" id="visual-bar"></div>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <input type="file" id="inp-photo" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true">
+    </section>
+    <div class="panel" id="panel"></div>
+  </main>
+
+  <footer class="bottom">
+    <button type="button" class="btn ghost" id="btn-back">Atrás</button>
+    <p class="where" id="where" aria-live="polite"></p>
+    <button type="button" class="btn primary" id="btn-next">Siguiente</button>
+  </footer>
+</div>
+<dialog class="dialog" id="dlg-new" aria-labelledby="dlg-new-title" aria-describedby="dlg-new-text">
+  <h2 id="dlg-new-title">¿Crear una nueva litofanía?</h2>
+  <p id="dlg-new-text">Se descartará el diseño actual de esta sesión.</p>
+  <div class="row">
+    <button type="button" class="btn ghost" id="btn-new-cancel" autofocus>Cancelar</button>
+    <button type="button" class="btn primary" id="btn-new-ok">Crear nueva</button>
+  </div>
+</dialog>
+<script is:inline type="module" src="/herramientas/litofania-studio/js/studio/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* Solo PC (≥1200 px): visor amplio a la izquierda y controles en columna. */
+.top { padding: 10px 28px; }
+.brand img { height: 36px; }
+.top nav { max-width: 720px; }
+.steps button { flex-direction: row; gap: 8px; font-size: .88rem; }
+.stage { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); gap: 24px; padding: 16px 28px; max-width: 1760px; }
+.panel h1 { font-size: 1.45rem; margin-bottom: 10px; }
+.bottom { padding-left: 28px; padding-right: 28px; }
+.bottom .btn { min-width: 180px; }

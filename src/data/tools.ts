@@ -118,6 +118,20 @@ export const tools: ToolItem[] = [
     ctaLabel: 'Conocer Christmas Studio',
     fabricateHref: '/contacto/?tema=servicio%3Aimpresion-3d',
   },
+  {
+    id: 'lithophane-studio',
+    homeDescription: 'Diseña una lámpara con tu fotografía.',
+    name: 'Estudio de litofanías',
+    category: 'Diseño 3D',
+    statusLabel: 'Aplicación interactiva · Beta',
+    badgeKind: 'beta',
+    formats: '3MF · ZIP',
+    shortDescription: 'Convierte una fotografía en una lámpara litofánica, ajusta su carcasa y revisa el modelo antes de descargar o pedir fabricación.',
+    preview: { src: '/herramientas/litofania-studio/preview-pc.png', width: 1280, height: 800, alt: 'Editor del Estudio de litofanías con la imagen de ejemplo y los controles de encuadre' },
+    href: '/herramientas/litofania-studio/',
+    ctaLabel: 'Diseñar una lámpara',
+    fabricateHref: '/herramientas/litofania-studio/editor/',
+  },
 ];
 
 export const toolCategories = Array.from(new Set(tools.map((tool) => tool.category)));

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Estudio de litofanías · DiegoDebian" description="Diseña una lámpara litofánica con tu fotografía, revisa el modelo 3D y descarga los archivos en tu equipo.">
+  <main class="wrap view lithophane-page">
+    <nav class="crumbs" aria-label="Ruta"><a href="/herramientas/">Herramientas digitales</a><span aria-current="page">Estudio de litofanías</span></nav>
+    <section class="lithophane-hero" aria-labelledby="lithophane-title">
+      <div class="lithophane-copy">
+        <p class="eyebrow">DiegoDebian · Herramienta gratuita</p>
+        <h1 id="lithophane-title">Una fotografía que se enciende.</h1>
+        <p class="lithophane-lead">Diseña una lámpara litofánica, ajusta la carcasa y revisa sus piezas en 3D. Tu fotografía se procesa en este equipo y no se carga a un servidor.</p>
+        <div class="lithophane-actions">
+          <a class="btn btn-primary" href="/herramientas/litofania-studio/editor/">Crear mi lámpara <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="/contacto/?tema=servicio%3Aimpresion-3d">Consultar impresión 3D</a>
+        </div>
+        <p class="lithophane-meta">Gratis · Sin cuenta · Descarga 3MF y ZIP</p>
+      </div>
+      <figure class="lithophane-preview">
+        <img src="/herramientas/litofania-studio/preview-pc.png" width="1280" height="800" alt="Estudio de litofanías con la vista 3D de una lámpara personalizada" fetchpriority="high" />
+        <figcaption>Editor abierto con la imagen de ejemplo.</figcaption>
+      </figure>
+    </section>
+    <section class="lithophane-notes" aria-label="Información de la herramienta">
+      <article><h2>Personaliza el diseño</h2><p>Elige el espesor, los colores, las aberturas LED y USB-C, y edita los huecos de la carcasa.</p></article>
+      <article><h2>Descarga los archivos</h2><p>El paquete ZIP incluye las piezas 3MF y miniaturas para continuar en tu laminador.</p></article>
+      <article><h2>Solicita fabricación</h2><p>Revisa el producto seleccionado y envía sus medidas y opciones a DiegoDebian por WhatsApp para cotizarlo.</p></article>
+    </section>
+    <p class="lithophane-limit">Los colores y las medidas son configuraciones del diseño; el material, la disponibilidad y el valor se confirman al cotizar. La integración no certifica el encaje de componentes ni el comportamiento eléctrico o térmico.</p>
+  </main>
+</BaseLayout>
+<style>
+  .lithophane-page { gap: var(--s4); }
+  .lithophane-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: var(--s5); min-height: 0; }
+  .lithophane-copy { padding: var(--s4) 0; }
+  .lithophane-copy h1 { max-width: 12ch; margin: var(--s2) 0; font-size: clamp(2.35rem, 5vw, 4.8rem); line-height: 1.02; letter-spacing: -.04em; }
+  .lithophane-lead { max-width: 55ch; color: var(--text-soft); line-height: 1.55; }
+  .lithophane-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  .lithophane-meta { margin-top: var(--s2); color: var(--text-soft); font-size: .9rem; }
+  .lithophane-preview { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #101820; }
+  .lithophane-preview img { display: block; width: 100%; height: auto; }
+  .lithophane-preview figcaption { padding: .55rem .8rem; color: var(--text-soft); font-size: .85rem; }
+  .lithophane-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .lithophane-notes article { padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .lithophane-notes h2 { margin-bottom: .4rem; font-size: 1.1rem; }
+  .lithophane-notes p, .lithophane-limit { color: var(--text-soft); line-height: 1.45; }
+  .lithophane-limit { max-width: 100ch; font-size: .9rem; }
+  @media (max-width: 760px) { .lithophane-hero, .lithophane-notes { grid-template-columns: 1fr; } .lithophane-copy { padding: 0; } .lithophane-copy h1 { font-size: clamp(2.2rem, 12vw, 3.4rem); } .lithophane-hero { gap: var(--s3); } }
+</style>

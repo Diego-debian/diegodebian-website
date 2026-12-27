@@ -1,0 +1,7 @@
+Fuentes (subconjunto latin, woff2), SIL Open Font License 1.1. Descargadas de Google Fonts.
+https://fonts.gstatic.com/s/atkinsonhyperlegible/v12/9Bt23C1KxNDXMspQ1lPyU89-1h6ONRlW45G04pIo.woff2 atkinson-hyperlegible-400.woff2
+https://fonts.gstatic.com/s/atkinsonhyperlegible/v12/9Bt73C1KxNDXMspQ1lPyU89-1h6ONRlW45G8Wbc9dCWP.woff2 atkinson-hyperlegible-700.woff2
+https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInE.woff2 bricolage-grotesque-600-700.woff2
+d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc *atkinson-hyperlegible-400.woff2
+140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0 *atkinson-hyperlegible-700.woff2
+c85c2f55d133d94342abacbf91eaff0c57422b626e2f62c34bdd45b3c19c16a5 *bricolage-grotesque-600-700.woff2
